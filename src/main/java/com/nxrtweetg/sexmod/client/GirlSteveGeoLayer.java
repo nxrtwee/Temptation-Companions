@@ -35,8 +35,8 @@ public final class GirlSteveGeoLayer extends GeoRenderLayer<SceneGirlEntity, Voi
    private static final Identifier JENNY_ATLAS = Identifier.fromNamespaceAndPath("sexmod", "textures/entity/jenny/jenny.png");
    private static final Identifier PLAYER_SKIN = Identifier.fromNamespaceAndPath("sexmod", "textures/player/steve.png");
 
-   /** Genital bones — hidden from player-skin pass, shown only in the genital pass. */
-   private static final String[] GENITAL_BONES = {"cock", "ballL", "ballR", "bone123", "bone99"};
+   /** Genital root bones under Torso2 — hidden from player-skin pass, shown only in the genital pass. */
+   private static final String[] GENITAL_BONES = {"cock", "ballL", "ballR"};
 
    /**
     * Body bones hidden in the genital pass (self + all children).
