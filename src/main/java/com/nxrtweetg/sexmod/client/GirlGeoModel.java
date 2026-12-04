@@ -79,15 +79,6 @@ public final class GirlGeoModel extends GeoModel<SceneGirlEntity> {
 
    @Override
    public ResourceLocation getTextureResource(GeoRenderState renderState) {
-      ResourceLocation customSkin = renderState.getGeckolibData(GirlRenderData.CUSTOM_SKIN);
-      if (customSkin != null) {
-         return customSkin;
-      }
-
-      if ("custom".equals(this.character)) {
-         return CustomSkinManager.DEFAULT_SKIN;
-      }
-
       if ("goblin".equals(this.character)) {
          return this.resolveSlot(renderState) == 0 ? GOBLIN_TEXTURE : GOBLIN_ARMORED_TEXTURE;
       }
