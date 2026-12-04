@@ -85,20 +85,11 @@ public final class GirlEntityRenderer extends GeoEntityRenderer<SceneGirlEntity>
    private static final Set<String> GOBLIN_HAIR_BONES = Set.of(
       "lashR", "lashL", "closedR", "closedL", "browL", "browR"
    );
-   private static final String[] CUSTOM_GENITAL_BONES = {
-      "cock", "ballL", "ballR", "bone123", "bone99", "bone148", "bone149", "bone150", "bone151", "bone2", "bone14", "bone16", "bone17"
-   };
    static final String[] ALEX_ARM_BONES = {
       "leftArmAlex", "leftLowerArmAlex", "rightArmAlex", "rightLowerArmAlex"
    };
    static final String[] STEVE_ARM_BONES = {
       "leftArmSteve", "leftLowerArmSteve", "rightArmSteve", "rightLowerArmSteve"
-   };
-   private static final String[] CUSTOM_COMPANION_ALEX_ARMS = {
-      "armAlexR", "lowerArmAlexR", "armAlexL", "lowerArmAlexL"
-   };
-   private static final String[] CUSTOM_COMPANION_STEVE_ARMS = {
-      "armSteveR", "lowerArmSteveR", "armSteveL", "lowerArmSteveL"
    };
 
    /** GeckoLib 4.9 keeps no partial tick on the renderer, so the bone pass stores it here. */
@@ -181,9 +172,6 @@ public final class GirlEntityRenderer extends GeoEntityRenderer<SceneGirlEntity>
       String character = animatable.characterId();
 
       applyPlayerBoneVisibility(model, character);
-      if (character.startsWith("custom")) {
-         applyCustomCompanionRig(model, animatable);
-      }
       applyPaymentBoneVisibility(model, animatable);
       applyArmorBoneVisibility(model, animatable);
       applySceneBodyScale(model, character, action);
@@ -225,87 +213,11 @@ public final class GirlEntityRenderer extends GeoEntityRenderer<SceneGirlEntity>
    }
 
    private static void applyPlayerBoneVisibility(BakedGeoModel model, String character) {
-      // steve subtree is the partner rig, rendered exclusively in GirlSteveGeoLayer during scenes
+      // steve subtree is the partner rig (including partner genitals), rendered exclusively in GirlSteveGeoLayer during scenes
       bone(model, "steve").ifPresent(b -> {
          b.setHidden(true);
          b.setChildrenHidden(true);
       });
-      for (String boneName : CUSTOM_GENITAL_BONES) {
-         bone(model, boneName).ifPresent(b -> {
-            b.setHidden(true);
-            b.setChildrenHidden(true);
-         });
-      }
-   }
-
-   private static void applyCustomCompanionRig(BakedGeoModel model, SceneGirlEntity entity) {
-      if (!(entity instanceof com.nxrtweetg.sexmod.girls.custom.CustomGirlEntity customGirl)) {
-         return;
-      }
-      com.nxrtweetg.sexmod.girls.custom.TCEditorLoader.CustomCharacterData data = customGirl.getCustomData();
-      if (data == null) {
-         return;
-      }
-
-      boolean isSlim = "slim".equalsIgnoreCase(data.modelType());
-      for (String boneName : CUSTOM_COMPANION_ALEX_ARMS) {
-         setBoneHidden(model, boneName, !isSlim);
-      }
-      for (String boneName : CUSTOM_COMPANION_STEVE_ARMS) {
-         setBoneHidden(model, boneName, isSlim);
-      }
-
-      setBoneHidden(model, "boobs", !data.hasBreasts());
-      if (data.hasBreasts() && data.breastScale() != 1.0F) {
-         bone(model, "boobs").ifPresent(b -> scaleBone(b, data.breastScale()));
-      }
-
-      setBoneHidden(model, "booty", !data.hasBooty());
-      if (data.hasBooty() && data.bootyScale() != 1.0F) {
-         bone(model, "booty").ifPresent(b -> scaleBone(b, data.bootyScale()));
-      }
-
-      float hx = data.headScaleX();
-      float hy = data.headScaleY();
-      float hz = data.headScaleZ();
-      if (hx != 1.0F || hy != 1.0F || hz != 1.0F) {
-         mulScale(model, "head", hx, hy, hz);
-         mulScale(model, "Head2", hx, hy, hz);
-      }
-
-      float tx = data.torsoScaleX();
-      float ty = data.torsoScaleY();
-      float tz = data.torsoScaleZ();
-      if (tx != 1.0F || ty != 1.0F || tz != 1.0F) {
-         mulScale(model, "torso", tx, ty, tz);
-         mulScale(model, "Torso2", tx, ty, tz);
-      }
-
-      float ax = data.armScaleX();
-      float ay = data.armScaleY();
-      float az = data.armScaleZ();
-      if (ax != 1.0F || ay != 1.0F || az != 1.0F) {
-         mulScale(model, "armR", ax, ay, az);
-         mulScale(model, "armL", ax, ay, az);
-         mulScale(model, "LeftArm", ax, ay, az);
-         mulScale(model, "RightArm", ax, ay, az);
-      }
-
-      float lx = data.legScaleX();
-      float ly = data.legScaleY();
-      float lz = data.legScaleZ();
-      if (lx != 1.0F || ly != 1.0F || lz != 1.0F) {
-         mulScale(model, "legR", lx, ly, lz);
-         mulScale(model, "legL", lx, ly, lz);
-         mulScale(model, "LeftLeg", lx, ly, lz);
-         mulScale(model, "RightLeg", lx, ly, lz);
-      }
-
-      float scale = data.scale();
-      if (scale != 1.0F) {
-         bone(model, "body").ifPresent(b -> scaleBone(b, scale));
-         bone(model, "steve").ifPresent(b -> scaleBone(b, scale));
-      }
    }
 
    private static void setBoneHidden(BakedGeoModel model, String name, boolean hidden) {

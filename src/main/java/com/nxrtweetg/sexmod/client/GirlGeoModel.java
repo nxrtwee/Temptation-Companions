@@ -75,17 +75,6 @@ public final class GirlGeoModel extends GeoModel<SceneGirlEntity> {
 
    @Override
    public ResourceLocation getTextureResource(SceneGirlEntity animatable) {
-      ResourceLocation customSkin = animatable instanceof com.nxrtweetg.sexmod.girls.custom.CustomGirlEntity customGirl && customGirl.getCustomData() != null
-            ? CustomSkinManager.getOrLoadSkin(customGirl.getCustomData().id(), customGirl.getCustomData().skinFileName())
-            : null;
-      if (customSkin != null) {
-         return customSkin;
-      }
-
-      if ("custom".equals(this.character)) {
-         return CustomSkinManager.DEFAULT_SKIN;
-      }
-
       if ("goblin".equals(this.character)) {
          return this.resolveSlot(animatable) == 0 ? GOBLIN_TEXTURE : GOBLIN_ARMORED_TEXTURE;
       }
