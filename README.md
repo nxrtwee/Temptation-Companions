@@ -1,13 +1,13 @@
 # Temptation Companions
 
-Adult companion NPCs for **Minecraft 26.3 & 26.2** (Fabric). Spawn a companion, talk her into a scene from
+Adult companion NPCs for **Minecraft 26.3, 26.2, 26.1.2, 1.21.11** (Fabric) and **Minecraft 1.21.1** (NeoForge). Spawn a companion, talk her into a scene from
 her menu, pay her, and the mod takes over with a fully animated, camera-directed scene.
 
 > **18+ only.** This mod adds explicit adult content. Do not install it if you are a minor, and do
 > not put it on a server where minors play.
 
-Status: **Release 1.1.** Complete roster of 12 companions, fully overhauled pathfinding and bed logic,
-cinematic camera director, custom items, dynamic skin layering, and multiplayer support.
+Status: **Release 1.2.** Complete roster of companions, overhauled pathfinding and bed logic,
+cinematic camera director, custom items, dynamic skin layering, multiplayer support, and NeoForge 1.21.1 parity.
 
 ## Features
 
@@ -42,25 +42,33 @@ cinematic camera director, custom items, dynamic skin layering, and multiplayer 
 > [!IMPORTANT]
 > **Strict GeckoLib Version Requirements:**
 > Due to breaking internal parser and keyframe interpolation changes across GeckoLib releases:
-> * For **Minecraft 26.3**, you **MUST use GeckoLib 5.5.7** (`geckolib-fabric-26.3-5.5.7.jar`).
-> * For **Minecraft 26.2**, you **MUST use GeckoLib 5.5.3** (`geckolib-fabric-26.2-5.5.3.jar`).
+> * For **Minecraft 26.3 (Fabric)**, you **MUST use GeckoLib 5.5.7** (`geckolib-fabric-26.3-5.5.7.jar`).
+> * For **Minecraft 26.2 (Fabric)**, you **MUST use GeckoLib 5.5.3** (`geckolib-fabric-26.2-5.5.3.jar`).
+> * For **Minecraft 26.1.2 (Fabric)**, you **MUST use GeckoLib 5.5.2** (`geckolib-fabric-26.1.2-5.5.2.jar`).
+> * For **Minecraft 1.21.11 (Fabric)**, you **MUST use GeckoLib 5.4.5** (`geckolib-fabric-1.21.11-5.4.5.jar`).
+> * For **Minecraft 1.21.1 (NeoForge)**, use **GeckoLib 4.9.3** (`>= 4.9.3`, e.g. `geckolib-neoforge-1.21.1-4.9.3.jar`).
 > Mismatched GeckoLib versions will lead to animation bake errors, T-posing, and visual glitches.
 
-| Component | Minecraft 26.3 | Minecraft 26.2 |
-|---|---|---|
-| **Minecraft** | `26.3` | `26.2` |
-| **Fabric Loader** | `>= 0.19.3` | `>= 0.19.3` |
-| **Fabric API** | Compatible 26.3 build | Compatible 26.2 build |
-| **GeckoLib** | **Strictly 5.5.7** | **Strictly 5.5.3** |
-| **Java** | `25` | `25` |
+| Component | 26.3 (Fabric) | 26.2 (Fabric) | 26.1.2 (Fabric) | 1.21.11 (Fabric) | 1.21.1 (NeoForge) |
+|---|---|---|---|---|---|
+| **Minecraft** | `26.3` | `26.2` | `26.1.2` | `1.21.11` | `1.21.1` |
+| **Loader** | Fabric `>= 0.19.5` | Fabric `>= 0.19.3` | Fabric `>= 0.19.3` | Fabric `>= 0.19.3` | NeoForge `>= 21.1` |
+| **Core Library** | Fabric API (26.3) | Fabric API (26.2) | Fabric API (26.1.2) | Fabric API (1.21.11) | — |
+| **GeckoLib** | **Strictly 5.5.7** | **Strictly 5.5.3** | **Strictly 5.5.2** | **Strictly 5.4.5** | **4.9.3+** |
+| **Java** | `25` | `25` | `25` | `21` | `21` |
+
+*(Minecraft `1.21.8`, `1.21.7`, `1.21.4`, and `1.21.1` Fabric builds are in progress and planned for Release `1.3`.)*
 
 ## Installation
 
-1. Install Fabric Loader for your target Minecraft version (26.3 or 26.2).
-2. Download the appropriate mod build from [Releases](https://github.com/nxrtwee/Temptation-Companions/releases):
-   * For **Minecraft 26.3**: `temptation-companions-1.1-fabric-26.3.jar`
-   * For **Minecraft 26.2**: `temptation-companions-1.1-fabric-26.2.jar`
-3. Drop **Fabric API**, the corresponding version of **GeckoLib** (see strict requirements above), and the Temptation Companions jar into your `.minecraft/mods` folder.
+1. Install **Fabric Loader** (for `26.3` / `26.2` / `26.1.2` / `1.21.11`) or **NeoForge** (for `1.21.1`).
+2. Download the matching jar from [Releases](https://github.com/nxrtwee/Temptation-Companions/releases):
+   * **Minecraft 26.3 (Fabric)**: `temptation-companions-1.2-fabric-26.3.jar`
+   * **Minecraft 26.2 (Fabric)**: `temptation-companions-1.2-fabric-26.2.jar`
+   * **Minecraft 26.1.2 (Fabric)**: `temptation-companions-1.2-fabric-26.1.2.jar`
+   * **Minecraft 1.21.11 (Fabric)**: `temptation-companions-1.2-fabric-1.21.11.jar`
+   * **Minecraft 1.21.1 (NeoForge)**: `temptation-companions-1.2-neoforge-1.21.1.jar`
+3. Drop **Fabric API** (on Fabric builds), the matching **GeckoLib** jar (see strict requirements above), and the Temptation Companions jar into your `.minecraft/mods` folder.
 4. Launch the game.
 
 ## Getting started
@@ -117,7 +125,7 @@ cd Temptation-Companions
 
 The compiled jar will be located in `build/libs/`.
 
-*Note: GeckoLib must be placed locally in `libs/` as `geckolib-fabric-26.2-5.5.3.jar`.*
+*Note: For Fabric branches, place the matching GeckoLib jar in `libs/` (for example `geckolib-fabric-26.2-5.5.3.jar` or `geckolib-fabric-26.3-5.5.7.jar`). NeoForge `1.21.1` resolves GeckoLib automatically via Maven.*
 
 ## Credits and license
 

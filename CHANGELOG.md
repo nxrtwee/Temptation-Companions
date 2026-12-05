@@ -4,6 +4,31 @@ All notable changes to **Temptation Companions** are documented in this file.
 
 ---
 
+## [1.2] - 2026-12-05 - Temptation Companions 1.2
+
+### New Platform & Version Support
+* **Minecraft 1.21.1 (NeoForge) Port**:
+  * Full NeoForge `21.1.215` / GeckoLib `4.9.3` (Java 21) port with complete feature parity across all companions, scenes, AI/navigation, items, commands, world generation, config persistence, localization, and Iris/Oculus shader compatibility.
+  * Resolved GeckoLib 4.9.3 runtime animation and rendering differences: `AnimationProcessorMixin` initial bone snapshot resets, relative head yaw tracking, settled yaw snapping, bone-level color unwrapping for Kobold/Goblin eye/accessory atlases, flat-lit normal shading, layer pivot alignment (`GirlSteveGeoLayer`, `GirlPaymentGeoLayer`, `GirlWeaponGeoLayer`, `DragonStaffCrystalLayer`), and recursive `setGenitalsHidden` / `setMeshOnly` visibility.
+  * Adapted all NeoForge registries, networking (`PayloadHandler`), GUI layers (`RegisterGuiLayersEvent` fade above chat), button sprite rendering, and `ServerLevel` entity spawn checks.
+* **Expanded Fabric Version Lineup**:
+  * Officially added **Minecraft 26.1.2** (Fabric, GeckoLib `5.5.2`) and **Minecraft 1.21.11** (Fabric, GeckoLib `5.4.5`) alongside **Minecraft 26.3** (GeckoLib `5.5.7`) and **Minecraft 26.2** (GeckoLib `5.5.3`).
+  * *(Note: Minecraft `1.21.8`, `1.21.7`, `1.21.4`, and `1.21.1` Fabric builds remain in progress and are targeted for Release `1.3`.)*
+
+### Rig, Rendering & Worldgen Fixes
+* **Removed Custom Companion / TC-Editor Support**:
+  * Removed the experimental TC-Editor / custom companion framework across all Release 1.2 branches for stability.
+* **Jenny Nude Rig Visibility Fix**:
+  * Fixed accidental hiding of `BoobR` and `BallL` bones on `jennynude.geo.json` across `26.3`, `26.2`, `26.1.2`, `1.21.11`, and `1.21.1-neoforge`.
+* **Rendering & UI Polish (26.1.2 / 1.21.11 / 1.21.1-neoforge)**:
+  * Fixed Dragon Staff Ender Crystal vertical offset and duplicate untextured render pass on `26.1.2`, `1.21.11`, and `1.21.1-neoforge`.
+  * Fixed invisible/transparent interaction menu text, button textures, tooltip backgrounds, screen blur overrides, and broken polygon shading across `1.21.11` and `1.21.1-neoforge`.
+* **Structure Generation Fix (1.21.1-neoforge)**:
+  * Migrated legacy `1.12.2` (`DataVersion = 1343`) `minecraft:flower_pot` and `minecraft:skull` entries in `jenny.nbt`, `bia.nbt`, and `ellie.nbt` to `DataVersion = 3955` (`1.21.1`), resolving `RemoveNoteBlockFlowerPotFix` and `%%FILTER_ME%%` `StructureTemplateManager` load failures.
+  * Updated `SexmodWorldGen` so failed structure placements are no longer recorded in `sexmod_generation.dat`.
+
+---
+
 ## [1.1] - 2026-10-18 - Temptation Companions 1.1
 
 ### Graphics & Shaders Compatibility (Iris)
