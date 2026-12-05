@@ -383,7 +383,7 @@ public final class GirlEntityRenderer extends GeoEntityRenderer<SceneGirlEntity,
     */
    private static void applyHeadRotation(BoneSnapshots snapshots, LivingEntityRenderState renderState, GirlScenePhase phase) {
       if (phase == GirlScenePhase.IDLE || phase == GirlScenePhase.WALKING || phase == GirlScenePhase.WAITING) {
-         float headPitch = (float) Math.toRadians(Mth.clamp(renderState.xRot, -85.0F, 85.0F));
+         float headPitch = (float) Math.toRadians(Mth.clamp(-renderState.xRot, -85.0F, 85.0F));
          float headYaw = (float) Math.toRadians(Mth.clamp(-renderState.yRot, -85.0F, 85.0F));
          snapshots.ifPresent("head", bone -> {
             bone.setRotX(bone.getRotX() + headPitch);
