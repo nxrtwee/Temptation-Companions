@@ -286,7 +286,7 @@ public final class GirlEntityRenderer extends GeoEntityRenderer<SceneGirlEntity>
          float bodyYaw = Mth.rotLerp(partialTick, animatable.yBodyRotO, animatable.yBodyRot);
          float headYawTotal = Mth.rotLerp(partialTick, animatable.yHeadRotO, animatable.yHeadRot);
          float netHeadYaw = Mth.wrapDegrees(headYawTotal - bodyYaw);
-         float headPitch = (float) Math.toRadians(Mth.clamp(pitch, -85.0F, 85.0F));
+         float headPitch = (float) Math.toRadians(Mth.clamp(-pitch, -85.0F, 85.0F));
          float headYaw = (float) Math.toRadians(Mth.clamp(-netHeadYaw, -85.0F, 85.0F));
          for (String name : new String[] {"head", "Head2"}) {
             bone(model, name).ifPresent(bone -> {
