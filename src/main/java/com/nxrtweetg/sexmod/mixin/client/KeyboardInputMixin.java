@@ -1,8 +1,8 @@
 package com.nxrtweetg.sexmod.mixin.client;
 
 import com.nxrtweetg.sexmod.client.GirlSceneInputController;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.client.player.Input;
 import net.minecraft.client.player.KeyboardInput;
 import org.spongepowered.asm.mixin.Mixin;
@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * InputUpdateEvent): sneak and jump drive the scene, so they must not also make the player
  * crouch or hop.
  */
-@Environment(EnvType.CLIENT)
+@OnlyIn(Dist.CLIENT)
 @Mixin(KeyboardInput.class)
 abstract class KeyboardInputMixin extends Input {
    @Inject(method = "tick", at = @At("TAIL"))

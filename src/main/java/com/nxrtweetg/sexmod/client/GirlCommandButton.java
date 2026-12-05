@@ -1,7 +1,8 @@
 package com.nxrtweetg.sexmod.client;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import com.mojang.blaze3d.systems.RenderSystem;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractButton;
@@ -16,9 +17,8 @@ import net.minecraft.util.Mth;
  * its label out to the right on hover, the way the original menu did (m_class414.a: the width array
  * {@code d} steps by 7 towards {@code e[i]}, and the label only appears past 14).
  */
-@Environment(EnvType.CLIENT)
+@OnlyIn(Dist.CLIENT)
 public final class GirlCommandButton extends AbstractButton {
-   private static final ResourceLocation WIDGETS = ResourceLocation.parse("textures/gui/widgets.png");
    private static final ResourceLocation GIRL_INVENTORY = ResourceLocation.fromNamespaceAndPath("sexmod", "textures/gui/girlinventory.png");
    private static final int TEXTURE_SIZE = 256;
    private static final int ICON_SIZE = 16;
@@ -70,14 +70,11 @@ public final class GirlCommandButton extends AbstractButton {
          return;
       }
 
-      int vOffset = 46 + (this.isActive() ? 0 : 20) + (this.isHoveredOrFocused() ? 20 : 0);
-      context.blit(WIDGETS,
-         this.getX(), this.getY(), 0, vOffset,
-         this.getWidth() / 2, this.getHeight(), 256, 256
-      );
-      context.blit(WIDGETS,
-         this.getX() + this.getWidth() / 2, this.getY(), 200 - this.getWidth() / 2, vOffset,
-         this.getWidth() - this.getWidth() / 2, this.getHeight(), 256, 256
+      RenderSystem.enableBlend();
+      RenderSystem.enableDepthTest();
+      context.blitSprite(
+         SPRITES.get(this.isActive(), this.isHoveredOrFocused()),
+         this.getX(), this.getY(), this.getWidth(), this.getHeight()
       );
       context.blit(GIRL_INVENTORY,
          this.getX() + this.getWidth() - ICON_SIZE - ICON_MARGIN,

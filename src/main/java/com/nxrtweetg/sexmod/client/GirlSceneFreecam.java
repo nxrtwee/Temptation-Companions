@@ -1,8 +1,8 @@
 package com.nxrtweetg.sexmod.client;
 
 import java.util.Optional;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
@@ -15,7 +15,7 @@ import net.minecraft.world.phys.Vec3;
  * camera position with its own point in space and leaves the existing scene yaw/pitch handling
  * alone. Toggling it off therefore drops the view straight back onto the normal scene camera.
  */
-@Environment(EnvType.CLIENT)
+@OnlyIn(Dist.CLIENT)
 public final class GirlSceneFreecam {
    private static final double MAX_DISTANCE_FROM_SCENE = 30.0;
    private static final double MIN_SPEED = 0.05;

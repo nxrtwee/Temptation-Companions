@@ -3,14 +3,14 @@ package com.nxrtweetg.sexmod.client;
 import com.nxrtweetg.sexmod.girls.SceneGirlEntity;
 import com.nxrtweetg.sexmod.girls.scene.GirlSceneAction;
 import com.nxrtweetg.sexmod.girls.scene.GirlScenePhase;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 
 /**
  * The scene arousal meter of the 1.12.2 original ({@code ds_class200}). Purely client-side state:
  * animation keyframes feed it, and a full meter is what unlocks the climax input.
  */
-@Environment(EnvType.CLIENT)
+@OnlyIn(Dist.CLIENT)
 public final class GirlHornyMeter {
    private static boolean visible;
    private static boolean showThrustButton;

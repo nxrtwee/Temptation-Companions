@@ -51,7 +51,7 @@ public final class SexmodHomeData extends SavedData {
 
    public static SexmodHomeData get(ServerLevel level) {
       ServerLevel overworld = level.getServer().overworld();
-      return overworld.getDataStorage().computeIfAbsent(TYPE, "sexmod:homes");
+      return overworld.getDataStorage().computeIfAbsent(TYPE, "sexmod_homes");
    }
 
    public List<GirlHomeRegion> getHomesList() {

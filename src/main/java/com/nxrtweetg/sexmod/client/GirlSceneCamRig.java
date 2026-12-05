@@ -2,8 +2,8 @@ package com.nxrtweetg.sexmod.client;
 
 import com.nxrtweetg.sexmod.girls.scene.GirlSceneAction;
 import com.nxrtweetg.sexmod.girls.scene.GirlScenePhase;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 
 /**
  * The original's per-state camera metadata, transcribed from {@code fp}'s state table.
@@ -22,7 +22,7 @@ import net.fabricmc.api.Environment;
  * {@code blowjobthrust} and {@code paizuri_cum} push {@code girlCam} forward by 1.2, the
  * {@code deepthroat} pair by 0.7, {@code prone_doggy_*} pull {@code boyCam} back by 0.75).
  */
-@Environment(EnvType.CLIENT)
+@OnlyIn(Dist.CLIENT)
 public final class GirlSceneCamRig {
    /** Parented to her {@code head} in every geo model. */
    public static final String GIRL_CAM = "girlCam";

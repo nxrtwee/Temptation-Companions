@@ -1,8 +1,8 @@
 package com.nxrtweetg.sexmod.mixin.client;
 
 import com.nxrtweetg.sexmod.client.GirlSceneInputController;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.client.renderer.ItemInHandRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * are hidden until the scene ends. Scenes force third person, where vanilla skips this call
  * anyway; the mixin covers the player toggling back to first person mid-scene.
  */
-@Environment(EnvType.CLIENT)
+@OnlyIn(Dist.CLIENT)
 @Mixin(ItemInHandRenderer.class)
 abstract class ItemInHandRendererMixin {
    @Inject(method = "renderHandsWithItems", at = @At("HEAD"), cancellable = true)

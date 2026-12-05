@@ -322,7 +322,7 @@ public final class AllieEntity extends SceneGirlEntity {
          if (player != null && !player.getAbilities().instabuild) {
             for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
                net.minecraft.world.item.ItemStack stack = player.getInventory().getItem(i);
-               if (stack.is(com.nxrtweetg.sexmod.item.ModItems.ALLIES_LAMP)) {
+               if (stack.is(com.nxrtweetg.sexmod.item.ModItems.ALLIES_LAMP.get())) {
                   stack.shrink(1);
                   break;
                }

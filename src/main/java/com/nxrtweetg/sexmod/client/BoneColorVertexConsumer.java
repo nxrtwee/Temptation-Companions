@@ -1,14 +1,14 @@
 package com.nxrtweetg.sexmod.client;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 
 /**
  * Forces every vertex onto one ARGB colour, so a bone's procedural tint (kobold tribes, goblin
  * palettes) can ride through the ordinary recursive render pass without a per-bone render type.
  */
-@Environment(EnvType.CLIENT)
+@OnlyIn(Dist.CLIENT)
 final class BoneColorVertexConsumer implements VertexConsumer {
    private final VertexConsumer delegate;
    private final int color;
@@ -18,9 +18,21 @@ final class BoneColorVertexConsumer implements VertexConsumer {
       this.color = color;
    }
 
+   static VertexConsumer unwrap(VertexConsumer consumer) {
+      while (consumer instanceof BoneColorVertexConsumer wrapped) {
+         consumer = wrapped.delegate;
+      }
+      return consumer;
+   }
+
    @Override
    public VertexConsumer addVertex(float x, float y, float z) {
       return this.delegate.addVertex(x, y, z);
+   }
+
+   @Override
+   public VertexConsumer setColor(int argb) {
+      return this.delegate.setColor(this.color);
    }
 
    @Override

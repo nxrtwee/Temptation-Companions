@@ -4,9 +4,10 @@ import com.nxrtweetg.sexmod.girls.SceneGirlEntity;
 import java.util.Comparator;
 import java.util.Optional;
 import java.util.UUID;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -14,7 +15,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 
-@Environment(EnvType.CLIENT)
+@OnlyIn(Dist.CLIENT)
 public final class GirlDebugHud {
    private static final int COLOR = -1;
    private static final double SEARCH_RADIUS = 12.0;
@@ -23,7 +24,7 @@ public final class GirlDebugHud {
    }
 
    public static void register() {
-      HudRenderCallback.EVENT.register(GirlDebugHud::render);
+      NeoForge.EVENT_BUS.addListener((RenderGuiEvent.Post event) -> render(event.getGuiGraphics(), event.getPartialTick()));
    }
 
    private static void render(GuiGraphics context, DeltaTracker tickCounter) {

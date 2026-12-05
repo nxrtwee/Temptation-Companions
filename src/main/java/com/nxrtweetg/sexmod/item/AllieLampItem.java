@@ -9,13 +9,10 @@ import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.renderer.GeoItemRenderer;
 import software.bernie.geckolib.util.GeckoLibUtil;
-import com.nxrtweetg.sexmod.client.AllieSummonClientTracker;
-import com.nxrtweetg.sexmod.client.SimpleGeoItemModel;
+import com.nxrtweetg.sexmod.SexmodClientHooks;
 import com.nxrtweetg.sexmod.girls.ModEntities;
 import com.nxrtweetg.sexmod.girls.allie.AllieEntity;
 import java.util.function.Consumer;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -26,7 +23,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-public final class AllieLampItem extends Item implements GeoItem, software.bernie.geckolib.animatable.client.GeoRenderProvider {
+public final class AllieLampItem extends Item implements GeoItem {
    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
    public AllieLampItem(Properties properties) {
@@ -63,27 +60,27 @@ public final class AllieLampItem extends Item implements GeoItem, software.berni
    public net.minecraft.world.InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
       ItemStack stack = player.getItemInHand(hand);
       if (!level.isClientSide()) {
-         AllieEntity allie = ModEntities.ALLIE.create((net.minecraft.server.level.ServerLevel)level, null, null, MobSpawnType.COMMAND, false, false);
-         if (allie != null) {
-            Vec3 look = player.getLookAngle();
-            double horizLen = Math.sqrt(look.x * look.x + look.z * look.z);
-            double nx = horizLen > 1e-4 ? look.x / horizLen : 0.0;
-            double nz = horizLen > 1e-4 ? look.z / horizLen : 1.0;
-            double targetX = player.getX() + nx * 2.0;
-            double targetZ = player.getZ() + nz * 2.0;
+         Vec3 look = player.getLookAngle();
+         double horizLen = Math.sqrt(look.x * look.x + look.z * look.z);
+         double nx = horizLen > 1e-4 ? look.x / horizLen : 0.0;
+         double nz = horizLen > 1e-4 ? look.z / horizLen : 1.0;
+         double targetX = player.getX() + nx * 2.0;
+         double targetZ = player.getZ() + nz * 2.0;
 
-            net.minecraft.core.BlockPos.MutableBlockPos pos = new net.minecraft.core.BlockPos.MutableBlockPos(
-               net.minecraft.util.Mth.floor(targetX),
-               net.minecraft.util.Mth.floor(player.getY() + 1.0),
-               net.minecraft.util.Mth.floor(targetZ)
-            );
-            while (pos.getY() > level.getMinBuildHeight() && !level.getBlockState(pos.below()).isSolid()) {
-               pos.move(0, -1, 0);
-            }
-            while (pos.getY() < level.getMaxBuildHeight() && level.getBlockState(pos).isSolid()) {
-               pos.move(0, 1, 0);
-            }
-            double targetY = pos.getY();
+         net.minecraft.core.BlockPos.MutableBlockPos pos = new net.minecraft.core.BlockPos.MutableBlockPos(
+            net.minecraft.util.Mth.floor(targetX),
+            net.minecraft.util.Mth.floor(player.getY() + 1.0),
+            net.minecraft.util.Mth.floor(targetZ)
+         );
+         while (pos.getY() > level.getMinBuildHeight() && !level.getBlockState(pos.below()).isSolid()) {
+            pos.move(0, -1, 0);
+         }
+         while (pos.getY() < level.getMaxBuildHeight() && level.getBlockState(pos).isSolid()) {
+            pos.move(0, 1, 0);
+         }
+         double targetY = pos.getY();
+         AllieEntity allie = ModEntities.ALLIE.get().create((net.minecraft.server.level.ServerLevel)level, null, pos.immutable(), MobSpawnType.COMMAND, false, false);
+         if (allie != null) {
             float yaw = player.getYRot() + 180.0F;
             allie.moveTo(targetX, targetY, targetZ, yaw, 0.0F);
             allie.setYRot(yaw);
@@ -97,14 +94,9 @@ public final class AllieLampItem extends Item implements GeoItem, software.berni
             level.addFreshEntity(allie);
          }
       } else {
-         queueAutoOpen();
+         SexmodClientHooks.queueAllieAutoOpen();
       }
 
       return net.minecraft.world.InteractionResultHolder.success(stack);
-   }
-
-   @Environment(EnvType.CLIENT)
-   private static void queueAutoOpen() {
-      AllieSummonClientTracker.queueOpen();
    }
 }

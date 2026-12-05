@@ -35,7 +35,7 @@ public final class TribeEggItem extends Item {
          int eyeColorArgb = KoboldColors.randomEyeArgb(random);
 
          for (double[] offset : OFFSETS) {
-            KoboldEntity kobold = ModEntities.KOBOLD.create(serverLevel, null, null, MobSpawnType.COMMAND, false, false);
+            KoboldEntity kobold = ModEntities.KOBOLD.get().create(serverLevel, null, center, MobSpawnType.COMMAND, false, false);
             if (kobold != null) {
                kobold.moveTo(center.getX() + 0.5 + offset[0], center.getY(), center.getZ() + 0.5 + offset[1], yaw, 0.0F);
                kobold.setTribeColorIndex(tribeColorIndex);

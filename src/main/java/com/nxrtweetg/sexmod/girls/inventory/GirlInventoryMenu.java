@@ -45,7 +45,7 @@ public final class GirlInventoryMenu extends AbstractContainerMenu {
    }
 
    private GirlInventoryMenu(int containerId, Inventory playerInventory, GirlEntity girl, Container equipment) {
-      super(GirlMenuTypes.GIRL_INVENTORY, containerId);
+      super(GirlMenuTypes.GIRL_INVENTORY.get(), containerId);
       this.girl = girl;
       this.equipment = equipment;
       checkContainerSize(equipment, GirlEquipmentSlot.Kind.COUNT);

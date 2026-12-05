@@ -1,12 +1,13 @@
 package com.nxrtweetg.sexmod.client;
 
 import com.nxrtweetg.sexmod.girls.allie.AllieEntity;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import net.minecraft.client.Minecraft;
 
-@Environment(EnvType.CLIENT)
+@OnlyIn(Dist.CLIENT)
 public final class AllieSummonClientTracker {
    private static int pendingTicks;
 
@@ -14,7 +15,8 @@ public final class AllieSummonClientTracker {
    }
 
    public static void register() {
-      ClientTickEvents.END_CLIENT_TICK.register(client -> {
+      NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
+         Minecraft client = Minecraft.getInstance();
          if (pendingTicks <= 0 || client.player == null || client.level == null) {
             return;
          }

@@ -1,0 +1,34 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="sexmod"
+version="${mod_version}"
+displayName="Temptation Companions"
+authors="nxrtweeTG"
+description='''Adult companion NPCs with animated scenes, an interaction menu and a cinematic scene camera.'''
+
+[[mixins]]
+config="sexmod.client.mixins.json"
+
+[[dependencies.sexmod]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.sexmod]]
+    modId="minecraft"
+    type="required"
+    versionRange="[1.21.1]"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.sexmod]]
+    modId="geckolib"
+    type="required"
+    versionRange="[4.9.3,)"
+    ordering="AFTER"
+    side="BOTH"

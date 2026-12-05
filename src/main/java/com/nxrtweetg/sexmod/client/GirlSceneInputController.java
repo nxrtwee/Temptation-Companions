@@ -10,51 +10,37 @@ import com.nxrtweetg.sexmod.network.JennySceneInputPayload;
 import java.util.Comparator;
 import java.util.Optional;
 import java.util.UUID;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.EndTick;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
 import org.lwjgl.glfw.GLFW;
 
-@Environment(EnvType.CLIENT)
+@OnlyIn(Dist.CLIENT)
 public final class GirlSceneInputController {
    private static final String CATEGORY = "key.categories.sexmod";
-   private static final KeyMapping RESET_KEY = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.sexmod.reset", Type.KEYSYM, 88, CATEGORY));
-   private static final KeyMapping CONTROL_SCREEN_KEY = KeyBindingHelper.registerKeyBinding(
-      new KeyMapping("key.sexmod.scene_controls", Type.KEYSYM, 78, CATEGORY)
-   );
-   private static final KeyMapping SETTINGS_KEY = KeyBindingHelper.registerKeyBinding(
-      new KeyMapping("key.sexmod.settings", Type.KEYSYM, GLFW.GLFW_KEY_Z, CATEGORY)
-   );
-   private static final KeyMapping FREECAM_TOGGLE_KEY = KeyBindingHelper.registerKeyBinding(
-      new KeyMapping("key.sexmod.freecam_toggle", Type.KEYSYM, GLFW.GLFW_KEY_G, CATEGORY)
-   );
-   private static final KeyMapping FREECAM_XZ_DOWN_KEY = KeyBindingHelper.registerKeyBinding(
-      new KeyMapping("key.sexmod.freecam_speed_xz_down", Type.KEYSYM, GLFW.GLFW_KEY_LEFT_BRACKET, CATEGORY)
-   );
-   private static final KeyMapping FREECAM_XZ_UP_KEY = KeyBindingHelper.registerKeyBinding(
-      new KeyMapping("key.sexmod.freecam_speed_xz_up", Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_BRACKET, CATEGORY)
-   );
-   private static final KeyMapping FREECAM_Y_DOWN_KEY = KeyBindingHelper.registerKeyBinding(
-      new KeyMapping("key.sexmod.freecam_speed_y_down", Type.KEYSYM, GLFW.GLFW_KEY_SEMICOLON, CATEGORY)
-   );
-   private static final KeyMapping FREECAM_Y_UP_KEY = KeyBindingHelper.registerKeyBinding(
-      new KeyMapping("key.sexmod.freecam_speed_y_up", Type.KEYSYM, GLFW.GLFW_KEY_APOSTROPHE, CATEGORY)
-   );
+   private static final KeyMapping RESET_KEY = new KeyMapping("key.sexmod.reset", Type.KEYSYM, 88, CATEGORY);
+   private static final KeyMapping CONTROL_SCREEN_KEY = new KeyMapping("key.sexmod.scene_controls", Type.KEYSYM, 78, CATEGORY);
+   private static final KeyMapping SETTINGS_KEY = new KeyMapping("key.sexmod.settings", Type.KEYSYM, GLFW.GLFW_KEY_Z, CATEGORY);
+   private static final KeyMapping FREECAM_TOGGLE_KEY = new KeyMapping("key.sexmod.freecam_toggle", Type.KEYSYM, GLFW.GLFW_KEY_G, CATEGORY);
+   private static final KeyMapping FREECAM_XZ_DOWN_KEY = new KeyMapping("key.sexmod.freecam_speed_xz_down", Type.KEYSYM, GLFW.GLFW_KEY_LEFT_BRACKET, CATEGORY);
+   private static final KeyMapping FREECAM_XZ_UP_KEY = new KeyMapping("key.sexmod.freecam_speed_xz_up", Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_BRACKET, CATEGORY);
+   private static final KeyMapping FREECAM_Y_DOWN_KEY = new KeyMapping("key.sexmod.freecam_speed_y_down", Type.KEYSYM, GLFW.GLFW_KEY_SEMICOLON, CATEGORY);
+   private static final KeyMapping FREECAM_Y_UP_KEY = new KeyMapping("key.sexmod.freecam_speed_y_up", Type.KEYSYM, GLFW.GLFW_KEY_APOSTROPHE, CATEGORY);
    // Fade editor: KP4/KP6 = fadeOut-/+, KP2/KP8 = blackHold-/+, KP1/KP3 = fadeIn-/+, KP5 = preview
-   private static final KeyMapping FADE_OUT_DOWN  = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.sexmod.fade_out_down",   Type.KEYSYM, GLFW.GLFW_KEY_KP_4, CATEGORY));
-   private static final KeyMapping FADE_OUT_UP    = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.sexmod.fade_out_up",     Type.KEYSYM, GLFW.GLFW_KEY_KP_6, CATEGORY));
-   private static final KeyMapping FADE_HOLD_DOWN = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.sexmod.fade_hold_down",  Type.KEYSYM, GLFW.GLFW_KEY_KP_2, CATEGORY));
-   private static final KeyMapping FADE_HOLD_UP   = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.sexmod.fade_hold_up",    Type.KEYSYM, GLFW.GLFW_KEY_KP_8, CATEGORY));
-   private static final KeyMapping FADE_IN_DOWN   = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.sexmod.fade_in_down",    Type.KEYSYM, GLFW.GLFW_KEY_KP_1, CATEGORY));
-   private static final KeyMapping FADE_IN_UP     = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.sexmod.fade_in_up",      Type.KEYSYM, GLFW.GLFW_KEY_KP_3, CATEGORY));
-   private static final KeyMapping FADE_PREVIEW   = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.sexmod.fade_preview",    Type.KEYSYM, GLFW.GLFW_KEY_KP_5, CATEGORY));
+   private static final KeyMapping FADE_OUT_DOWN  = new KeyMapping("key.sexmod.fade_out_down",   Type.KEYSYM, GLFW.GLFW_KEY_KP_4, CATEGORY);
+   private static final KeyMapping FADE_OUT_UP    = new KeyMapping("key.sexmod.fade_out_up",     Type.KEYSYM, GLFW.GLFW_KEY_KP_6, CATEGORY);
+   private static final KeyMapping FADE_HOLD_DOWN = new KeyMapping("key.sexmod.fade_hold_down",  Type.KEYSYM, GLFW.GLFW_KEY_KP_2, CATEGORY);
+   private static final KeyMapping FADE_HOLD_UP   = new KeyMapping("key.sexmod.fade_hold_up",    Type.KEYSYM, GLFW.GLFW_KEY_KP_8, CATEGORY);
+   private static final KeyMapping FADE_IN_DOWN   = new KeyMapping("key.sexmod.fade_in_down",    Type.KEYSYM, GLFW.GLFW_KEY_KP_1, CATEGORY);
+   private static final KeyMapping FADE_IN_UP     = new KeyMapping("key.sexmod.fade_in_up",      Type.KEYSYM, GLFW.GLFW_KEY_KP_3, CATEGORY);
+   private static final KeyMapping FADE_PREVIEW   = new KeyMapping("key.sexmod.fade_preview",    Type.KEYSYM, GLFW.GLFW_KEY_KP_5, CATEGORY);
    private static boolean thrustHeld;
    private static boolean climaxHeld;
    private static int proneDoggyShiftTicks;
@@ -62,10 +48,27 @@ public final class GirlSceneInputController {
    private GirlSceneInputController() {
    }
 
+   static void registerKeyMappings(RegisterKeyMappingsEvent event) {
+      event.register(RESET_KEY);
+      event.register(CONTROL_SCREEN_KEY);
+      event.register(SETTINGS_KEY);
+      event.register(FREECAM_TOGGLE_KEY);
+      event.register(FREECAM_XZ_DOWN_KEY);
+      event.register(FREECAM_XZ_UP_KEY);
+      event.register(FREECAM_Y_DOWN_KEY);
+      event.register(FREECAM_Y_UP_KEY);
+      event.register(FADE_OUT_DOWN);
+      event.register(FADE_OUT_UP);
+      event.register(FADE_HOLD_DOWN);
+      event.register(FADE_HOLD_UP);
+      event.register(FADE_IN_DOWN);
+      event.register(FADE_IN_UP);
+      event.register(FADE_PREVIEW);
+   }
+
    public static void register() {
-      ClientTickEvents.END_CLIENT_TICK
-         .register(
-            (EndTick)client -> {
+      NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
+         Minecraft client = Minecraft.getInstance();
                while (CONTROL_SCREEN_KEY.consumeClick()) {
                   if (client.screen instanceof GirlSceneControlScreen) {
                      client.setScreen(null);
@@ -135,7 +138,7 @@ public final class GirlSceneInputController {
                         proneDoggyShiftTicks = 0;
 
                         while (RESET_KEY.consumeClick()) {
-                           ClientPlayNetworking.send(new JennySceneInputPayload(i, "reset"));
+                           PacketDistributor.sendToServer(new JennySceneInputPayload(i, "reset"));
                         }
 
                         return;
@@ -151,7 +154,7 @@ public final class GirlSceneInputController {
                         proneDoggyShiftTicks = 0;
 
                         while (RESET_KEY.consumeClick()) {
-                           ClientPlayNetworking.send(new JennySceneInputPayload(i, "reset"));
+                           PacketDistributor.sendToServer(new JennySceneInputPayload(i, "reset"));
                         }
                         return;
                      }
@@ -169,10 +172,10 @@ public final class GirlSceneInputController {
                      if (isProneDoggy) {
                         if (flag) {
                            if (proneDoggyShiftTicks == 0) {
-                              ClientPlayNetworking.send(new JennySceneInputPayload(i, "thrust"));
+                              PacketDistributor.sendToServer(new JennySceneInputPayload(i, "thrust"));
                               thrustHeld = true;
                            } else if (proneDoggyShiftTicks == 1) {
-                              ClientPlayNetworking.send(new JennySceneInputPayload(i, "thrust_release"));
+                              PacketDistributor.sendToServer(new JennySceneInputPayload(i, "thrust_release"));
                               thrustHeld = false;
                            }
                            proneDoggyShiftTicks++;
@@ -182,7 +185,7 @@ public final class GirlSceneInputController {
                         } else {
                            if (proneDoggyShiftTicks > 0) {
                               if (thrustHeld) {
-                                 ClientPlayNetworking.send(new JennySceneInputPayload(i, "thrust_release"));
+                                 PacketDistributor.sendToServer(new JennySceneInputPayload(i, "thrust_release"));
                               }
                               thrustHeld = false;
                               proneDoggyShiftTicks = 0;
@@ -190,9 +193,9 @@ public final class GirlSceneInputController {
                         }
                      } else {
                         if (flag && !thrustHeld) {
-                           ClientPlayNetworking.send(new JennySceneInputPayload(i, "thrust"));
+                           PacketDistributor.sendToServer(new JennySceneInputPayload(i, "thrust"));
                         } else if (!flag && thrustHeld) {
-                           ClientPlayNetworking.send(new JennySceneInputPayload(i, "thrust_release"));
+                           PacketDistributor.sendToServer(new JennySceneInputPayload(i, "thrust_release"));
                         }
                         thrustHeld = flag;
                      }
@@ -201,7 +204,7 @@ public final class GirlSceneInputController {
                         // Space ONLY finishes the scene on a full meter (CLIMAX).
                         // Space MUST NOT reset or abort the scene! Only 'X' aborts.
                         if (GirlHornyMeter.isFull()) {
-                           ClientPlayNetworking.send(new JennySceneInputPayload(i, "climax"));
+                           PacketDistributor.sendToServer(new JennySceneInputPayload(i, "climax"));
                            GirlHornyMeter.markFinishing();
                         }
                      }
@@ -209,7 +212,7 @@ public final class GirlSceneInputController {
                      climaxHeld = flag1;
 
                      while (RESET_KEY.consumeClick()) {
-                        ClientPlayNetworking.send(new JennySceneInputPayload(i, "reset"));
+                        PacketDistributor.sendToServer(new JennySceneInputPayload(i, "reset"));
                      }
                   }
                } else {
@@ -217,8 +220,7 @@ public final class GirlSceneInputController {
                   climaxHeld = false;
                   proneDoggyShiftTicks = 0;
                }
-            }
-         );
+      });
    }
 
    /**
@@ -301,13 +303,13 @@ public final class GirlSceneInputController {
 
    static void sendSceneTuneInput(Minecraft client, String inputId) {
       if (client.player != null) {
-         findOwnedGirl(client.player).ifPresent(jenny -> ClientPlayNetworking.send(new JennySceneInputPayload(jenny.getId(), inputId)));
+         findOwnedGirl(client.player).ifPresent(jenny -> PacketDistributor.sendToServer(new JennySceneInputPayload(jenny.getId(), inputId)));
       }
    }
 
    static void sendSceneControlInput(Minecraft client, String inputId) {
       if (client.player != null) {
-         findOwnedGirl(client.player).ifPresent(jenny -> ClientPlayNetworking.send(new JennySceneInputPayload(jenny.getId(), inputId)));
+         findOwnedGirl(client.player).ifPresent(jenny -> PacketDistributor.sendToServer(new JennySceneInputPayload(jenny.getId(), inputId)));
       }
    }
 }

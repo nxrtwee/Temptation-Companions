@@ -100,7 +100,7 @@ public final class GalathCoinItem extends Item {
                40, 0.3, 0.6, 0.3, 0.05);
             level.playSound(null, player.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0F, 1.2F);
          } else {
-            GalathEntity galath = ModEntities.GALATH.create(serverLevel, null, null, MobSpawnType.COMMAND, false, false);
+            GalathEntity galath = ModEntities.GALATH.get().create(serverLevel, null, pos.immutable(), MobSpawnType.COMMAND, false, false);
             if (galath != null) {
                galath.moveTo(targetX, targetY, targetZ, yaw, 0.0F);
                galath.setYRot(yaw);
@@ -112,7 +112,7 @@ public final class GalathCoinItem extends Item {
                serverLevel.addFreshEntity(galath);
 
                // Also summon Manglelie nearby on the ground
-               ManglelieEntity mang = ModEntities.MANGLELIE.create(serverLevel, null, null, MobSpawnType.COMMAND, false, false);
+               ManglelieEntity mang = ModEntities.MANGLELIE.get().create(serverLevel, null, galath.blockPosition(), MobSpawnType.COMMAND, false, false);
                if (mang != null) {
                   mang.moveTo(galath.getX() + 1.0, galath.getY(), galath.getZ(), yaw, 0.0F);
                   mang.setYRot(yaw);

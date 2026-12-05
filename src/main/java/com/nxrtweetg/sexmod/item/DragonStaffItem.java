@@ -9,7 +9,6 @@ import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.renderer.GeoItemRenderer;
 import software.bernie.geckolib.util.GeckoLibUtil;
-import com.nxrtweetg.sexmod.client.SimpleGeoItemModel;
 import com.nxrtweetg.sexmod.girls.kobold.KoboldEntity;
 import java.util.function.Consumer;
 import net.minecraft.core.particles.ParticleTypes;
@@ -27,7 +26,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
-public final class DragonStaffItem extends Item implements GeoItem, software.bernie.geckolib.animatable.client.GeoRenderProvider {
+public final class DragonStaffItem extends Item implements GeoItem {
    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
    public DragonStaffItem(Properties properties) {
@@ -53,7 +52,7 @@ public final class DragonStaffItem extends Item implements GeoItem, software.ber
          @Override
          public GeoItemRenderer<?> getGeoItemRenderer() {
             if (this.renderer == null) {
-               GeoItemRenderer<DragonStaffItem> r = new GeoItemRenderer<>(new SimpleGeoItemModel<>(
+               GeoItemRenderer<DragonStaffItem> r = new GeoItemRenderer<>(new com.nxrtweetg.sexmod.client.SimpleGeoItemModel<>(
                   ResourceLocation.fromNamespaceAndPath("sexmod", "kobold/staff"),
                   ResourceLocation.fromNamespaceAndPath("sexmod", "textures/entity/kobold/staff.png"),
                   ResourceLocation.fromNamespaceAndPath("sexmod", "kobold/staff")

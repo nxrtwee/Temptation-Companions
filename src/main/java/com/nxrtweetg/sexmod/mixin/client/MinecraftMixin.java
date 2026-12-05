@@ -1,8 +1,8 @@
 package com.nxrtweetg.sexmod.mixin.client;
 
 import com.nxrtweetg.sexmod.client.GirlSceneInputController;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * also swallow the camera toggle, inventory and hotbar, which vanilla drives from that same method,
  * so only the world-interaction entry points are blocked.
  */
-@Environment(EnvType.CLIENT)
+@OnlyIn(Dist.CLIENT)
 @Mixin(Minecraft.class)
 abstract class MinecraftMixin {
    @Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)

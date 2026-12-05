@@ -3,6 +3,7 @@ package com.nxrtweetg.sexmod.client;
 import com.nxrtweetg.sexmod.girls.scene.GirlSceneAction;
 import com.nxrtweetg.sexmod.girls.scene.GirlScenePhase;
 import com.nxrtweetg.sexmod.config.SexmodConfig;
+import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.cache.object.GeoQuad;
@@ -10,6 +11,8 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 import software.bernie.geckolib.util.RenderUtil;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -18,8 +21,8 @@ import com.nxrtweetg.sexmod.girls.inventory.GirlArmorMaterial;
 import com.nxrtweetg.sexmod.girls.kobold.KoboldColors;
 import com.nxrtweetg.sexmod.girls.SceneGirlEntity;
 import com.nxrtweetg.sexmod.girls.scene.GirlSceneBodyConfig;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -32,6 +35,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
+import org.joml.Vector4f;
 
 /**
  * The GeckoLib 4 renderer keeps the entity and partial tick as fields and its bones are mutable, so
@@ -39,7 +43,7 @@ import org.joml.Vector3f;
  * and every value the 5.x builds push through render-state data tickets is read straight off the
  * synced entity.
  */
-@Environment(EnvType.CLIENT)
+@OnlyIn(Dist.CLIENT)
 public final class GirlEntityRenderer extends GeoEntityRenderer<SceneGirlEntity> {
    private static final double FACEFUCK_STEVE_RENDER_OFFSET_Y = -0.15;
    private static final float FACEFUCK_EYELASH_SCALE_Y = 1.1925F;
@@ -103,6 +107,7 @@ public final class GirlEntityRenderer extends GeoEntityRenderer<SceneGirlEntity>
 
    public GirlEntityRenderer(Context context, GirlGeoModel model) {
       super(context, model);
+      model.setRigListener(this);
       this.shadowRadius = 0.45F;
       this.addRenderLayer(new GirlPaymentGeoLayer(this));
       this.addRenderLayer(new GirlWeaponGeoLayer(this));
@@ -140,6 +145,22 @@ public final class GirlEntityRenderer extends GeoEntityRenderer<SceneGirlEntity>
       return player == null || !entity.isInvisibleTo(player);
    }
 
+   @Override
+   protected void applyRotations(
+      SceneGirlEntity animatable, PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTick, float nativeScale
+   ) {
+      if (animatable.hasActiveScene()) {
+         GirlScenePhase yawPhase = animatable.trackedScenePhase();
+         boolean settled = yawPhase != GirlScenePhase.APPROACH
+            && yawPhase != GirlScenePhase.WALKING
+            && yawPhase != GirlScenePhase.POSITIONING;
+         if (settled) {
+            rotationYaw = animatable.trackedSceneYaw();
+         }
+      }
+      super.applyRotations(animatable, poseStack, ageInTicks, rotationYaw, partialTick, nativeScale);
+   }
+
    /**
     * 1.21.x entity shading is the two-light directional diffuse the original fought as well, and
     * GeckoLib 4 exposes the {@code createVerticesOfQuad} hook the 1.12.2 renderer used to force
@@ -153,31 +174,38 @@ public final class GirlEntityRenderer extends GeoEntityRenderer<SceneGirlEntity>
       super.createVerticesOfQuad(quad, poseMatrix, normal, buffer, packedLight, packedOverlay, color);
    }
 
-   /**
-    * The per-frame bone pass: everything the 1.12.2 renderer did to the rig after the animation ran.
-    * GeckoLib 4 has already ticked the animation by the time the super call returns, and the bones
-    * are mutable, so every adjustment is a direct write.
-    */
    @Override
    public void preRender(
       PoseStack poseStack, SceneGirlEntity animatable, BakedGeoModel model, MultiBufferSource bufferSource,
       VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int renderColor
    ) {
       this.scenePartialTick = partialTick;
+      updateCameraAnchorMetadata(model, animatable);
       super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, renderColor);
+   }
+
+   /**
+    * Applies all per-frame bone edits from {@link GirlGeoModel#setCustomAnimations} AFTER
+    * {@code AnimationProcessor#tickAnimation} has finished so animated keyframes cannot overwrite
+    * tuning/rig adjustments and bones reset cleanly each frame.
+    */
+   public void applyRigPass(
+      BakedGeoModel model, SceneGirlEntity animatable, AnimationState<SceneGirlEntity> animationState
+   ) {
+      float partialTick = animationState.getPartialTick();
+      this.scenePartialTick = partialTick;
 
       GirlSceneAction action = animatable.trackedActiveAction().orElse(null);
       GirlScenePhase phase = animatable.trackedScenePhase();
-      boolean renderPlayer = animatable.shouldRenderPlayerTracked();
       String character = animatable.characterId();
 
       applyPlayerBoneVisibility(model, character);
-      applyPaymentBoneVisibility(model, animatable);
+      applyPaymentBoneVisibility(model, animatable, phase);
       applyArmorBoneVisibility(model, animatable);
       applySceneBodyScale(model, character, action);
       applyGirlScale(model, character, action, phase);
       if (animatable instanceof com.nxrtweetg.sexmod.girls.allie.AllieEntity allie) {
-         float allieScale = allie.getDismissScale(this.scenePartialTick);
+         float allieScale = allie.getDismissScale(partialTick);
          if (allieScale < 1.0F) {
             bodyRoot(model).ifPresent(bone -> {
                bone.setScaleX(bone.getScaleX() * allieScale);
@@ -186,7 +214,6 @@ public final class GirlEntityRenderer extends GeoEntityRenderer<SceneGirlEntity>
             });
          }
       }
-      // Arms for partner are hidden in GirlSteveGeoLayer during partner pass
 
       if (action == GirlSceneAction.FACEFUCK && (phase == GirlScenePhase.ACTIVE)) {
          applyFacefuckFacePose(model);
@@ -205,6 +232,15 @@ public final class GirlEntityRenderer extends GeoEntityRenderer<SceneGirlEntity>
       applyGoblinRig(model, animatable, character);
       applyGalathRig(model, animatable, character);
       applyManglelieRig(model, animatable, character);
+
+      updateCameraAnchorMetadata(model, animatable);
+   }
+
+   private void updateCameraAnchorMetadata(BakedGeoModel model, SceneGirlEntity animatable) {
+      GirlSceneAction action = animatable.trackedActiveAction().orElse(null);
+      GirlScenePhase phase = animatable.trackedScenePhase();
+      boolean renderPlayer = animatable.shouldRenderPlayerTracked();
+      String character = animatable.characterId();
 
       this.cameraAnchorBone = null;
       if (renderPlayer && action != null) {
@@ -247,9 +283,11 @@ public final class GirlEntityRenderer extends GeoEntityRenderer<SceneGirlEntity>
    private static void applyHeadRotation(BakedGeoModel model, SceneGirlEntity animatable, GirlScenePhase phase, float partialTick) {
       if (phase == GirlScenePhase.IDLE || phase == GirlScenePhase.WALKING || phase == GirlScenePhase.WAITING) {
          float pitch = Mth.lerp(partialTick, animatable.xRotO, animatable.getXRot());
-         float yaw = Mth.lerp(partialTick, animatable.yRotO, animatable.getYRot());
+         float bodyYaw = Mth.rotLerp(partialTick, animatable.yBodyRotO, animatable.yBodyRot);
+         float headYawTotal = Mth.rotLerp(partialTick, animatable.yHeadRotO, animatable.yHeadRot);
+         float netHeadYaw = Mth.wrapDegrees(headYawTotal - bodyYaw);
          float headPitch = (float) Math.toRadians(Mth.clamp(pitch, -85.0F, 85.0F));
-         float headYaw = (float) Math.toRadians(Mth.clamp(-yaw, -85.0F, 85.0F));
+         float headYaw = (float) Math.toRadians(Mth.clamp(-netHeadYaw, -85.0F, 85.0F));
          for (String name : new String[] {"head", "Head2"}) {
             bone(model, name).ifPresent(bone -> {
                bone.setRotX(bone.getRotX() + headPitch);
@@ -360,46 +398,78 @@ public final class GirlEntityRenderer extends GeoEntityRenderer<SceneGirlEntity>
     * through the ordinary recursive pass.
     */
    @Override
+   public void applyRenderLayers(
+      PoseStack poseStack, SceneGirlEntity animatable, BakedGeoModel model,
+      RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer,
+      float partialTick, int packedLight, int packedOverlay
+   ) {
+      poseStack.pushPose();
+      if (Math.abs(this.entityRenderTranslations.determinant()) > 1.0E-6F) {
+         Matrix4f delta = new Matrix4f(this.entityRenderTranslations).invert().mul(this.modelRenderTranslations);
+         poseStack.mulPose(delta);
+      }
+      super.applyRenderLayers(poseStack, animatable, model, renderType, bufferSource, buffer, partialTick, packedLight, packedOverlay);
+      poseStack.popPose();
+   }
+
+   /**
+    * Applies parent bone transforms from root down to {@code targetBone}, since
+    * {@link RenderUtil#prepMatrixForBone} only applies the leaf bone's local transform.
+    */
+   static void prepMatrixToBone(PoseStack poseStack, GeoBone targetBone) {
+      Deque<GeoBone> chain = new ArrayDeque<>();
+      for (GeoBone current = targetBone; current != null; current = current.getParent()) {
+         chain.addFirst(current);
+      }
+      for (GeoBone bone : chain) {
+         RenderUtil.prepMatrixForBone(poseStack, bone);
+      }
+   }
+
+   @Override
    public void renderRecursively(
       PoseStack poseStack, SceneGirlEntity animatable, GeoBone bone,
       RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer,
       boolean isReRender, float partialTick, int packedLight, int packedOverlay, int renderColor
    ) {
+      // Unwrap any parent bone's BoneColorVertexConsumer so its tint does not bleed into
+      // untinted child bones (e.g. eye sclera/pupils under head, hair bands under hair).
+      VertexConsumer baseBuffer = checkAndRefreshBuffer(isReRender, BoneColorVertexConsumer.unwrap(buffer), bufferSource, renderType);
+      VertexConsumer boneBuffer = baseBuffer;
       String character = animatable.characterId();
       if ("kobold".equals(character) || "goblin".equals(character)) {
          int boneColor = resolveCustomBoneColor(character, bone.getName(), animatable, renderColor);
          if (boneColor != renderColor) {
-            buffer = new BoneColorVertexConsumer(buffer, boneColor);
+            boneBuffer = new BoneColorVertexConsumer(baseBuffer, boneColor);
          }
       }
 
-      captureCameraAnchor(poseStack, bone);
+      if (this.cameraAnchorBone != null && this.cameraAnchorBone.equals(bone.getName())) {
+         poseStack.pushPose();
+         RenderUtil.prepMatrixForBone(poseStack, bone);
+         captureCameraAnchor(animatable, poseStack, bone, partialTick);
+         poseStack.popPose();
+      }
 
-      super.renderRecursively(poseStack, animatable, bone, renderType, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, renderColor);
+      super.renderRecursively(poseStack, animatable, bone, renderType, bufferSource, boneBuffer, isReRender, partialTick, packedLight, packedOverlay, renderColor);
    }
 
    /**
-    * The bone-position-listener equivalent: the anchor bone's world position is evaluated when the
-    * recursion reaches it, from the same matrices the cubes are drawn with.
+    * Evaluates the anchor bone's world position from the current camera-relative matrix.
+    * Called from {@link #renderRecursively} for main body anchors and {@link GirlSteveGeoLayer}
+    * for partner subtree anchors (Head2/boyCam).
     */
-   private void captureCameraAnchor(PoseStack poseStack, GeoBone bone) {
+   void captureCameraAnchor(SceneGirlEntity animatable, PoseStack poseStack, GeoBone bone, float partialTick) {
       if (this.cameraAnchorBone == null || !this.cameraAnchorBone.equals(bone.getName())) {
          return;
       }
 
-      poseStack.pushPose();
-      RenderUtil.prepMatrixForBone(poseStack, bone);
       Matrix4f pose = poseStack.last().pose();
-      Vector3f modelPos = new Vector3f(pose.m30(), pose.m31(), pose.m32());
-      poseStack.popPose();
-
-      SceneGirlEntity animatable = this.animatable;
-      float partialTick = this.scenePartialTick;
-      Vector3f entityLocal = this.modelRenderTranslations.transformPosition(new Vector3f(modelPos));
+      Vec3 camPos = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+      Vector4f localPivot = new Vector4f(bone.getPivotX() / 16.0F, bone.getPivotY() / 16.0F, bone.getPivotZ() / 16.0F, 1.0F);
+      Vector4f worldPivot = pose.transform(localPivot, new Vector4f());
       Vec3 worldPos = new Vec3(
-         Mth.lerp(partialTick, animatable.xo, animatable.getX()) + entityLocal.x(),
-         Mth.lerp(partialTick, animatable.yo, animatable.getY()) + entityLocal.y(),
-         Mth.lerp(partialTick, animatable.zo, animatable.getZ()) + entityLocal.z()
+         camPos.x + worldPivot.x(), camPos.y + worldPivot.y(), camPos.z + worldPivot.z()
       );
 
       float yaw = animatable.trackedSceneYaw();
@@ -464,11 +534,11 @@ public final class GirlEntityRenderer extends GeoEntityRenderer<SceneGirlEntity>
       return defaultColor;
    }
 
-   private static void applyPaymentBoneVisibility(BakedGeoModel model, SceneGirlEntity animatable) {
-      int amount = animatable.trackedPaymentAmount();
+   private static void applyPaymentBoneVisibility(BakedGeoModel model, SceneGirlEntity animatable, GirlScenePhase phase) {
+      boolean visible = animatable.trackedPaymentAmount() > 0 && phase == GirlScenePhase.PAYMENT;
       bone(model, "items").ifPresent(bone -> {
-         bone.setHidden(amount <= 0);
-         bone.setChildrenHidden(amount <= 0);
+         bone.setHidden(!visible);
+         bone.setChildrenHidden(!visible);
       });
 
       for (var paymentItem : com.nxrtweetg.sexmod.girls.state.GirlPaymentItem.values()) {

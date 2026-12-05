@@ -8,8 +8,8 @@ import software.bernie.geckolib.util.RenderUtil;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.nxrtweetg.sexmod.girls.SceneGirlEntity;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
@@ -27,7 +27,7 @@ import net.minecraft.resources.ResourceLocation;
  *       pixels at the UV coords the degenerate genital cubes sample.</li>
  * </ol>
  */
-@Environment(EnvType.CLIENT)
+@OnlyIn(Dist.CLIENT)
 public final class GirlSteveGeoLayer extends GeoRenderLayer<SceneGirlEntity> {
    private static final String BONE_STEVE = "steve";
 
@@ -43,8 +43,11 @@ public final class GirlSteveGeoLayer extends GeoRenderLayer<SceneGirlEntity> {
     */
    private static final String[] BODY_BONES_TO_HIDE = {"Head2", "LeftArm", "RightArm", "LeftLeg", "RightLeg", "blocks"};
 
-   public GirlSteveGeoLayer(GeoRenderer<SceneGirlEntity> renderer) {
+   private final GirlEntityRenderer girlRenderer;
+
+   public GirlSteveGeoLayer(GirlEntityRenderer renderer) {
       super(renderer);
+      this.girlRenderer = renderer;
    }
 
    private ResourceLocation resolveTexture(SceneGirlEntity animatable) {
@@ -70,27 +73,36 @@ public final class GirlSteveGeoLayer extends GeoRenderLayer<SceneGirlEntity> {
 
       boolean partnerIsSlim = GirlSceneCameraController.isLockedPartnerSlim();
 
-      // Pass 1: player skin - full body, genital bones hidden and the wrong arm variant hidden.
-      RenderType skinType = this.renderer.getRenderType(animatable, this.resolveTexture(animatable), bufferSource, partialTick);
-      if (skinType != null) {
-         VertexConsumer skinBuffer = bufferSource.getBuffer(skinType);
-         setBonesHidden(model, GENITAL_BONES, true);
-         GirlEntityRenderer.applyPartnerArmModel(model, partnerIsSlim);
-         renderSubtree(poseStack, steve, bufferSource, skinBuffer, packedLight, packedOverlay);
-         setBonesHidden(model, GENITAL_BONES, false);
-      }
+      // GirlEntityRenderer hides steve so the girl's own texture pass skips it; reveal it for
+      // our passes and restore afterwards.
+      steve.setHidden(false);
+      steve.setChildrenHidden(false);
+      try {
+         // Pass 1: player skin - full body, genital bones hidden and the wrong arm variant hidden.
+         RenderType skinType = this.renderer.getRenderType(animatable, this.resolveTexture(animatable), bufferSource, partialTick);
+         if (skinType != null) {
+            VertexConsumer skinBuffer = bufferSource.getBuffer(skinType);
+            setGenitalsHidden(model, true);
+            GirlEntityRenderer.applyPartnerArmModel(model, partnerIsSlim);
+            renderSubtree(poseStack, animatable, steve, bufferSource, skinBuffer, partialTick, packedLight, packedOverlay);
+            setGenitalsHidden(model, false);
+         }
 
-      // Pass 2: steve.png - only genitals (all characters including jenny).
-      RenderType steveType = this.renderer.getRenderType(animatable, PLAYER_SKIN, bufferSource, partialTick);
-      if (steveType != null) {
-         VertexConsumer steveBuffer = bufferSource.getBuffer(steveType);
-         setBonesHidden(model, GENITAL_BONES, false);
-         setMeshOnly(model, "Torso2", true);
-         setBonesHidden(model, BODY_BONES_TO_HIDE, true);
-         renderSubtree(poseStack, steve, bufferSource, steveBuffer, packedLight, packedOverlay);
-         setBonesHidden(model, BODY_BONES_TO_HIDE, false);
-         setMeshOnly(model, "Torso2", false);
-         setBonesHidden(model, GENITAL_BONES, true);
+         // Pass 2: steve.png - only genitals (all characters including jenny).
+         RenderType steveType = this.renderer.getRenderType(animatable, PLAYER_SKIN, bufferSource, partialTick);
+         if (steveType != null) {
+            VertexConsumer steveBuffer = bufferSource.getBuffer(steveType);
+            setGenitalsHidden(model, false);
+            setMeshOnly(model, "Torso2", true);
+            setBonesHidden(model, BODY_BONES_TO_HIDE, true);
+            renderSubtree(poseStack, animatable, steve, bufferSource, steveBuffer, partialTick, packedLight, packedOverlay);
+            setBonesHidden(model, BODY_BONES_TO_HIDE, false);
+            setMeshOnly(model, "Torso2", false);
+            setGenitalsHidden(model, false);
+         }
+      } finally {
+         steve.setHidden(true);
+         steve.setChildrenHidden(true);
       }
    }
 
@@ -99,20 +111,39 @@ public final class GirlSteveGeoLayer extends GeoRenderLayer<SceneGirlEntity> {
     * them - which is what the mesh-only hide of Torso2 needs.
     */
    private void renderSubtree(
-      PoseStack poseStack, GeoBone bone, MultiBufferSource bufferSource, VertexConsumer buffer,
-      int packedLight, int packedOverlay
+      PoseStack poseStack, SceneGirlEntity animatable, GeoBone bone, MultiBufferSource bufferSource, VertexConsumer buffer,
+      float partialTick, int packedLight, int packedOverlay
    ) {
+      poseStack.pushPose();
+      RenderUtil.prepMatrixForBone(poseStack, bone);
+
+      // Head2/boyCam hang off the steve subtree, which the main recursion skips while steve is hidden.
+      this.girlRenderer.captureCameraAnchor(animatable, poseStack, bone, partialTick);
+
       if (!bone.isHidden()) {
-         poseStack.pushPose();
-         RenderUtil.prepMatrixForBone(poseStack, bone);
          this.renderer.renderCubesOfBone(poseStack, bone, buffer, packedLight, packedOverlay, -1);
-         poseStack.popPose();
       }
 
       if (!bone.isHidingChildren()) {
          for (GeoBone child : bone.getChildBones()) {
-            renderSubtree(poseStack, child, bufferSource, buffer, packedLight, packedOverlay);
+            renderSubtree(poseStack, animatable, child, bufferSource, buffer, partialTick, packedLight, packedOverlay);
          }
+      }
+
+      poseStack.popPose();
+   }
+
+   private static void setGenitalsHidden(BakedGeoModel model, boolean hidden) {
+      for (String rootName : GENITAL_BONES) {
+         model.getBone(rootName).ifPresent(bone -> setTreeHidden(bone, hidden));
+      }
+   }
+
+   private static void setTreeHidden(GeoBone bone, boolean hidden) {
+      bone.setHidden(hidden);
+      bone.setChildrenHidden(hidden);
+      for (GeoBone child : bone.getChildBones()) {
+         setTreeHidden(child, hidden);
       }
    }
 
@@ -127,6 +158,11 @@ public final class GirlSteveGeoLayer extends GeoRenderLayer<SceneGirlEntity> {
 
    /** Hides only the mesh of a bone, leaving its children traversable (for Torso2). */
    private static void setMeshOnly(BakedGeoModel model, String name, boolean hidden) {
-      model.getBone(name).ifPresent(bone -> bone.setHidden(hidden));
+      model.getBone(name).ifPresent(bone -> {
+         bone.setHidden(hidden);
+         // GeckoLib 4's setHidden(true) also sets childrenHidden(true); clear it so children
+         // (cock, ballL, ballR) are still walked when Torso2's own chest mesh is skipped.
+         bone.setChildrenHidden(false);
+      });
    }
 }

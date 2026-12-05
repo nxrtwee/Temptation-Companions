@@ -5,13 +5,13 @@ import software.bernie.geckolib.renderer.GeoItemRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.nxrtweetg.sexmod.item.AllieLampItem;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 
-@Environment(EnvType.CLIENT)
+@OnlyIn(Dist.CLIENT)
 public final class AllieLampRenderer extends GeoItemRenderer<AllieLampItem> {
    private static final String[] ARM_BONES = {"rightArm", "leftArm"};
 

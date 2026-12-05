@@ -11,7 +11,7 @@ import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
-import net.fabricmc.loader.api.FabricLoader;
+import net.neoforged.fml.loading.FMLPaths;
 
 import com.nxrtweetg.sexmod.config.SexmodConfig;
 
@@ -21,7 +21,7 @@ import com.nxrtweetg.sexmod.config.SexmodConfig;
  * Jenny's numbers rather than starting from 1.0.
  */
 public final class GirlSceneBodyConfig {
-   private static final Path CONFIG_PATH = FabricLoader.getInstance().getConfigDir().resolve("sexmod-jenny-scene-body.properties");
+   private static final Path CONFIG_PATH = FMLPaths.CONFIGDIR.get().resolve("sexmod-jenny-scene-body.properties");
    private static final String BASE_CHARACTER = "jenny";
    private static final Map<String, EnumMap<GirlSceneAction, BodySettings>> SETTINGS = new HashMap<>();
    private static boolean loaded;

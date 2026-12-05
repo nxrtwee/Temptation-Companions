@@ -12,8 +12,6 @@ import com.nxrtweetg.sexmod.girls.scene.GirlSceneAction;
 import com.nxrtweetg.sexmod.home.GirlHomeRegion;
 import com.nxrtweetg.sexmod.home.SexmodHomeData;
 import com.nxrtweetg.sexmod.network.SexmodNetworking;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
@@ -23,6 +21,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.EntityType;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 public final class SexmodCommands {
    private static final SimpleCommandExceptionType INVALID_ACTION = new SimpleCommandExceptionType(
@@ -35,7 +35,7 @@ public final class SexmodCommands {
    }
 
    public static void register() {
-      CommandRegistrationCallback.EVENT.register((CommandRegistrationCallback)(dispatcher, registryAccess, environment) -> register(dispatcher));
+      NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> register(event.getDispatcher()));
    }
 
    private static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
@@ -218,8 +218,8 @@ public final class SexmodCommands {
    private static int spawnGirl(CommandSourceStack source, String character) throws CommandSyntaxException {
       ServerPlayer player = source.getPlayerOrException();
       ServerLevel level = player.serverLevel();
-      EntityType<? extends SceneGirlEntity> type = ModEntities.all().get(character);
-      SceneGirlEntity girl = type.create(level, null, null, MobSpawnType.COMMAND, false, false);
+      EntityType<? extends SceneGirlEntity> type = ModEntities.all().get(character).get();
+      SceneGirlEntity girl = type.create(level, null, player.blockPosition(), MobSpawnType.COMMAND, false, false);
       if (girl == null) {
          return 0;
       }

@@ -1,7 +1,7 @@
 package com.nxrtweetg.sexmod.client;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.util.Mth;
 
 /**
@@ -15,7 +15,7 @@ import net.minecraft.util.Mth;
  * <p>Yaw is unrestricted: these offsets feed the camera alone, never Jenny's pose or the anchor, so
  * a full turn cannot desync the scene. Pitch keeps the engine's own limit to avoid flipping over.
  */
-@Environment(EnvType.CLIENT)
+@OnlyIn(Dist.CLIENT)
 public final class GirlSceneFreeLook {
    private static final float MIN_PITCH = -90.0F;
    private static final float MAX_PITCH = 90.0F;

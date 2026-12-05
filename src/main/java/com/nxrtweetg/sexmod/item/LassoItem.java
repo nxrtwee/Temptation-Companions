@@ -84,13 +84,13 @@ public final class LassoItem extends Item {
       ItemStack emptyLasso = ItemStack.EMPTY;
       for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
          ItemStack invStack = player.getInventory().getItem(i);
-         if (invStack.is(ModItems.LASSO) && !hasGirl(invStack)) {
+         if (invStack.is(ModItems.LASSO.get()) && !hasGirl(invStack)) {
             emptyLasso = invStack;
             break;
          }
       }
 
-      ItemStack filledLasso = new ItemStack(ModItems.LASSO);
+      ItemStack filledLasso = new ItemStack(ModItems.LASSO.get());
       storeGirl(filledLasso, girl);
 
       if (!emptyLasso.isEmpty()) {
@@ -167,16 +167,16 @@ public final class LassoItem extends Item {
          EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(typeId));
 
          if (type != null) {
-            Entity spawned = type.create(serverLevel, null, null, MobSpawnType.TRIGGERED, false, false);
+            BlockPos clicked = context.getClickedPos();
+            Direction face = context.getClickedFace();
+            BlockPos spawnPos = clicked.relative(face);
+            Entity spawned = type.create(serverLevel, null, spawnPos, MobSpawnType.TRIGGERED, false, false);
             if (spawned instanceof GirlEntity girl) {
                if (!entityTag.isEmpty()) {
                   TagValueInput input = TagValueInput.wrap(entityTag, serverLevel.registryAccess());
                   girl.load(input.tag());
                }
 
-               BlockPos clicked = context.getClickedPos();
-               Direction face = context.getClickedFace();
-               BlockPos spawnPos = clicked.relative(face);
                girl.setPos(spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5);
                float yaw = player != null ? player.getYRot() + 180.0F : 0.0F;
                girl.setYRot(yaw);

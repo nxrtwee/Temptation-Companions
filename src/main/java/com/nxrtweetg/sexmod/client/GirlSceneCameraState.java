@@ -2,8 +2,8 @@ package com.nxrtweetg.sexmod.client;
 
 import java.util.Objects;
 import java.util.Optional;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -26,7 +26,7 @@ import net.minecraft.world.phys.Vec3;
  * they are switched over, which keeps every measured entry in {@code sexmod-camera.json} worth what it
  * was measured to be.
  */
-@Environment(EnvType.CLIENT)
+@OnlyIn(Dist.CLIENT)
 public final class GirlSceneCameraState {
    /** How long the anchor tracks the bone live after a phase change, to ride out the animation blend. */
    private static final long BLEND_MILLIS = 250L;

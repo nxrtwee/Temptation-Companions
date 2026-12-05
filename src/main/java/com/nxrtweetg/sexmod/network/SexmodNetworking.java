@@ -4,38 +4,45 @@ import com.nxrtweetg.sexmod.girls.scene.GirlSceneAction;
 import com.nxrtweetg.sexmod.girls.GirlEntity;
 import com.nxrtweetg.sexmod.girls.SceneGirlEntity;
 import com.nxrtweetg.sexmod.girls.scene.GirlInteractionService;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.Context;
+import com.nxrtweetg.sexmod.home.ClientHomeManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 public final class SexmodNetworking {
    private SexmodNetworking() {
    }
 
-   public static void register() {
-      PayloadTypeRegistry.playC2S().register(JennyStartInteractionPayload.ID, JennyStartInteractionPayload.CODEC);
-      PayloadTypeRegistry.playC2S().register(JennySceneInputPayload.ID, JennySceneInputPayload.CODEC);
-      PayloadTypeRegistry.playC2S().register(GirlCommandPayload.ID, GirlCommandPayload.CODEC);
-      PayloadTypeRegistry.playC2S().register(HomeActionPayload.ID, HomeActionPayload.CODEC);
-      PayloadTypeRegistry.playS2C().register(SyncHomesPayload.ID, SyncHomesPayload.CODEC);
-      ServerPlayNetworking.registerGlobalReceiver(JennyStartInteractionPayload.ID, (payload, context) -> {
-         ServerPlayer serverplayer = context.player();
-         context.server().execute(() -> handleStartInteraction(serverplayer, payload));
-      });
-      ServerPlayNetworking.registerGlobalReceiver(JennySceneInputPayload.ID, (payload, context) -> {
-         ServerPlayer serverplayer = context.player();
-         context.server().execute(() -> handleSceneInput(serverplayer, payload));
-      });
-      ServerPlayNetworking.registerGlobalReceiver(GirlCommandPayload.ID, (payload, context) -> {
-         ServerPlayer serverplayer = context.player();
-         context.server().execute(() -> handleGirlCommand(serverplayer, payload));
-      });
-      ServerPlayNetworking.registerGlobalReceiver(HomeActionPayload.ID, (payload, context) -> {
-         ServerPlayer serverplayer = context.player();
-         context.server().execute(() -> handleHomeAction(serverplayer, payload));
+   public static void register(IEventBus modEventBus) {
+      modEventBus.addListener((RegisterPayloadHandlersEvent event) -> {
+         PayloadRegistrar registrar = event.registrar("1");
+         registrar.playToServer(JennyStartInteractionPayload.ID, JennyStartInteractionPayload.CODEC, (payload, context) -> {
+            if (context.player() instanceof ServerPlayer serverplayer) {
+               context.enqueueWork(() -> handleStartInteraction(serverplayer, payload));
+            }
+         });
+         registrar.playToServer(JennySceneInputPayload.ID, JennySceneInputPayload.CODEC, (payload, context) -> {
+            if (context.player() instanceof ServerPlayer serverplayer) {
+               context.enqueueWork(() -> handleSceneInput(serverplayer, payload));
+            }
+         });
+         registrar.playToServer(GirlCommandPayload.ID, GirlCommandPayload.CODEC, (payload, context) -> {
+            if (context.player() instanceof ServerPlayer serverplayer) {
+               context.enqueueWork(() -> handleGirlCommand(serverplayer, payload));
+            }
+         });
+         registrar.playToServer(HomeActionPayload.ID, HomeActionPayload.CODEC, (payload, context) -> {
+            if (context.player() instanceof ServerPlayer serverplayer) {
+               context.enqueueWork(() -> handleHomeAction(serverplayer, payload));
+            }
+         });
+         registrar.playToClient(SyncHomesPayload.ID, SyncHomesPayload.CODEC, (payload, context) ->
+            context.enqueueWork(() -> ClientHomeManager.setHomes(payload.homes()))
+         );
       });
    }
 
@@ -118,7 +125,7 @@ public final class SexmodNetworking {
 
       switch (payload.action()) {
          case "query" -> {
-            ServerPlayNetworking.send(player, new SyncHomesPayload(homeData.getHomesList()));
+            PacketDistributor.sendToPlayer(player, new SyncHomesPayload(homeData.getHomesList()));
          }
          case "create" -> {
             if (payload.homeName().isBlank()) {
@@ -181,7 +188,7 @@ public final class SexmodNetworking {
       java.util.List<com.nxrtweetg.sexmod.home.GirlHomeRegion> homes = com.nxrtweetg.sexmod.home.SexmodHomeData.get(server.overworld()).getHomesList();
       SyncHomesPayload payload = new SyncHomesPayload(homes);
       for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-         ServerPlayNetworking.send(p, payload);
+         PacketDistributor.sendToPlayer(p, payload);
       }
    }
 

@@ -2,11 +2,11 @@ package com.nxrtweetg.sexmod.client;
 
 import com.nxrtweetg.sexmod.config.SexmodConfig;
 import java.lang.reflect.Method;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.fabricmc.loader.api.FabricLoader;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.fml.ModList;
 
-@Environment(EnvType.CLIENT)
+@OnlyIn(Dist.CLIENT)
 public final class ShaderCompat {
    private static boolean irisApiChecked = false;
    private static Object irisApiInstance = null;
@@ -32,7 +32,7 @@ public final class ShaderCompat {
       // 1. Official Iris API v0 check: IrisApi.getInstance().isShaderPackInUse()
       if (!irisApiChecked) {
          irisApiChecked = true;
-         if (FabricLoader.getInstance().isModLoaded("iris") || FabricLoader.getInstance().isModLoaded("oculus")) {
+         if (ModList.get().isLoaded("iris") || ModList.get().isLoaded("oculus")) {
             try {
                Class<?> apiClass = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
                Method getInstanceMethod = apiClass.getMethod("getInstance");
@@ -56,7 +56,7 @@ public final class ShaderCompat {
       // 2. Direct internal fallback: net.irisshaders.iris.Iris.isShadersEnabled()
       if (!irisClassChecked) {
          irisClassChecked = true;
-         if (FabricLoader.getInstance().isModLoaded("iris")) {
+         if (ModList.get().isLoaded("iris")) {
             try {
                Class<?> irisClass = Class.forName("net.irisshaders.iris.Iris");
                irisIsShadersEnabledMethod = irisClass.getMethod("isShadersEnabled");

@@ -9,25 +9,27 @@ import com.nxrtweetg.sexmod.item.ModItems;
 import com.nxrtweetg.sexmod.item.ModPotions;
 import com.nxrtweetg.sexmod.network.SexmodNetworking;
 import com.nxrtweetg.sexmod.worldgen.SexmodWorldGen;
-import net.fabricmc.api.ModInitializer;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public final class SexmodMod implements ModInitializer {
+@Mod(SexmodMod.MOD_ID)
+public final class SexmodMod {
    public static final String MOD_ID = "sexmod";
    public static final Logger LOGGER = LoggerFactory.getLogger("sexmod");
 
-   public void onInitialize() {
-      LOGGER.info("Initializing {} port scaffold", "sexmod");
+   public SexmodMod(IEventBus modEventBus) {
+      LOGGER.info("Initializing {} NeoForge port", MOD_ID);
       com.nxrtweetg.sexmod.config.SexmodConfig.load();
-      ModDataSerializers.register();
-      ModEntities.register();
-      ModEffects.register();
-      ModItems.register();
-      ModPotions.register();
+      ModDataSerializers.register(modEventBus);
+      ModEntities.register(modEventBus);
+      ModEffects.register(modEventBus);
+      ModItems.register(modEventBus);
+      ModPotions.register(modEventBus);
+      GirlMenuTypes.register(modEventBus);
+      SexmodNetworking.register(modEventBus);
       SexmodWorldGen.register();
-      GirlMenuTypes.register();
-      SexmodNetworking.register();
       SexmodCommands.register();
    }
 }

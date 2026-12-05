@@ -26,8 +26,7 @@ import java.util.UUID;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.language.I18n;
+import com.nxrtweetg.sexmod.SexmodClientHooks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.locale.Language;
@@ -402,7 +401,7 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
     * that is meant to be handed over - the bee's chest - would otherwise never be seen by the server.
     */
    public boolean defersInteractionToServer(ItemStack held) {
-      if (held.is(com.nxrtweetg.sexmod.item.ModItems.LASSO) && !com.nxrtweetg.sexmod.item.LassoItem.hasGirl(held)) {
+      if (held.is(com.nxrtweetg.sexmod.item.ModItems.LASSO.get()) && !com.nxrtweetg.sexmod.item.LassoItem.hasGirl(held)) {
          if (this instanceof com.nxrtweetg.sexmod.girls.allie.AllieEntity
                || this instanceof com.nxrtweetg.sexmod.girls.bee.BeeEntity
                || this instanceof com.nxrtweetg.sexmod.girls.slime.SlimeGirlEntity) {
@@ -410,7 +409,7 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
          }
          return true;
       }
-      if (held.is(com.nxrtweetg.sexmod.item.ModItems.GALATH_COIN)) {
+      if (held.is(com.nxrtweetg.sexmod.item.ModItems.GALATH_COIN.get())) {
          return true;
       }
       return false;
@@ -2595,7 +2594,7 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
       if (signal == null) {
          // not part of the shared scene vocabulary; a custom interaction may still own it
          if (this.isCustomStructuralKeyframe(keyframe) && this.isSceneOwnedByLocalPlayer()) {
-            net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(
+            net.neoforged.neoforge.network.PacketDistributor.sendToServer(
                new com.nxrtweetg.sexmod.network.JennySceneInputPayload(this.getId(), KEYFRAME_INPUT_PREFIX + keyframe)
             );
          }
@@ -2609,7 +2608,7 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
       }
 
       if (this.isSceneOwnedByLocalPlayer()) {
-         net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(
+         net.neoforged.neoforge.network.PacketDistributor.sendToServer(
             new com.nxrtweetg.sexmod.network.JennySceneInputPayload(this.getId(), KEYFRAME_INPUT_PREFIX + keyframe)
          );
       }
@@ -2620,15 +2619,14 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
       switch (keyframe) {
          // the original showed the arousal meter from a keyframe rather than on scene entry, so it
          // appears with the first beat instead of during the walk-up
-         case "openSexUI", "openSexUi", "sexUI", "sexUiOn" -> com.nxrtweetg.sexmod.client.GirlHornyMeter.show(true);
+         case "openSexUI", "openSexUi", "sexUI", "sexUiOn" -> SexmodClientHooks.showHornyMeter(true);
          default -> {
          }
       }
    }
 
    protected boolean isSceneOwnedByLocalPlayer() {
-      Player player = Minecraft.getInstance().player;
-      return player != null && this.trackedActivePlayer().filter(player.getUUID()::equals).isPresent();
+      return this.trackedActivePlayer().filter(SexmodClientHooks::isLocalPlayerUuid).isPresent();
    }
 
    /**
@@ -2810,7 +2808,7 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
                break;
             case "bjiMSG11":
                this.playSoundVariant(this.sounds().voice("lipsound", 10), 1.0F);
-               com.nxrtweetg.sexmod.client.GirlHornyMeter.add(0.02);
+               SexmodClientHooks.addHornyMeter(0.02);
                break;
             case "bjiMSG12":
                if (this.random.nextInt(5) == 0) {
@@ -2818,13 +2816,13 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
                }
 
                this.playSoundVariant(this.sounds().voice("lipsound", 10), 1.0F);
-               com.nxrtweetg.sexmod.client.GirlHornyMeter.add(0.02);
+               SexmodClientHooks.addHornyMeter(0.02);
                break;
             case "bjtMSG1":
             case "paizuriSlowMSG1":
                this.playSoundVariant(this.sounds().voice("mmm", 9), 1.0F);
                this.playSoundVariant(this.sounds().voice("lipsound", 10), 1.0F);
-               com.nxrtweetg.sexmod.client.GirlHornyMeter.add(0.04);
+               SexmodClientHooks.addHornyMeter(0.04);
                break;
             case "blowjobStartMSG1":
             case "blowjobStartMSG2":
@@ -2841,7 +2839,7 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
                break;
             case "paizuriFastMSG1":
                this.playSoundVariant(this.sounds().voice("ahh", 10), 1.0F);
-               com.nxrtweetg.sexmod.client.GirlHornyMeter.add(0.04);
+               SexmodClientHooks.addHornyMeter(0.04);
                break;
             case "paizuri_cumStart":
                this.playSoundVariant("misc.cuminflation.cuminflation", 1, 2.0F);
@@ -2909,7 +2907,7 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
             case "doggyfastMSG1":
                this.playSoundVariant("misc.pounding.pounding", 36, s.equals("doggyfastMSG1") ? 0.75F : 0.33F);
                this.playSoundVariant(this.sounds().voice("moan", 8), 1.0F);
-               com.nxrtweetg.sexmod.client.GirlHornyMeter.add(s.equals("doggyfastMSG1") ? 0.02 : 0.00666);
+               SexmodClientHooks.addHornyMeter(s.equals("doggyfastMSG1") ? 0.02 : 0.00666);
                break;
             case "analSoft":
                this.playSoundVariant("misc.pounding.pounding", 36, 0.33F);
@@ -3104,25 +3102,19 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
 
    /** Prints a Jenny line as "&lt;Jenny&gt; text", matching the original chat format. */
    protected void sayDialogue(String key) {
-      this.broadcastLine(String.format("<%s> %s", this.getName().getString(), I18n.get(this.dialogueKey(key))));
+      SexmodClientHooks.displayDialogueNear(this, this.getName().getString(), this.dialogueKey(key));
    }
 
    /** Prints a literal line client-side, used where the original spoke a non-i18n string. */
    protected void sayClientLine(String line) {
       if (this.level().isClientSide()) {
-         net.minecraft.client.Minecraft minecraft = net.minecraft.client.Minecraft.getInstance();
-         if (minecraft.player != null) {
-            minecraft.player.displayClientMessage(net.minecraft.network.chat.Component.literal("<" + this.getName().getString() + "> " + line), false);
-         }
+         SexmodClientHooks.displayLocalMessage("<" + this.getName().getString() + "> " + line);
       }
    }
 
    /** Prints a line attributed to the player, used where the original voiced the request. */
    private void sayPlayerLine(String key) {
-      Player player = Minecraft.getInstance().player;
-      if (player != null) {
-         this.broadcastLine(String.format("<%s> %s", player.getName().getString(), I18n.get(this.dialogueKey(key))));
-      }
+      SexmodClientHooks.displayPlayerDialogueNear(this, this.dialogueKey(key));
    }
 
    /** The player asking for the currently queued action. */
@@ -3138,13 +3130,6 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
             default -> "givesex";
          };
       this.sayPlayerLine(key);
-   }
-
-   private void broadcastLine(String line) {
-      Player player = Minecraft.getInstance().player;
-      if (player != null && player.distanceToSqr(this) <= 1600.0) {
-         player.displayClientMessage(Component.literal(line), false);
-      }
    }
 
    protected void playSoundVariant(GirlSoundSet.Voice voice, float volume) {

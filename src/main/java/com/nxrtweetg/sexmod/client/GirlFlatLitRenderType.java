@@ -1,7 +1,7 @@
 package com.nxrtweetg.sexmod.client;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 
@@ -11,7 +11,7 @@ import net.minecraft.resources.ResourceLocation;
  * that is needed, so the render type is vanilla's own and this class only stays as the seam the
  * callers already know.
  */
-@Environment(EnvType.CLIENT)
+@OnlyIn(Dist.CLIENT)
 public final class GirlFlatLitRenderType {
    private GirlFlatLitRenderType() {
    }

@@ -1,7 +1,7 @@
 package com.nxrtweetg.sexmod.client;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -14,7 +14,7 @@ import net.minecraft.util.Mth;
  * original. All coordinates below are the original's raw values; it drew the meter under a 0.75
  * GlStateManager scale and the buttons under 0.35, which is why both live in the top-left corner.
  */
-@Environment(EnvType.CLIENT)
+@OnlyIn(Dist.CLIENT)
 public final class GirlHornyMeterHud {
    private static final ResourceLocation METER = ResourceLocation.fromNamespaceAndPath("sexmod", "textures/gui/hornymeter.png");
    private static final ResourceLocation BUTTONS = ResourceLocation.fromNamespaceAndPath("sexmod", "textures/gui/buttons.png");

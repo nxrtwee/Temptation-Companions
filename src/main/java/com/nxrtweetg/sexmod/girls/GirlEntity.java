@@ -194,7 +194,7 @@ public abstract class GirlEntity extends PathfinderMob {
 
    /** Opens the equipment screen; the original routed this through a Forge GUI handler. */
    public void openEquipmentScreen(ServerPlayer player) {
-      player.openMenu(new GirlEquipmentMenuProvider(this));
+      player.openMenu(new GirlEquipmentMenuProvider(this), buf -> buf.writeVarInt(this.getId()));
    }
 
    /**

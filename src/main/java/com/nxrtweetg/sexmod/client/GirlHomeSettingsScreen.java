@@ -5,9 +5,9 @@ import com.nxrtweetg.sexmod.home.ClientHomeManager;
 import com.nxrtweetg.sexmod.home.GirlHomeRegion;
 import com.nxrtweetg.sexmod.network.HomeActionPayload;
 import java.util.List;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -18,7 +18,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import com.mojang.blaze3d.platform.InputConstants;
 
-@Environment(EnvType.CLIENT)
+@OnlyIn(Dist.CLIENT)
 public final class GirlHomeSettingsScreen extends Screen {
    private static final int PANEL_WIDTH = 380;
    private static final int PANEL_HEIGHT = 280;
@@ -56,7 +56,7 @@ public final class GirlHomeSettingsScreen extends Screen {
    @Override
    protected void init() {
       this.clearWidgets();
-      ClientPlayNetworking.send(HomeActionPayload.query());
+      PacketDistributor.sendToServer(HomeActionPayload.query());
 
       int panelLeft = Math.max(10, (this.width - PANEL_WIDTH) / 2);
       int panelTop = Math.max(6, (this.height - PANEL_HEIGHT) / 2);
@@ -125,7 +125,7 @@ public final class GirlHomeSettingsScreen extends Screen {
       if (this.girl != null) {
          Button assignBtn = Button.builder(Component.literal(I18n.get("gui.sexmod.home.assign")), b -> {
             if (!this.selectedHomeName.isEmpty()) {
-               ClientPlayNetworking.send(HomeActionPayload.assignHome(this.girl.getId(), this.selectedHomeName));
+               PacketDistributor.sendToServer(HomeActionPayload.assignHome(this.girl.getId(), this.selectedHomeName));
                this.girl.setAssignedHomeName(this.selectedHomeName);
                this.rebuildWidgets();
             }
@@ -139,7 +139,7 @@ public final class GirlHomeSettingsScreen extends Screen {
          Button stayBtn = Button.builder(
             Component.literal(I18n.get("gui.sexmod.home.stay_toggle", staying ? I18n.get("gui.sexmod.home.stay_on") : I18n.get("gui.sexmod.home.stay_off"))),
             b -> {
-               ClientPlayNetworking.send(HomeActionPayload.stayHome(this.girl.getId()));
+               PacketDistributor.sendToServer(HomeActionPayload.stayHome(this.girl.getId()));
                this.girl.setStayingAtHome(!this.girl.isStayingAtHome());
                this.rebuildWidgets();
             }
@@ -151,7 +151,7 @@ public final class GirlHomeSettingsScreen extends Screen {
       // Show boundary particles button
       Button showBoundaryBtn = Button.builder(Component.literal(I18n.get("gui.sexmod.home.show_boundary")), b -> {
          if (!this.selectedHomeName.isEmpty()) {
-            ClientPlayNetworking.send(HomeActionPayload.showBoundary(this.selectedHomeName));
+            PacketDistributor.sendToServer(HomeActionPayload.showBoundary(this.selectedHomeName));
          }
       }).bounds(col1X, y, (col1W - 4) / 2, ROW_HEIGHT).build();
       showBoundaryBtn.active = !this.selectedHomeName.isEmpty();
@@ -160,7 +160,7 @@ public final class GirlHomeSettingsScreen extends Screen {
       // Delete home button
       Button deleteBtn = Button.builder(Component.literal(I18n.get("gui.sexmod.home.delete")), b -> {
          if (!this.selectedHomeName.isEmpty()) {
-            ClientPlayNetworking.send(HomeActionPayload.deleteHome(this.selectedHomeName));
+            PacketDistributor.sendToServer(HomeActionPayload.deleteHome(this.selectedHomeName));
             this.selectedHomeName = "";
             this.rebuildWidgets();
          }
@@ -250,7 +250,7 @@ public final class GirlHomeSettingsScreen extends Screen {
                int parsedY2 = Integer.parseInt(this.y2Edit.getValue().trim());
                int z2 = Integer.parseInt(this.z2Edit.getValue().trim());
 
-               ClientPlayNetworking.send(HomeActionPayload.createHome(name, x1, y1, z1, x2, parsedY2, z2));
+               PacketDistributor.sendToServer(HomeActionPayload.createHome(name, x1, y1, z1, x2, parsedY2, z2));
                this.selectedHomeName = name;
                this.nameEdit.setValue("Home " + (ClientHomeManager.getHomes().size() + 2));
                this.rebuildWidgets();
@@ -328,6 +328,10 @@ public final class GirlHomeSettingsScreen extends Screen {
          return true;
       }
       return false;
+   }
+
+   @Override
+   public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta) {
    }
 
    @Override

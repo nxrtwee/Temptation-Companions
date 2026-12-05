@@ -5,8 +5,8 @@ import com.nxrtweetg.sexmod.client.GirlSceneCameraController;
 import com.nxrtweetg.sexmod.client.GirlSceneCameraState;
 import com.nxrtweetg.sexmod.client.GirlSceneFreecam;
 import com.nxrtweetg.sexmod.client.GirlSceneFreeLook;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.client.Camera;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.BlockGetter;
@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Environment(EnvType.CLIENT)
+@OnlyIn(Dist.CLIENT)
 @Mixin(Camera.class)
 abstract class CameraMixin {
    @Shadow

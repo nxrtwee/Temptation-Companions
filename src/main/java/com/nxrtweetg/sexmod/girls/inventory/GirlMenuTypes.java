@@ -1,22 +1,25 @@
 package com.nxrtweetg.sexmod.girls.inventory;
 
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.resources.ResourceLocation;
+import com.nxrtweetg.sexmod.SexmodMod;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class GirlMenuTypes {
-   public static final MenuType<GirlInventoryMenu> GIRL_INVENTORY = Registry.register(
-      BuiltInRegistries.MENU,
-      ResourceLocation.fromNamespaceAndPath("sexmod", "girl_inventory"),
-      new ExtendedScreenHandlerType<>(GirlInventoryMenu::new, ByteBufCodecs.VAR_INT.cast())
+   private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, SexmodMod.MOD_ID);
+
+   public static final DeferredHolder<MenuType<?>, MenuType<GirlInventoryMenu>> GIRL_INVENTORY = MENUS.register(
+      "girl_inventory",
+      () -> IMenuTypeExtension.create((containerId, inventory, buf) -> new GirlInventoryMenu(containerId, inventory, buf.readVarInt()))
    );
 
    private GirlMenuTypes() {
    }
 
-   public static void register() {
+   public static void register(IEventBus modEventBus) {
+      MENUS.register(modEventBus);
    }
 }

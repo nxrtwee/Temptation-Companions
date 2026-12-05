@@ -8,8 +8,8 @@ import software.bernie.geckolib.util.RenderUtil;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.nxrtweetg.sexmod.girls.SceneGirlEntity;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.Minecraft;
@@ -21,7 +21,7 @@ import net.minecraft.world.item.ItemStack;
  * Draws the equipped sword or bow on the {@code weapon} bone. As in the original the weapon only
  * appears while she is actually fighting, so an equipped sword stays out of sight until she swings it.
  */
-@Environment(EnvType.CLIENT)
+@OnlyIn(Dist.CLIENT)
 public final class GirlWeaponGeoLayer extends GeoRenderLayer<SceneGirlEntity> {
    private static final String BONE = "weapon";
 
@@ -46,7 +46,8 @@ public final class GirlWeaponGeoLayer extends GeoRenderLayer<SceneGirlEntity> {
       }
 
       poseStack.pushPose();
-      RenderUtil.prepMatrixForBone(poseStack, bone);
+      GirlEntityRenderer.prepMatrixToBone(poseStack, bone);
+      RenderUtil.translateToPivotPoint(poseStack, bone);
       Minecraft.getInstance().getItemRenderer().renderStatic(
          animatable, weapon, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, false,
          poseStack, bufferSource, animatable.level(), packedLight, OverlayTexture.NO_OVERLAY, 0

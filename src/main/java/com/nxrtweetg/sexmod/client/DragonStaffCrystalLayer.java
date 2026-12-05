@@ -8,8 +8,8 @@ import software.bernie.geckolib.util.RenderUtil;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.nxrtweetg.sexmod.item.DragonStaffItem;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -18,7 +18,7 @@ import net.minecraft.client.renderer.entity.EndCrystalRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 
-@Environment(EnvType.CLIENT)
+@OnlyIn(Dist.CLIENT)
 public final class DragonStaffCrystalLayer extends GeoRenderLayer<DragonStaffItem> {
    private static final ResourceLocation END_CRYSTAL_LOCATION = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/entity/end_crystal/end_crystal.png");
    private ModelPart crystalRoot;
@@ -54,7 +54,10 @@ public final class DragonStaffCrystalLayer extends GeoRenderLayer<DragonStaffIte
       }
 
       poseStack.pushPose();
-      RenderUtil.prepMatrixForBone(poseStack, energyBone);
+      GirlEntityRenderer.prepMatrixToBone(poseStack, energyBone);
+      // prepMatrixForBone leaves the origin in cube space (translated away from the pivot);
+      // anchoring on the pivot keeps the crystal at the bone's joint instead of the staff base.
+      RenderUtil.translateToPivotPoint(poseStack, energyBone);
 
       // If attached to "staff" rather than "energy", shift up to staff head (Y=22.5 units = ~1.406m)
       if ("staff".equals(energyBone.getName())) {
@@ -72,12 +75,12 @@ public final class DragonStaffCrystalLayer extends GeoRenderLayer<DragonStaffIte
       float spin = animTicks * 3.0F;
       ModelPart glass = this.crystalRoot.getChild("glass");
       ModelPart cube = this.crystalRoot.getChild("cube");
-      glass.yRot = spin * 0.05F;
-      cube.yRot = -spin * 0.1F;
+      glass.yRot = spin * net.minecraft.util.Mth.DEG_TO_RAD;
+      cube.yRot = -spin * 0.2F * net.minecraft.util.Mth.DEG_TO_RAD;
 
       VertexConsumer crystalBuffer = bufferSource.getBuffer(RenderType.entityCutoutNoCull(END_CRYSTAL_LOCATION));
-      glass.render(poseStack, crystalBuffer, packedLight, OverlayTexture.NO_OVERLAY, -1);
-      cube.render(poseStack, crystalBuffer, packedLight, OverlayTexture.NO_OVERLAY, -1);
+      glass.render(poseStack, crystalBuffer, 0xF000F0, OverlayTexture.NO_OVERLAY, -1);
+      cube.render(poseStack, crystalBuffer, 0xF000F0, OverlayTexture.NO_OVERLAY, -1);
 
       poseStack.popPose();
    }

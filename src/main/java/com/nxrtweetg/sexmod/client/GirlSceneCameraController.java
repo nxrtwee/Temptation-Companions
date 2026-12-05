@@ -4,19 +4,18 @@ import com.nxrtweetg.sexmod.girls.scene.GirlScenePhase;
 import com.nxrtweetg.sexmod.girls.SceneGirlEntity;
 import java.util.Optional;
 import java.util.UUID;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.Disconnect;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.Join;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 
-@Environment(EnvType.CLIENT)
+@OnlyIn(Dist.CLIENT)
 public final class GirlSceneCameraController {
    private static boolean previousInvisible;
    private static boolean sceneCameraActive;
@@ -54,9 +53,9 @@ public final class GirlSceneCameraController {
    }
 
    public static void register() {
-      ClientTickEvents.END_CLIENT_TICK.register(GirlSceneCameraController::tickClient);
-      ClientPlayConnectionEvents.DISCONNECT.register((Disconnect)(handler, client) -> forceRelease(client));
-      ClientPlayConnectionEvents.JOIN.register((Join)(handler, sender, client) -> forceRelease(client));
+      NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> tickClient(Minecraft.getInstance()));
+      NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> forceRelease(Minecraft.getInstance()));
+      NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingIn event) -> forceRelease(Minecraft.getInstance()));
    }
 
    private static void tickClient(Minecraft client) {

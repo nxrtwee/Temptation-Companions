@@ -8,8 +8,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.DoubleConsumer;
 import java.util.function.DoubleSupplier;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -23,7 +23,7 @@ import net.minecraft.util.Mth;
  * sizes -- so the panel is taller than the screen in most scenes and scrolls. Each value can be
  * nudged with the buttons or typed in directly.
  */
-@Environment(EnvType.CLIENT)
+@OnlyIn(Dist.CLIENT)
 public final class GirlSceneControlScreen extends Screen {
    private static final int PANEL_WIDTH = 316;
    private static final int PANEL_MARGIN = 12;

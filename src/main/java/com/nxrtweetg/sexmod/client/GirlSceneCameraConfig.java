@@ -13,14 +13,14 @@ import java.nio.file.Path;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.fabricmc.loader.api.FabricLoader;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.fml.loading.FMLPaths;
 
-@Environment(EnvType.CLIENT)
+@OnlyIn(Dist.CLIENT)
 public final class GirlSceneCameraConfig {
    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-   private static final Path CONFIG_PATH = FabricLoader.getInstance().getConfigDir().resolve("sexmod-camera.json");
+   private static final Path CONFIG_PATH = FMLPaths.CONFIGDIR.get().resolve("sexmod-camera.json");
    private static final String BASE_CHARACTER = "jenny";
    private static final RosterSettings BUNDLED_DEFAULTS = loadBundledDefaults();
    private static RosterSettings roster = new RosterSettings();
@@ -144,7 +144,7 @@ public final class GirlSceneCameraConfig {
    }
 
    /** Field of a scene's camera entry, so the editor can read and write one by name. */
-   @Environment(EnvType.CLIENT)
+   @OnlyIn(Dist.CLIENT)
    public enum Field {
       DISTANCE,
       VERTICAL,
@@ -165,7 +165,7 @@ public final class GirlSceneCameraConfig {
     * How a scene picks its camera: {@link CameraMode#AUTO} defers to
     * {@link GirlSceneCamRig#boneByDefault}, the other two force the choice.
     */
-   @Environment(EnvType.CLIENT)
+   @OnlyIn(Dist.CLIENT)
    public enum CameraMode {
       AUTO,
       LEGACY,
@@ -386,7 +386,7 @@ public final class GirlSceneCameraConfig {
       return own.profileMap(profile).computeIfAbsent(action, key -> settings(character, key, phase).copy());
    }
 
-   @Environment(EnvType.CLIENT)
+   @OnlyIn(Dist.CLIENT)
    private enum CameraProfile {
       MAIN,
       INTRO,
@@ -405,7 +405,7 @@ public final class GirlSceneCameraConfig {
    }
 
    /** The whole file: one camera set per girl. The old flat shape is migrated into Jenny's slot. */
-   @Environment(EnvType.CLIENT)
+   @OnlyIn(Dist.CLIENT)
    private static final class RosterSettings {
       private Map<String, GirlSceneCameraConfig.CameraSettings> characters = new LinkedHashMap<>();
       /** Pre-roster files stored these four maps at the top level. */
@@ -448,7 +448,7 @@ public final class GirlSceneCameraConfig {
       }
    }
 
-   @Environment(EnvType.CLIENT)
+   @OnlyIn(Dist.CLIENT)
    private static final class CameraSettings {
       private Map<GirlSceneAction, GirlSceneCameraConfig.SceneCameraSettings> byAction = new EnumMap<>(GirlSceneAction.class);
       private Map<GirlSceneAction, GirlSceneCameraConfig.SceneCameraSettings> mainByAction = new EnumMap<>(GirlSceneAction.class);
@@ -805,7 +805,7 @@ public final class GirlSceneCameraConfig {
       }
    }
 
-   @Environment(EnvType.CLIENT)
+   @OnlyIn(Dist.CLIENT)
    private static final class SceneCameraSettings {
       private double distanceMultiplier = 1.0;
       private double verticalOffset = 0.0;

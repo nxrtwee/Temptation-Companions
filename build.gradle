@@ -1,5 +1,5 @@
 plugins {
-    id "net.fabricmc.fabric-loom-remap" version "${loom_version}"
+    id "net.neoforged.moddev" version "${moddev_version}"
 }
 
 version = project.mod_version
@@ -9,42 +9,84 @@ base {
     archivesName = project.archives_base_name
 }
 
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+}
+
 repositories {
     mavenCentral()
     maven { url = "https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/" }
 }
 
-dependencies {
-    minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    mappings loom.officialMojangMappings()
-    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+neoForge {
+    version = project.neo_version
 
-    modImplementation files("libs/geckolib-fabric-1.21.1-4.9.3.jar")
+    runs {
+        client {
+            client()
+            systemProperty "neoforge.enabledGameTestNamespaces", "sexmod"
+        }
+
+        server {
+            server()
+            programArgument "--nogui"
+            systemProperty "neoforge.enabledGameTestNamespaces", "sexmod"
+        }
+    }
+
+    mods {
+        sexmod {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+dependencies {
+    implementation "software.bernie.geckolib:geckolib-neoforge-${project.minecraft_version}:${project.geckolib_version}"
 
     compileOnly "org.jetbrains:annotations:26.0.2-1"
 }
 
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
-    }
-    sourceCompatibility = JavaVersion.VERSION_21
-    targetCompatibility = JavaVersion.VERSION_21
-}
-
 tasks.withType(JavaCompile).configureEach {
     options.encoding = "UTF-8"
-    options.release = 21
-    options.compilerArgs.add("-Xmaxerrs")
-    options.compilerArgs.add("100000")
+    options.compilerArgs.addAll(["-Xmaxerrs", "100000"])
+}
+
+// AMD Windows OpenGL drivers (atio6axx.dll) crash on GetCommandLineW() when -cp exceeds ~10 KB;
+// redirect runClient's classpath into a @argfile before task execution finalizes properties.
+tasks.matching { it.name == "runClient" }.configureEach { task ->
+    def cpSources = new ArrayList(task.classpathProvider.from)
+    if (!cpSources.isEmpty()) {
+        def savedCp = objects.fileCollection().from(cpSources)
+        def argFile = layout.buildDirectory.file("moddev/clientClasspathVmArg.txt").get().asFile
+        task.classpathProvider.setFrom(files())
+        task.jvmArgumentProviders.add(new CommandLineArgumentProvider() {
+            @Override
+            Iterable<String> asArguments() {
+                def cpFiles = (task.classpath.files + savedCp.files).unique()
+                if (cpFiles.isEmpty()) {
+                    return []
+                }
+                argFile.parentFile.mkdirs()
+                def cpString = cpFiles.collect { it.absolutePath.replace("\\", "/") }.join(File.pathSeparator)
+                argFile.text = "-cp\n\"${cpString}\"\n"
+                task.classpath = files()
+                return ["@${argFile.absolutePath}"]
+            }
+        })
+    }
 }
 
 processResources {
-    inputs.property "version", project.version
-    filesMatching("fabric.mod.json") {
-        expand "version": project.version
+    var replaceProperties = [
+        mod_version      : project.mod_version,
+        minecraft_version: project.minecraft_version,
+        neo_version      : project.neo_version,
+        geckolib_version : project.geckolib_version
+    ]
+    inputs.properties replaceProperties
+    filesMatching("META-INF/neoforge.mods.toml") {
+        expand replaceProperties
     }
-    // working backups of edited rigs live next to the real assets; they must not ship
     exclude "**/*.bak"
 }

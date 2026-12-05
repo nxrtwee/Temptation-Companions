@@ -2,8 +2,8 @@ package com.nxrtweetg.sexmod.client;
 
 import software.bernie.geckolib.model.GeoModel;
 import com.nxrtweetg.sexmod.girls.SceneGirlEntity;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.resources.ResourceLocation;
 
 /**
@@ -15,7 +15,7 @@ import net.minecraft.resources.ResourceLocation;
  * base or nude model, slot 1 the armored one, slot 2 - for the three characters that have it - the
  * dressed one. Which slot the synced variant selects is {@link GirlModelSlotPolicy}'s business.
  */
-@Environment(EnvType.CLIENT)
+@OnlyIn(Dist.CLIENT)
 public final class GirlGeoModel extends GeoModel<SceneGirlEntity> {
    private static final ResourceLocation[] ALL_ANIMATION_FALLBACKS = {
       ResourceLocation.fromNamespaceAndPath("sexmod", "jenny/jenny"),
@@ -39,6 +39,7 @@ public final class GirlGeoModel extends GeoModel<SceneGirlEntity> {
    private final ResourceLocation animations;
    private final ResourceLocation[] animationFallbacks;
    private final String character;
+   private GirlEntityRenderer rigListener;
 
    /** The common case: two slots read straight off the variant. */
    public GirlGeoModel(String character, String... modelNames) {
@@ -98,5 +99,20 @@ public final class GirlGeoModel extends GeoModel<SceneGirlEntity> {
    @Override
    public ResourceLocation[] getAnimationResourceFallbacks(SceneGirlEntity animatable) {
       return this.animationFallbacks;
+   }
+
+   /** Set by the owning renderer so the post-animation rig pass runs right after tickAnimation. */
+   public void setRigListener(GirlEntityRenderer renderer) {
+      this.rigListener = renderer;
+   }
+
+   @Override
+   public void setCustomAnimations(
+      SceneGirlEntity animatable, long instanceId, software.bernie.geckolib.animation.AnimationState<SceneGirlEntity> animationState
+   ) {
+      super.setCustomAnimations(animatable, instanceId, animationState);
+      if (this.rigListener != null) {
+         this.rigListener.applyRigPass(this.getBakedModel(this.getModelResource(animatable)), animatable, animationState);
+      }
    }
 }

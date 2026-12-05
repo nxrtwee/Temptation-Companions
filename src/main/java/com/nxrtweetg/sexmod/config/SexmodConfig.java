@@ -13,10 +13,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
-import net.fabricmc.loader.api.FabricLoader;
+import net.neoforged.fml.loading.FMLPaths;
 
 public final class SexmodConfig {
-   private static final Path CONFIG_PATH = FabricLoader.getInstance().getConfigDir().resolve("sexmod-settings.properties");
+   private static final Path CONFIG_PATH = FMLPaths.CONFIGDIR.get().resolve("sexmod-settings.properties");
 
    public static final List<String> ALL_CHARACTERS = List.of(
       "jenny", "ellie", "bia", "slime", "bee", "luna", "goblin", "kobold", "allie", "galath", "manglelie"

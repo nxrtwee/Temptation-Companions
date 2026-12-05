@@ -1,8 +1,8 @@
 package com.nxrtweetg.sexmod.client;
 
 import com.nxrtweetg.sexmod.girls.scene.GirlScenePhase;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 
 /**
  * Плавное затемнение экрана при переходах между фазами сцены, скрывающее резкие скачки
@@ -19,7 +19,7 @@ import net.fabricmc.api.Environment;
  * <p>Кривая: плавный fade-out → удержание чёрного → плавный fade-in.
  * Используется синусоидальное смягчение (ease-in-out) для более естественного перехода.
  */
-@Environment(EnvType.CLIENT)
+@OnlyIn(Dist.CLIENT)
 public final class GirlSceneTransitionFade {
    /**
     * Fade timings.

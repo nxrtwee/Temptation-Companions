@@ -11,7 +11,7 @@ import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
-import net.fabricmc.loader.api.FabricLoader;
+import net.neoforged.fml.loading.FMLPaths;
 
 /**
  * Where the player and the girl stand relative to each other in a scene, tuned in-game with the
@@ -22,7 +22,7 @@ import net.fabricmc.loader.api.FabricLoader;
  * zeroes. Keys written before characters existed carry no prefix and are read as Jenny's.
  */
 public final class GirlSceneLayoutConfig {
-   private static final Path CONFIG_PATH = FabricLoader.getInstance().getConfigDir().resolve("sexmod-jenny-scene-layout.properties");
+   private static final Path CONFIG_PATH = FMLPaths.CONFIGDIR.get().resolve("sexmod-jenny-scene-layout.properties");
    private static final String BASE_CHARACTER = "jenny";
    /**
     * Every scene may be tuned. The scenes that ship with no offsets of their own simply start from

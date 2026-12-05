@@ -2,8 +2,8 @@ package com.nxrtweetg.sexmod.client;
 
 import com.nxrtweetg.sexmod.girls.SceneGirlEntity;
 import com.nxrtweetg.sexmod.girls.inventory.GirlArmorMaterial;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.world.entity.EquipmentSlot;
 
 /**
@@ -12,7 +12,7 @@ import net.minecraft.world.entity.EquipmentSlot;
  * the policies read the entity directly instead of a render state.
  */
 @FunctionalInterface
-@Environment(EnvType.CLIENT)
+@OnlyIn(Dist.CLIENT)
 public interface GirlModelSlotPolicy {
    GirlModelSlotPolicy DIRECT = (entity, variant, slotCount) -> variant >= 0 && variant < slotCount ? variant : 0;
 

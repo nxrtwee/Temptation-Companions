@@ -9,9 +9,9 @@ import com.nxrtweetg.sexmod.network.JennySceneInputPayload;
 import com.nxrtweetg.sexmod.network.JennyStartInteractionPayload;
 import java.util.ArrayList;
 import java.util.List;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderType;
@@ -32,7 +32,7 @@ import net.minecraft.world.item.ItemStack;
  * Recreation of the original girl menu (m_class414): action buttons hug the bottom-right corner with
  * the price stack drawn beside each one, while the universal commands slide out of the left edge.
  */
-@Environment(EnvType.CLIENT)
+@OnlyIn(Dist.CLIENT)
 public final class GirlInteractionScreen extends Screen {
    private static final ResourceLocation GIRL_INVENTORY = ResourceLocation.fromNamespaceAndPath("sexmod", "textures/gui/girlinventory.png");
    private static final int TEXTURE_SIZE = 256;
@@ -92,12 +92,20 @@ public final class GirlInteractionScreen extends Screen {
 
    /** The original menu draws straight over the world: no blur, no darkening. */
    @Override
+   public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta) {
+   }
+
+   @Override
    public void renderTransparentBackground(GuiGraphics context) {
    }
 
    @Override
+   protected void renderBlurredBackground(float partialTick) {
+   }
+
+   @Override
    protected void init() {
-      ClientPlayNetworking.send(new GirlCommandPayload(this.entityId, "menu_open"));
+      PacketDistributor.sendToServer(new GirlCommandPayload(this.entityId, "menu_open"));
       this.commandButtons.clear();
       this.actionButtons.clear();
       List<GirlInteractionScreen.MenuEntry> entries = this.visibleEntries();
@@ -226,9 +234,12 @@ public final class GirlInteractionScreen extends Screen {
             Component label = Component.literal(price.getCount() + "x    ");
             int labelX = textX + TOOLTIP_OFFSET;
             int labelY = textY - TOOLTIP_OFFSET;
-            TooltipRenderUtil.renderTooltipBackground(context, labelX, labelY, this.font.width(label), TOOLTIP_LINE_HEIGHT, -267386864);
+            TooltipRenderUtil.renderTooltipBackground(context, labelX, labelY, this.font.width(label), TOOLTIP_LINE_HEIGHT, -300);
+            context.pose().pushPose();
+            context.pose().translate(0.0F, 0.0F, -250.0F);
             context.drawString(this.font, label, labelX, labelY, 0xFFFFFFFF);
             context.renderItem(price, itemX, labelY - PRICE_ITEM_RISE);
+            context.pose().popPose();
          }
 
          textY -= ACTION_BUTTON_SPACING;
@@ -324,7 +335,7 @@ public final class GirlInteractionScreen extends Screen {
 
    private void sendCommand(String commandKey) {
       this.actionChosen = true;
-      ClientPlayNetworking.send(new GirlCommandPayload(this.entityId, commandKey));
+      PacketDistributor.sendToServer(new GirlCommandPayload(this.entityId, commandKey));
       this.onClose();
    }
 
@@ -346,7 +357,7 @@ public final class GirlInteractionScreen extends Screen {
          return;
       }
 
-      ClientPlayNetworking.send(new JennyStartInteractionPayload(this.entityId, actionId));
+      PacketDistributor.sendToServer(new JennyStartInteractionPayload(this.entityId, actionId));
       this.onClose();
    }
 
@@ -361,19 +372,19 @@ public final class GirlInteractionScreen extends Screen {
          this.girl.getLookControl().setLookAt(this.minecraft.player, 30.0F, 30.0F);
          if (++this.menuKeepAliveTicks >= 20) {
             this.menuKeepAliveTicks = 0;
-            ClientPlayNetworking.send(new GirlCommandPayload(this.entityId, "menu_open"));
+            PacketDistributor.sendToServer(new GirlCommandPayload(this.entityId, "menu_open"));
          }
       }
    }
 
    @Override
    public void onClose() {
-      ClientPlayNetworking.send(new GirlCommandPayload(this.entityId, "menu_close"));
+      PacketDistributor.sendToServer(new GirlCommandPayload(this.entityId, "menu_close"));
       if (!this.actionChosen) {
          if (this.girl instanceof com.nxrtweetg.sexmod.girls.allie.AllieEntity) {
-            ClientPlayNetworking.send(new GirlCommandPayload(this.entityId, "allie_dismiss_free"));
+            PacketDistributor.sendToServer(new GirlCommandPayload(this.entityId, "allie_dismiss_free"));
          } else if (!this.girl.customActionId().isEmpty() || this.girl.customPhase() == GirlCustomPhase.WAITING) {
-            ClientPlayNetworking.send(new JennySceneInputPayload(this.entityId, "reset"));
+            PacketDistributor.sendToServer(new JennySceneInputPayload(this.entityId, "reset"));
          }
       }
       super.onClose();

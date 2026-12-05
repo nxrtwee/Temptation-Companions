@@ -4,8 +4,8 @@ import com.nxrtweetg.sexmod.config.SexmodConfig;
 import com.nxrtweetg.sexmod.girls.SceneGirlEntity;
 import java.util.List;
 import java.util.Optional;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -14,7 +14,7 @@ import net.minecraft.client.resources.language.I18n;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.network.chat.Component;
 
-@Environment(EnvType.CLIENT)
+@OnlyIn(Dist.CLIENT)
 public final class GirlSettingsScreen extends Screen {
    private static final int PANEL_WIDTH = 340;
    private static final int PANEL_HEIGHT = 328;
@@ -295,6 +295,10 @@ public final class GirlSettingsScreen extends Screen {
          return true;
       }
       return super.keyPressed(keyCode, scanCode, modifiers);
+   }
+
+   @Override
+   public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta) {
    }
 
    @Override

@@ -1,5 +1,6 @@
 package com.nxrtweetg.sexmod.client;
 
+import com.nxrtweetg.sexmod.SexmodMod;
 import com.nxrtweetg.sexmod.girls.scene.GirlSceneAction;
 import com.nxrtweetg.sexmod.girls.scene.GirlScenePhase;
 import com.nxrtweetg.sexmod.girls.SceneGirlEntity;
@@ -7,9 +8,11 @@ import com.nxrtweetg.sexmod.girls.scene.GirlSceneLayoutConfig;
 import java.util.Comparator;
 import java.util.Optional;
 import java.util.UUID;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -17,27 +20,38 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 
-@Environment(EnvType.CLIENT)
+@OnlyIn(Dist.CLIENT)
 public final class GirlSceneHud {
    private GirlSceneHud() {
    }
 
-   public static void register() {
-      HudRenderCallback.EVENT.register(GirlSceneHud::render);
+   public static void register(net.neoforged.bus.api.IEventBus modEventBus) {
+      modEventBus.addListener((RegisterGuiLayersEvent event) -> event.registerAboveAll(
+         ResourceLocation.fromNamespaceAndPath(SexmodMod.MOD_ID, "scene_fade"),
+         GirlSceneHud::renderFade
+      ));
+      NeoForge.EVENT_BUS.addListener((RenderGuiEvent.Post event) -> render(event.getGuiGraphics(), event.getPartialTick()));
+   }
+
+   private static void renderFade(GuiGraphics context, DeltaTracker tickCounter) {
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player == null || minecraft.level == null || minecraft.options.hideGui) {
+         return;
+      }
+
+      // Плавное затемнение при смене фаз — использует субтиковую интерполяцию для 60+ FPS плавности
+      float fadeAlpha = GirlSceneTransitionFade.getAlpha(tickCounter.getGameTimeDeltaPartialTick(false));
+      if (fadeAlpha > 0.0F) {
+         int alpha = (int)(fadeAlpha * 255.0F);
+         int color = (alpha << 24); // чёрный с вычисленной прозрачностью
+         context.fill(0, 0, context.guiWidth(), context.guiHeight(), color);
+      }
    }
 
    private static void render(GuiGraphics context, DeltaTracker tickCounter) {
       Minecraft minecraft = Minecraft.getInstance();
       if (minecraft.player != null && minecraft.level != null && !minecraft.options.hideGui) {
          GirlHornyMeterHud.render(context, tickCounter);
-
-         // Плавное затемнение при смене фаз — использует субтиковую интерполяцию для 60+ FPS плавности
-         float fadeAlpha = GirlSceneTransitionFade.getAlpha(tickCounter.getGameTimeDeltaPartialTick(false));
-         if (fadeAlpha > 0.0F) {
-            int alpha = (int)(fadeAlpha * 255.0F);
-            int color = (alpha << 24); // чёрный с вычисленной прозрачностью
-            context.fill(0, 0, context.guiWidth(), context.guiHeight(), color);
-         }
 
          Optional<SceneGirlEntity> optional = findOwnedGirl(minecraft.player);
          if (!optional.isEmpty()) {
