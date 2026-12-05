@@ -665,18 +665,18 @@ public final class SlimeGirlEntity extends SceneGirlEntity {
          }
          case "bjiMSG11" -> {
             this.playSlimeSound(SoundEvents.SLIME_SQUISH, 0.5F, 1.0F);
-            com.nxrtweetg.sexmod.client.GirlHornyMeter.add(0.02);
+            com.nxrtweetg.sexmod.SexmodClientHooks.addHornyMeter(0.02);
             return true;
          }
          case "bjiMSG12" -> {
             this.playSlimeSound(this.random.nextBoolean() ? SoundEvents.SLIME_JUMP : SoundEvents.SLIME_SQUISH, 0.5F, 1.0F);
-            com.nxrtweetg.sexmod.client.GirlHornyMeter.add(0.02);
+            com.nxrtweetg.sexmod.SexmodClientHooks.addHornyMeter(0.02);
             return true;
          }
          case "bjtMSG1" -> {
             this.playSlimeSound(SoundEvents.SLIME_HURT, 1.0F, 1.0F);
             this.playSlimeSound(SoundEvents.SLIME_ATTACK, 1.0F, 1.0F);
-            com.nxrtweetg.sexmod.client.GirlHornyMeter.add(0.04);
+            com.nxrtweetg.sexmod.SexmodClientHooks.addHornyMeter(0.04);
             return true;
          }
          case "bjcMSG1", "bjcMSG2" -> {
@@ -714,7 +714,7 @@ public final class SlimeGirlEntity extends SceneGirlEntity {
             } else {
                this.playSlimeSound(SoundEvents.SLIME_SQUISH, 1.0F, 1.0F);
             }
-            com.nxrtweetg.sexmod.client.GirlHornyMeter.add(0.00666);
+            com.nxrtweetg.sexmod.SexmodClientHooks.addHornyMeter(0.00666);
             return true;
          }
          case "doggyslowMSG2" -> {
@@ -731,7 +731,7 @@ public final class SlimeGirlEntity extends SceneGirlEntity {
             } else {
                this.playSlimeSound(SoundEvents.SLIME_SQUISH, 1.0F, 1.0F);
             }
-            com.nxrtweetg.sexmod.client.GirlHornyMeter.add(0.02);
+            com.nxrtweetg.sexmod.SexmodClientHooks.addHornyMeter(0.02);
             return true;
          }
          case "doggycumMSG1" -> {

@@ -1,12 +1,11 @@
 package com.nxrtweetg.sexmod.network;
 
-import com.nxrtweetg.sexmod.girls.scene.GirlSceneAction;
 import com.nxrtweetg.sexmod.girls.GirlEntity;
 import com.nxrtweetg.sexmod.girls.SceneGirlEntity;
 import com.nxrtweetg.sexmod.girls.scene.GirlInteractionService;
+import com.nxrtweetg.sexmod.girls.scene.GirlSceneAction;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.Context;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -21,6 +20,7 @@ public final class SexmodNetworking {
       PayloadTypeRegistry.playC2S().register(GirlCommandPayload.ID, GirlCommandPayload.CODEC);
       PayloadTypeRegistry.playC2S().register(HomeActionPayload.ID, HomeActionPayload.CODEC);
       PayloadTypeRegistry.playS2C().register(SyncHomesPayload.ID, SyncHomesPayload.CODEC);
+
       ServerPlayNetworking.registerGlobalReceiver(JennyStartInteractionPayload.ID, (payload, context) -> {
          ServerPlayer serverplayer = context.player();
          context.server().execute(() -> handleStartInteraction(serverplayer, payload));
@@ -213,7 +213,6 @@ public final class SexmodNetworking {
       }
    }
 
-   /** Same shape as the girls' in-world dialogue: {@code <Name> line}. */
    private static void sayLine(ServerPlayer player, String name, Component line) {
       player.displayClientMessage(Component.literal("<" + name + "> ").append(line), false);
    }
@@ -226,8 +225,6 @@ public final class SexmodNetworking {
                player.displayClientMessage(Component.literal("Unknown scene action."), false);
             }
          } else if (!girl.interceptSceneChoice(player, girlsceneaction)) {
-            // she is free to answer for herself first: Bia's talk ends in a menu of scenes, and the
-            // ordinary path would turn that choice down because the talk still counts as busy
             GirlInteractionService.tryBeginInteraction(player, girl, girlsceneaction);
          }
       } else {
@@ -262,12 +259,9 @@ public final class SexmodNetworking {
                girl.applySceneTuneInput(player, payload.inputId());
                break;
             default:
-               // typed values from the editor arrive as "scene_set:<axis>:<value>"
                if (payload.inputId().startsWith("scene_set:")) {
                   girl.applySceneTuneInput(player, payload.inputId());
                } else if (payload.inputId().startsWith(SceneGirlEntity.KEYFRAME_INPUT_PREFIX)) {
-                  // the owning client reporting that its animation reached a structural keyframe;
-                  // keyframes only fire client-side, so this is the server's cue to advance the beat
                   girl.applySceneKeyframe(player, payload.inputId().substring(SceneGirlEntity.KEYFRAME_INPUT_PREFIX.length()));
                } else {
                   player.displayClientMessage(Component.literal("Unknown Jenny scene input."), false);

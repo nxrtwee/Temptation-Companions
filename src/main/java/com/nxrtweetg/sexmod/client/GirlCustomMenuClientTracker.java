@@ -10,7 +10,7 @@ import net.minecraft.client.Minecraft;
 
 /**
  * Opens the follow-up menu when a custom interaction starts waiting on an answer - Bia's talk ends
- * that way. The ordinary path cannot do it: {@code UseEntityCallback} is dead while she owns the
+ * that way. The ordinary path cannot do it: entity interaction hook is dead while she owns the
  * player, and the server has no way to push a screen.
  */
 @Environment(EnvType.CLIENT)

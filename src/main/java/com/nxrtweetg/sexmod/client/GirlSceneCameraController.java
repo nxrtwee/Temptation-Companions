@@ -6,10 +6,8 @@ import java.util.Optional;
 import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.Disconnect;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.Join;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
@@ -55,8 +53,8 @@ public final class GirlSceneCameraController {
 
    public static void register() {
       ClientTickEvents.END_CLIENT_TICK.register(GirlSceneCameraController::tickClient);
-      ClientPlayConnectionEvents.DISCONNECT.register((Disconnect)(handler, client) -> forceRelease(client));
-      ClientPlayConnectionEvents.JOIN.register((Join)(handler, sender, client) -> forceRelease(client));
+      ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> forceRelease(client));
+      ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> forceRelease(client));
    }
 
    private static void tickClient(Minecraft client) {

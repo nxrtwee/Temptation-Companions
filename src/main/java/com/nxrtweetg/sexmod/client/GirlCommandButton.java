@@ -1,10 +1,12 @@
 package com.nxrtweetg.sexmod.client;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.renderer.RenderType;
 
 import net.minecraft.network.chat.Component;
@@ -18,8 +20,12 @@ import net.minecraft.util.Mth;
  */
 @Environment(EnvType.CLIENT)
 public final class GirlCommandButton extends AbstractButton {
-   private static final ResourceLocation WIDGETS = ResourceLocation.parse("textures/gui/widgets.png");
    private static final ResourceLocation GIRL_INVENTORY = ResourceLocation.fromNamespaceAndPath("sexmod", "textures/gui/girlinventory.png");
+   private static final WidgetSprites BUTTON_SPRITES = new WidgetSprites(
+      ResourceLocation.withDefaultNamespace("widget/button"),
+      ResourceLocation.withDefaultNamespace("widget/button_disabled"),
+      ResourceLocation.withDefaultNamespace("widget/button_highlighted")
+   );
    private static final int TEXTURE_SIZE = 256;
    private static final int ICON_SIZE = 16;
    private static final int EXPANSION_STEP = 7;
@@ -70,14 +76,11 @@ public final class GirlCommandButton extends AbstractButton {
          return;
       }
 
-      int vOffset = 46 + (this.isActive() ? 0 : 20) + (this.isHoveredOrFocused() ? 20 : 0);
-      context.blit(WIDGETS,
-         this.getX(), this.getY(), 0, vOffset,
-         this.getWidth() / 2, this.getHeight(), 256, 256
-      );
-      context.blit(WIDGETS,
-         this.getX() + this.getWidth() / 2, this.getY(), 200 - this.getWidth() / 2, vOffset,
-         this.getWidth() - this.getWidth() / 2, this.getHeight(), 256, 256
+      RenderSystem.enableBlend();
+      RenderSystem.enableDepthTest();
+      context.blitSprite(
+         BUTTON_SPRITES.get(this.isActive(), this.isHoveredOrFocused()),
+         this.getX(), this.getY(), this.getWidth(), this.getHeight()
       );
       context.blit(GIRL_INVENTORY,
          this.getX() + this.getWidth() - ICON_SIZE - ICON_MARGIN,

@@ -39,6 +39,7 @@ public final class GirlGeoModel extends GeoModel<SceneGirlEntity> {
    private final ResourceLocation animations;
    private final ResourceLocation[] animationFallbacks;
    private final String character;
+   private GirlEntityRenderer rigListener;
 
    /** The common case: two slots read straight off the variant. */
    public GirlGeoModel(String character, String... modelNames) {
@@ -98,5 +99,20 @@ public final class GirlGeoModel extends GeoModel<SceneGirlEntity> {
    @Override
    public ResourceLocation[] getAnimationResourceFallbacks(SceneGirlEntity animatable) {
       return this.animationFallbacks;
+   }
+
+   /** Set by the owning renderer so the post-animation rig pass runs right after tickAnimation. */
+   public void setRigListener(GirlEntityRenderer renderer) {
+      this.rigListener = renderer;
+   }
+
+   @Override
+   public void setCustomAnimations(
+      SceneGirlEntity animatable, long instanceId, software.bernie.geckolib.animation.AnimationState<SceneGirlEntity> animationState
+   ) {
+      super.setCustomAnimations(animatable, instanceId, animationState);
+      if (this.rigListener != null) {
+         this.rigListener.applyRigPass(this.getBakedModel(this.getModelResource(animatable)), animatable, animationState);
+      }
    }
 }

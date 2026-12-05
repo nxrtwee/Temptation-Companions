@@ -17,17 +17,18 @@ public final class SexmodMod implements ModInitializer {
    public static final String MOD_ID = "sexmod";
    public static final Logger LOGGER = LoggerFactory.getLogger("sexmod");
 
+   @Override
    public void onInitialize() {
-      LOGGER.info("Initializing {} port scaffold", "sexmod");
+      LOGGER.info("Initializing {} Fabric 1.21.1 port", MOD_ID);
       com.nxrtweetg.sexmod.config.SexmodConfig.load();
       ModDataSerializers.register();
       ModEntities.register();
       ModEffects.register();
       ModItems.register();
       ModPotions.register();
-      SexmodWorldGen.register();
       GirlMenuTypes.register();
       SexmodNetworking.register();
+      SexmodWorldGen.register();
       SexmodCommands.register();
    }
 }

@@ -17,8 +17,6 @@ import java.util.Map;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityType.EntityFactory;
@@ -33,7 +31,6 @@ public final class ModEntities {
    private static final boolean ENABLE_BEE = true;
    private static final boolean ENABLE_GALATH = true;
    private static final boolean ENABLE_MANGLELIE = true;
-   /** What vanilla would work out from the 1.95 hit box on its own; spelled out so the slime can differ. */
    private static final float DEFAULT_EYE_HEIGHT = 1.95F * 0.85F;
    private static final float DEFAULT_WIDTH = 0.6F;
    private static final float DEFAULT_HEIGHT = 1.95F;
@@ -42,16 +39,14 @@ public final class ModEntities {
    public static final EntityType<EllieEntity> ELLIE = register("ellie", EllieEntity::new);
    public static final EntityType<BiaEntity> BIA = register("bia", BiaEntity::new);
    public static final EntityType<LunaEntity> LUNA = register("luna", LunaEntity::new);
-   /** {@code fn}'s builder lowers her eyes to 1.6: she is the same height but her head sits inside her. */
    public static final EntityType<SlimeGirlEntity> SLIME = registerOptional("slime", SlimeGirlEntity::new, ENABLE_SLIME, 1.6F);
    public static final EntityType<AllieEntity> ALLIE = registerOptional("allie", AllieEntity::new, ENABLE_ALLIE);
    public static final EntityType<KoboldEntity> KOBOLD = registerOptional("kobold", KoboldEntity::new, ENABLE_KOBOLD);
-   /** {@code fz}'s {@code setSize(0.3f, 1.5f)}: she is a head shorter than the girls and half as wide. */
    public static final EntityType<BeeEntity> BEE = registerOptional("bee", BeeEntity::new, ENABLE_BEE, 0.3F, 1.5F, 1.5F * 0.85F);
    public static final EntityType<GoblinEntity> GOBLIN = registerOptional("goblin", GoblinEntity::new, ENABLE_GOBLIN);
    public static final EntityType<GalathEntity> GALATH = registerOptional("galath", GalathEntity::new, ENABLE_GALATH);
    public static final EntityType<ManglelieEntity> MANGLELIE = registerOptional("manglelie", ManglelieEntity::new, ENABLE_MANGLELIE);
-   /** Keyed by the id the spawn command takes, in the order they are offered. */
+
    private static final Map<String, EntityType<? extends SceneGirlEntity>> BY_ID = byId();
 
    private ModEntities() {
@@ -65,13 +60,14 @@ public final class ModEntities {
       return register(name, factory, DEFAULT_WIDTH, DEFAULT_HEIGHT, eyeHeight);
    }
 
-   private static <T extends SceneGirlEntity> EntityType<T> register(String name, EntityFactory<T> factory, float width, float height, float eyeHeight) {
-      ResourceLocation id = ResourceLocation.fromNamespaceAndPath("sexmod", name);
-      ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, id);
+   private static <T extends SceneGirlEntity> EntityType<T> register(
+      String name, EntityFactory<T> factory, float width, float height, float eyeHeight
+   ) {
+      ResourceLocation id = ResourceLocation.fromNamespaceAndPath(SexmodMod.MOD_ID, name);
       return Registry.register(
          BuiltInRegistries.ENTITY_TYPE,
          id,
-         EntityType.Builder.of(factory, MobCategory.CREATURE).sized(width, height).eyeHeight(eyeHeight).clientTrackingRange(50).build(id.toString())
+         EntityType.Builder.of(factory, MobCategory.CREATURE).sized(width, height).eyeHeight(eyeHeight).clientTrackingRange(50).build(name)
       );
    }
 
@@ -105,7 +101,11 @@ public final class ModEntities {
       return map;
    }
 
-   private static void putIfEnabled(Map<String, EntityType<? extends SceneGirlEntity>> map, String name, EntityType<? extends SceneGirlEntity> type) {
+   private static void putIfEnabled(
+      Map<String, EntityType<? extends SceneGirlEntity>> map,
+      String name,
+      EntityType<? extends SceneGirlEntity> type
+   ) {
       if (type != null) {
          map.put(name, type);
       }
@@ -119,14 +119,9 @@ public final class ModEntities {
       for (Map.Entry<String, EntityType<? extends SceneGirlEntity>> entry : BY_ID.entrySet()) {
          FabricDefaultAttributeRegistry.register(entry.getValue(), attributesFor(entry.getKey()));
       }
-
       SexmodMod.LOGGER.info("Registered {} girl entity types", BY_ID.size());
    }
 
-   /**
-    * Everyone shares Jenny's stat line unless the original gave them their own. The bee's builder is the
-    * only one so far that does.
-    */
    private static AttributeSupplier.Builder attributesFor(String name) {
       return "bee".equals(name) ? GirlEntity.createBeeAttributes() : GirlEntity.createGirlAttributes();
    }

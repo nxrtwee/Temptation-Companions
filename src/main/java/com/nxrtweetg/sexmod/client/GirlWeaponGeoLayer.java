@@ -46,7 +46,8 @@ public final class GirlWeaponGeoLayer extends GeoRenderLayer<SceneGirlEntity> {
       }
 
       poseStack.pushPose();
-      RenderUtil.prepMatrixForBone(poseStack, bone);
+      GirlEntityRenderer.prepMatrixToBone(poseStack, bone);
+      RenderUtil.translateToPivotPoint(poseStack, bone);
       Minecraft.getInstance().getItemRenderer().renderStatic(
          animatable, weapon, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, false,
          poseStack, bufferSource, animatable.level(), packedLight, OverlayTexture.NO_OVERLAY, 0

@@ -15,16 +15,15 @@ import net.minecraft.world.effect.MobEffect;
 public final class ModEffects {
    /** {@code co.java}'s colour, kept exactly so a brewed bottle looks the same as the original's. */
    public static final int HORNY_COLOR = 0xFF7B08;
-   public static final Holder<MobEffect> HORNY = register("horny", new HornyEffect());
+   public static final Holder<MobEffect> HORNY = Registry.registerForHolder(
+      BuiltInRegistries.MOB_EFFECT,
+      ResourceLocation.fromNamespaceAndPath(SexmodMod.MOD_ID, "horny"),
+      new HornyEffect()
+   );
 
    private ModEffects() {
    }
 
-   private static Holder<MobEffect> register(String name, MobEffect effect) {
-      return Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, ResourceLocation.fromNamespaceAndPath(SexmodMod.MOD_ID, name), effect);
-   }
-
-   /** Touching the class is enough; the holder above is created by the static initialiser. */
    public static void register() {
       SexmodMod.LOGGER.info("Registered the horny effect");
    }

@@ -1,5 +1,6 @@
 package com.nxrtweetg.sexmod.client;
 
+import com.nxrtweetg.sexmod.SexmodMod;
 import com.nxrtweetg.sexmod.girls.scene.GirlSceneAction;
 import com.nxrtweetg.sexmod.girls.scene.GirlScenePhase;
 import com.nxrtweetg.sexmod.girls.SceneGirlEntity;
@@ -7,6 +8,7 @@ import com.nxrtweetg.sexmod.girls.scene.GirlSceneLayoutConfig;
 import java.util.Comparator;
 import java.util.Optional;
 import java.util.UUID;
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
@@ -23,21 +25,39 @@ public final class GirlSceneHud {
    }
 
    public static void register() {
-      HudRenderCallback.EVENT.register(GirlSceneHud::render);
+      HudRenderCallback.EVENT.register((context, tickCounter) -> {
+         render(context, tickCounter);
+         renderFade(context, tickCounter);
+      });
+   }
+
+   private static void renderFade(GuiGraphics context, DeltaTracker tickCounter) {
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player == null || minecraft.level == null || minecraft.options.hideGui) {
+         return;
+      }
+
+      // Плавное затемнение при смене фаз — использует субтиковую интерполяцию для 60+ FPS плавности
+      float fadeAlpha = GirlSceneTransitionFade.getAlpha(tickCounter.getGameTimeDeltaPartialTick(false));
+      if (fadeAlpha > 0.0F) {
+         int alpha = (int)(fadeAlpha * 255.0F);
+         int color = (alpha << 24); // чёрный с вычисленной прозрачностью
+         context.flush();
+         RenderSystem.disableDepthTest();
+         RenderSystem.enableBlend();
+         context.pose().pushPose();
+         context.pose().translate(0.0F, 0.0F, 4000.0F);
+         context.fill(0, 0, context.guiWidth(), context.guiHeight(), color);
+         context.flush();
+         context.pose().popPose();
+         RenderSystem.enableDepthTest();
+      }
    }
 
    private static void render(GuiGraphics context, DeltaTracker tickCounter) {
       Minecraft minecraft = Minecraft.getInstance();
       if (minecraft.player != null && minecraft.level != null && !minecraft.options.hideGui) {
          GirlHornyMeterHud.render(context, tickCounter);
-
-         // Плавное затемнение при смене фаз — использует субтиковую интерполяцию для 60+ FPS плавности
-         float fadeAlpha = GirlSceneTransitionFade.getAlpha(tickCounter.getGameTimeDeltaPartialTick(false));
-         if (fadeAlpha > 0.0F) {
-            int alpha = (int)(fadeAlpha * 255.0F);
-            int color = (alpha << 24); // чёрный с вычисленной прозрачностью
-            context.fill(0, 0, context.guiWidth(), context.guiHeight(), color);
-         }
 
          Optional<SceneGirlEntity> optional = findOwnedGirl(minecraft.player);
          if (!optional.isEmpty()) {
@@ -90,11 +110,7 @@ public final class GirlSceneHud {
    }
 
    static Optional<SceneGirlEntity> findOwnedGirl(Player player) {
-      return player.level()
-         .getEntitiesOfClass(SceneGirlEntity.class, player.getBoundingBox().inflate(24.0), entity -> entity.isAlive())
-         .stream()
-         .filter(entity -> entity.trackedActivePlayer().map(uuid -> uuid.equals(player.getUUID())).orElse(false))
-         .min(Comparator.comparingDouble(player::distanceToSqr));
+      return GirlSceneInputController.findOwnedGirl(player);
    }
 
    private static GirlScenePhase cameraConfigPhase(GirlScenePhase phase) {

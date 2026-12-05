@@ -13,7 +13,6 @@ import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.EndTick;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.KeyMapping;
@@ -25,36 +24,22 @@ import org.lwjgl.glfw.GLFW;
 @Environment(EnvType.CLIENT)
 public final class GirlSceneInputController {
    private static final String CATEGORY = "key.categories.sexmod";
-   private static final KeyMapping RESET_KEY = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.sexmod.reset", Type.KEYSYM, 88, CATEGORY));
-   private static final KeyMapping CONTROL_SCREEN_KEY = KeyBindingHelper.registerKeyBinding(
-      new KeyMapping("key.sexmod.scene_controls", Type.KEYSYM, 78, CATEGORY)
-   );
-   private static final KeyMapping SETTINGS_KEY = KeyBindingHelper.registerKeyBinding(
-      new KeyMapping("key.sexmod.settings", Type.KEYSYM, GLFW.GLFW_KEY_Z, CATEGORY)
-   );
-   private static final KeyMapping FREECAM_TOGGLE_KEY = KeyBindingHelper.registerKeyBinding(
-      new KeyMapping("key.sexmod.freecam_toggle", Type.KEYSYM, GLFW.GLFW_KEY_G, CATEGORY)
-   );
-   private static final KeyMapping FREECAM_XZ_DOWN_KEY = KeyBindingHelper.registerKeyBinding(
-      new KeyMapping("key.sexmod.freecam_speed_xz_down", Type.KEYSYM, GLFW.GLFW_KEY_LEFT_BRACKET, CATEGORY)
-   );
-   private static final KeyMapping FREECAM_XZ_UP_KEY = KeyBindingHelper.registerKeyBinding(
-      new KeyMapping("key.sexmod.freecam_speed_xz_up", Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_BRACKET, CATEGORY)
-   );
-   private static final KeyMapping FREECAM_Y_DOWN_KEY = KeyBindingHelper.registerKeyBinding(
-      new KeyMapping("key.sexmod.freecam_speed_y_down", Type.KEYSYM, GLFW.GLFW_KEY_SEMICOLON, CATEGORY)
-   );
-   private static final KeyMapping FREECAM_Y_UP_KEY = KeyBindingHelper.registerKeyBinding(
-      new KeyMapping("key.sexmod.freecam_speed_y_up", Type.KEYSYM, GLFW.GLFW_KEY_APOSTROPHE, CATEGORY)
-   );
+   private static final KeyMapping RESET_KEY = new KeyMapping("key.sexmod.reset", Type.KEYSYM, 88, CATEGORY);
+   private static final KeyMapping CONTROL_SCREEN_KEY = new KeyMapping("key.sexmod.scene_controls", Type.KEYSYM, 78, CATEGORY);
+   private static final KeyMapping SETTINGS_KEY = new KeyMapping("key.sexmod.settings", Type.KEYSYM, GLFW.GLFW_KEY_Z, CATEGORY);
+   private static final KeyMapping FREECAM_TOGGLE_KEY = new KeyMapping("key.sexmod.freecam_toggle", Type.KEYSYM, GLFW.GLFW_KEY_G, CATEGORY);
+   private static final KeyMapping FREECAM_XZ_DOWN_KEY = new KeyMapping("key.sexmod.freecam_speed_xz_down", Type.KEYSYM, GLFW.GLFW_KEY_LEFT_BRACKET, CATEGORY);
+   private static final KeyMapping FREECAM_XZ_UP_KEY = new KeyMapping("key.sexmod.freecam_speed_xz_up", Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_BRACKET, CATEGORY);
+   private static final KeyMapping FREECAM_Y_DOWN_KEY = new KeyMapping("key.sexmod.freecam_speed_y_down", Type.KEYSYM, GLFW.GLFW_KEY_SEMICOLON, CATEGORY);
+   private static final KeyMapping FREECAM_Y_UP_KEY = new KeyMapping("key.sexmod.freecam_speed_y_up", Type.KEYSYM, GLFW.GLFW_KEY_APOSTROPHE, CATEGORY);
    // Fade editor: KP4/KP6 = fadeOut-/+, KP2/KP8 = blackHold-/+, KP1/KP3 = fadeIn-/+, KP5 = preview
-   private static final KeyMapping FADE_OUT_DOWN  = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.sexmod.fade_out_down",   Type.KEYSYM, GLFW.GLFW_KEY_KP_4, CATEGORY));
-   private static final KeyMapping FADE_OUT_UP    = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.sexmod.fade_out_up",     Type.KEYSYM, GLFW.GLFW_KEY_KP_6, CATEGORY));
-   private static final KeyMapping FADE_HOLD_DOWN = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.sexmod.fade_hold_down",  Type.KEYSYM, GLFW.GLFW_KEY_KP_2, CATEGORY));
-   private static final KeyMapping FADE_HOLD_UP   = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.sexmod.fade_hold_up",    Type.KEYSYM, GLFW.GLFW_KEY_KP_8, CATEGORY));
-   private static final KeyMapping FADE_IN_DOWN   = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.sexmod.fade_in_down",    Type.KEYSYM, GLFW.GLFW_KEY_KP_1, CATEGORY));
-   private static final KeyMapping FADE_IN_UP     = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.sexmod.fade_in_up",      Type.KEYSYM, GLFW.GLFW_KEY_KP_3, CATEGORY));
-   private static final KeyMapping FADE_PREVIEW   = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.sexmod.fade_preview",    Type.KEYSYM, GLFW.GLFW_KEY_KP_5, CATEGORY));
+   private static final KeyMapping FADE_OUT_DOWN  = new KeyMapping("key.sexmod.fade_out_down",   Type.KEYSYM, GLFW.GLFW_KEY_KP_4, CATEGORY);
+   private static final KeyMapping FADE_OUT_UP    = new KeyMapping("key.sexmod.fade_out_up",     Type.KEYSYM, GLFW.GLFW_KEY_KP_6, CATEGORY);
+   private static final KeyMapping FADE_HOLD_DOWN = new KeyMapping("key.sexmod.fade_hold_down",  Type.KEYSYM, GLFW.GLFW_KEY_KP_2, CATEGORY);
+   private static final KeyMapping FADE_HOLD_UP   = new KeyMapping("key.sexmod.fade_hold_up",    Type.KEYSYM, GLFW.GLFW_KEY_KP_8, CATEGORY);
+   private static final KeyMapping FADE_IN_DOWN   = new KeyMapping("key.sexmod.fade_in_down",    Type.KEYSYM, GLFW.GLFW_KEY_KP_1, CATEGORY);
+   private static final KeyMapping FADE_IN_UP     = new KeyMapping("key.sexmod.fade_in_up",      Type.KEYSYM, GLFW.GLFW_KEY_KP_3, CATEGORY);
+   private static final KeyMapping FADE_PREVIEW   = new KeyMapping("key.sexmod.fade_preview",    Type.KEYSYM, GLFW.GLFW_KEY_KP_5, CATEGORY);
    private static boolean thrustHeld;
    private static boolean climaxHeld;
    private static int proneDoggyShiftTicks;
@@ -62,10 +47,26 @@ public final class GirlSceneInputController {
    private GirlSceneInputController() {
    }
 
+   static void registerKeyMappings() {
+      KeyBindingHelper.registerKeyBinding(RESET_KEY);
+      KeyBindingHelper.registerKeyBinding(CONTROL_SCREEN_KEY);
+      KeyBindingHelper.registerKeyBinding(SETTINGS_KEY);
+      KeyBindingHelper.registerKeyBinding(FREECAM_TOGGLE_KEY);
+      KeyBindingHelper.registerKeyBinding(FREECAM_XZ_DOWN_KEY);
+      KeyBindingHelper.registerKeyBinding(FREECAM_XZ_UP_KEY);
+      KeyBindingHelper.registerKeyBinding(FREECAM_Y_DOWN_KEY);
+      KeyBindingHelper.registerKeyBinding(FREECAM_Y_UP_KEY);
+      KeyBindingHelper.registerKeyBinding(FADE_OUT_DOWN);
+      KeyBindingHelper.registerKeyBinding(FADE_OUT_UP);
+      KeyBindingHelper.registerKeyBinding(FADE_HOLD_DOWN);
+      KeyBindingHelper.registerKeyBinding(FADE_HOLD_UP);
+      KeyBindingHelper.registerKeyBinding(FADE_IN_DOWN);
+      KeyBindingHelper.registerKeyBinding(FADE_IN_UP);
+      KeyBindingHelper.registerKeyBinding(FADE_PREVIEW);
+   }
+
    public static void register() {
-      ClientTickEvents.END_CLIENT_TICK
-         .register(
-            (EndTick)client -> {
+      ClientTickEvents.END_CLIENT_TICK.register(client -> {
                while (CONTROL_SCREEN_KEY.consumeClick()) {
                   if (client.screen instanceof GirlSceneControlScreen) {
                      client.setScreen(null);
@@ -217,8 +218,7 @@ public final class GirlSceneInputController {
                   climaxHeld = false;
                   proneDoggyShiftTicks = 0;
                }
-            }
-         );
+      });
    }
 
    /**

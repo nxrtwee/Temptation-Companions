@@ -298,6 +298,10 @@ public final class GirlSettingsScreen extends Screen {
    }
 
    @Override
+   public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta) {
+   }
+
+   @Override
    public boolean isPauseScreen() {
       return false;
    }

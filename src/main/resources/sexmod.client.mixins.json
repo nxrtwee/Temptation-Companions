@@ -3,12 +3,15 @@
   "package": "com.nxrtweetg.sexmod.mixin.client",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "AnimationProcessorMixin",
     "CameraMixin",
     "EntityTurnMixin",
+    "GeckoLibCacheMixin",
     "ItemInHandRendererMixin",
     "KeyboardInputMixin",
+    "MathParserMixin",
     "MinecraftMixin",
-    "OptionsMixin",
+    "OptionsMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -8,6 +8,7 @@ import software.bernie.geckolib.util.RenderUtil;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.nxrtweetg.sexmod.girls.SceneGirlEntity;
+import com.nxrtweetg.sexmod.girls.scene.GirlScenePhase;
 import com.nxrtweetg.sexmod.girls.state.GirlPaymentItem;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -39,7 +40,7 @@ public final class GirlPaymentGeoLayer extends GeoRenderLayer<SceneGirlEntity> {
       float partialTick, int packedLight, int packedOverlay
    ) {
       int amount = animatable.trackedPaymentAmount();
-      if (amount <= 0) {
+      if (amount <= 0 || animatable.trackedScenePhase() != GirlScenePhase.PAYMENT) {
          return;
       }
 
@@ -50,7 +51,10 @@ public final class GirlPaymentGeoLayer extends GeoRenderLayer<SceneGirlEntity> {
       }
 
       poseStack.pushPose();
-      RenderUtil.prepMatrixForBone(poseStack, bone);
+      GirlEntityRenderer.prepMatrixToBone(poseStack, bone);
+      // prepMatrixForBone cancels out the bone's pivot; translate to pivot so the item sits on
+      // the animated hand position instead of 11+ blocks away in cube space.
+      RenderUtil.translateToPivotPoint(poseStack, bone);
       for (int i = 0; i < amount; i++) {
          poseStack.pushPose();
          // fan the coins apart so a stack of three reads as three items, as in the original

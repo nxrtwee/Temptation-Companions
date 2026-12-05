@@ -92,7 +92,15 @@ public final class GirlInteractionScreen extends Screen {
 
    /** The original menu draws straight over the world: no blur, no darkening. */
    @Override
+   public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta) {
+   }
+
+   @Override
    public void renderTransparentBackground(GuiGraphics context) {
+   }
+
+   @Override
+   protected void renderBlurredBackground(float partialTick) {
    }
 
    @Override
@@ -226,9 +234,12 @@ public final class GirlInteractionScreen extends Screen {
             Component label = Component.literal(price.getCount() + "x    ");
             int labelX = textX + TOOLTIP_OFFSET;
             int labelY = textY - TOOLTIP_OFFSET;
-            TooltipRenderUtil.renderTooltipBackground(context, labelX, labelY, this.font.width(label), TOOLTIP_LINE_HEIGHT, -267386864);
+            TooltipRenderUtil.renderTooltipBackground(context, labelX, labelY, this.font.width(label), TOOLTIP_LINE_HEIGHT, -300);
+            context.pose().pushPose();
+            context.pose().translate(0.0F, 0.0F, -250.0F);
             context.drawString(this.font, label, labelX, labelY, 0xFFFFFFFF);
             context.renderItem(price, itemX, labelY - PRICE_ITEM_RISE);
+            context.pose().popPose();
          }
 
          textY -= ACTION_BUTTON_SPACING;

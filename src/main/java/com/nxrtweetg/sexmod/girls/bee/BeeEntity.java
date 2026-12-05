@@ -496,8 +496,8 @@ public final class BeeEntity extends SceneGirlEntity {
       switch (keyframe) {
          case "resetCumPercentage":
             // Her intro take has no openSexUI cue, so this is where the meter appears as well as resets.
-            com.nxrtweetg.sexmod.client.GirlHornyMeter.show(true);
-            com.nxrtweetg.sexmod.client.GirlHornyMeter.reset();
+            com.nxrtweetg.sexmod.SexmodClientHooks.showHornyMeter(true);
+            com.nxrtweetg.sexmod.SexmodClientHooks.resetHornyMeter();
             return true;
          case "sex_startMSG1":
             this.playSoundVariant("misc.pounding.pounding", 36, 1.0F);
@@ -519,7 +519,7 @@ public final class BeeEntity extends SceneGirlEntity {
    /** Only the client whose scene this is may fill the meter; a bystander watching must not. */
    private void addMeter(double amount) {
       if (this.isSceneOwnedByLocalPlayer()) {
-         com.nxrtweetg.sexmod.client.GirlHornyMeter.add(amount);
+         com.nxrtweetg.sexmod.SexmodClientHooks.addHornyMeter(amount);
       }
    }
 }
