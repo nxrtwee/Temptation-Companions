@@ -245,7 +245,7 @@ public final class GirlEntityRenderer extends GeoEntityRenderer<SceneGirlEntity>
       if (phase == GirlScenePhase.IDLE || phase == GirlScenePhase.WALKING || phase == GirlScenePhase.WAITING) {
          float pitch = Mth.lerp(partialTick, animatable.xRotO, animatable.getXRot());
          float yaw = Mth.lerp(partialTick, animatable.yRotO, animatable.getYRot());
-         float headPitch = (float) Math.toRadians(Mth.clamp(pitch, -85.0F, 85.0F));
+         float headPitch = (float) Math.toRadians(Mth.clamp(-pitch, -85.0F, 85.0F));
          float headYaw = (float) Math.toRadians(Mth.clamp(-yaw, -85.0F, 85.0F));
          for (String name : new String[] {"head", "Head2"}) {
             bone(model, name).ifPresent(bone -> {
