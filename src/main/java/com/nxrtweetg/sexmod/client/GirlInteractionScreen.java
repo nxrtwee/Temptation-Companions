@@ -103,6 +103,7 @@ public final class GirlInteractionScreen extends Screen {
 
    @Override
    protected void init() {
+      this.clearWidgets();
       ClientPlayNetworking.send(new GirlCommandPayload(this.entityId, "menu_open"));
       this.commandButtons.clear();
       this.actionButtons.clear();
