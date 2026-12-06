@@ -46,6 +46,8 @@ public final class GirlCommandButton extends AbstractButton {
 
    public void setSlide(float slide) {
       this.slide = slide;
+      this.setX(Mth.lerpInt(this.slide, -COLLAPSED_WIDTH, this.targetX));
+      this.setWidth(COLLAPSED_WIDTH + this.expansion);
    }
 
    @Override
@@ -62,7 +64,6 @@ public final class GirlCommandButton extends AbstractButton {
       this.expansion = this.isHovered()
          ? Math.min(this.expandedWidth, this.expansion + EXPANSION_STEP)
          : Math.max(0, this.expansion - EXPANSION_STEP);
-      this.setX(Mth.lerpInt(this.slide, -COLLAPSED_WIDTH, this.targetX));
       this.setWidth(COLLAPSED_WIDTH + this.expansion);
 
       if (this.getWidth() < 8 || this.getX() + this.getWidth() <= 0) {

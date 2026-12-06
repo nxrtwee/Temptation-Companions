@@ -291,7 +291,7 @@ public final class GirlEntityRenderer extends GeoEntityRenderer<SceneGirlEntity,
 
       applyBodySceneTune(snapshots, renderState, action);
       applyHelperTransform(snapshots, renderState, character, action, phase);
-      applyHeadRotation(snapshots, renderState, phase);
+      applyHeadRotation(snapshots, renderState, character, phase);
       applySlimeRig(snapshots, character, action);
       applyBeeRig(snapshots, renderState, character);
       applyGoblinRig(snapshots, renderState, character);
@@ -381,7 +381,9 @@ public final class GirlEntityRenderer extends GeoEntityRenderer<SceneGirlEntity,
    /**
     * Rotates the character's head bone (pitch & yaw) when looking around during idle/wandering.
     */
-   private static void applyHeadRotation(BoneSnapshots snapshots, LivingEntityRenderState renderState, GirlScenePhase phase) {
+   private static void applyHeadRotation(
+      BoneSnapshots snapshots, LivingEntityRenderState renderState, String character, GirlScenePhase phase
+   ) {
       if (phase == GirlScenePhase.IDLE || phase == GirlScenePhase.WALKING || phase == GirlScenePhase.WAITING) {
          float headPitch = (float) Math.toRadians(Mth.clamp(-renderState.xRot, -85.0F, 85.0F));
          float headYaw = (float) Math.toRadians(Mth.clamp(-renderState.yRot, -85.0F, 85.0F));
@@ -389,6 +391,10 @@ public final class GirlEntityRenderer extends GeoEntityRenderer<SceneGirlEntity,
             bone.setRotX(bone.getRotX() + headPitch);
             bone.setRotY(bone.getRotY() + headYaw);
          });
+         if ("hikari".equals(character) || "sora".equals(character)) {
+            float hairCounterPitch = headPitch > 0.0F ? headPitch : headPitch * 0.5F;
+            snapshots.ifPresent("backHair", bone -> bone.setRotX(bone.getRotX() - hairCounterPitch));
+         }
          snapshots.ifPresent("Head2", bone -> {
             bone.setRotX(bone.getRotX() + headPitch);
             bone.setRotY(bone.getRotY() + headYaw);
