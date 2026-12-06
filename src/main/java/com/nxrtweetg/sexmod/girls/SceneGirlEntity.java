@@ -2822,9 +2822,12 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
                com.nxrtweetg.sexmod.client.GirlHornyMeter.add(0.02);
                break;
             case "bjtMSG1":
-            case "paizuriSlowMSG1":
                this.playSoundVariant(this.sounds().voice("mmm", 9), 1.0F);
                this.playSoundVariant(this.sounds().voice("lipsound", 10), 1.0F);
+               com.nxrtweetg.sexmod.client.GirlHornyMeter.add(0.04);
+               break;
+            case "paizuriSlowMSG1":
+               this.playSoundVariant(this.sounds().voice("mmm", 9), 1.0F);
                com.nxrtweetg.sexmod.client.GirlHornyMeter.add(0.04);
                break;
             case "blowjobStartMSG1":
