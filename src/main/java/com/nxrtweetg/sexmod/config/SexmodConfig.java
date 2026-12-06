@@ -19,7 +19,7 @@ public final class SexmodConfig {
    private static final Path CONFIG_PATH = FabricLoader.getInstance().getConfigDir().resolve("sexmod-settings.properties");
 
    public static final List<String> ALL_CHARACTERS = List.of(
-      "jenny", "ellie", "bia", "slime", "bee", "luna", "goblin", "kobold", "allie", "galath", "manglelie"
+      "jenny", "ellie", "bia", "slime", "bee", "luna", "goblin", "kobold", "allie", "galath", "manglelie", "hikari", "sora"
    );
 
    public static final Set<GirlSceneAction> UNIVERSAL_SCENES = Collections.unmodifiableSet(EnumSet.of(
