@@ -36,6 +36,8 @@ public final class ModItems {
    public static final GirlSpawnEggItem GOBLIN_SPAWN_EGG = register("goblin_spawn_egg", p -> new GirlSpawnEggItem(ModEntities.GOBLIN, p));
    public static final GirlSpawnEggItem GALATH_SPAWN_EGG = register("galath_spawn_egg", p -> new GirlSpawnEggItem(ModEntities.GALATH, p));
    public static final GirlSpawnEggItem MANGLELIE_SPAWN_EGG = register("manglelie_spawn_egg", p -> new GirlSpawnEggItem(ModEntities.MANGLELIE, p));
+   public static final GirlSpawnEggItem HIKARI_SPAWN_EGG = register("hikari_spawn_egg", p -> new GirlSpawnEggItem(ModEntities.HIKARI, p));
+   public static final GirlSpawnEggItem SORA_SPAWN_EGG = register("sora_spawn_egg", p -> new GirlSpawnEggItem(ModEntities.SORA, p));
 
    public static final CreativeModeTab TAB = Registry.register(
       BuiltInRegistries.CREATIVE_MODE_TAB,
