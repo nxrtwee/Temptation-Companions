@@ -39,6 +39,8 @@ public final class ModItems {
    public static final DeferredItem<GirlSpawnEggItem> GOBLIN_SPAWN_EGG = register("goblin_spawn_egg", p -> new GirlSpawnEggItem(ModEntities.GOBLIN, p));
    public static final DeferredItem<GirlSpawnEggItem> GALATH_SPAWN_EGG = register("galath_spawn_egg", p -> new GirlSpawnEggItem(ModEntities.GALATH, p));
    public static final DeferredItem<GirlSpawnEggItem> MANGLELIE_SPAWN_EGG = register("manglelie_spawn_egg", p -> new GirlSpawnEggItem(ModEntities.MANGLELIE, p));
+   public static final DeferredItem<GirlSpawnEggItem> HIKARI_SPAWN_EGG = register("hikari_spawn_egg", p -> new GirlSpawnEggItem(ModEntities.HIKARI, p));
+   public static final DeferredItem<GirlSpawnEggItem> SORA_SPAWN_EGG = register("sora_spawn_egg", p -> new GirlSpawnEggItem(ModEntities.SORA, p));
 
    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
       .icon(() -> new ItemStack(ALLIES_LAMP.get()))

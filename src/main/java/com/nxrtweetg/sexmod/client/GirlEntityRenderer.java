@@ -226,7 +226,7 @@ public final class GirlEntityRenderer extends GeoEntityRenderer<SceneGirlEntity>
 
       applyBodySceneTune(model, animatable, action);
       applyHelperTransform(model, character, action, phase);
-      applyHeadRotation(model, animatable, phase, partialTick);
+      applyHeadRotation(model, animatable, character, phase, partialTick);
       applySlimeRig(model, character, action);
       applyBeeRig(model, animatable, character);
       applyGoblinRig(model, animatable, character);
@@ -280,7 +280,9 @@ public final class GirlEntityRenderer extends GeoEntityRenderer<SceneGirlEntity>
       }
    }
 
-   private static void applyHeadRotation(BakedGeoModel model, SceneGirlEntity animatable, GirlScenePhase phase, float partialTick) {
+   private static void applyHeadRotation(
+      BakedGeoModel model, SceneGirlEntity animatable, String character, GirlScenePhase phase, float partialTick
+   ) {
       if (phase == GirlScenePhase.IDLE || phase == GirlScenePhase.WALKING || phase == GirlScenePhase.WAITING) {
          float pitch = Mth.lerp(partialTick, animatable.xRotO, animatable.getXRot());
          float bodyYaw = Mth.rotLerp(partialTick, animatable.yBodyRotO, animatable.yBodyRot);
@@ -293,6 +295,10 @@ public final class GirlEntityRenderer extends GeoEntityRenderer<SceneGirlEntity>
                bone.setRotX(bone.getRotX() + headPitch);
                bone.setRotY(bone.getRotY() + headYaw);
             });
+         }
+         if ("hikari".equals(character) || "sora".equals(character)) {
+            float hairCounterPitch = headPitch > 0.0F ? headPitch : headPitch * 0.5F;
+            bone(model, "backHair").ifPresent(bone -> bone.setRotX(bone.getRotX() - hairCounterPitch));
          }
       }
    }

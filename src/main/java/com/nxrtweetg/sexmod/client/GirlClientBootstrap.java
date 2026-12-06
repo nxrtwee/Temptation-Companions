@@ -65,6 +65,8 @@ public final class GirlClientBootstrap {
       registerRenderer(event, ModEntities.GOBLIN, "goblin", GirlModelSlotPolicy.ARMORED_WHEN_EQUIPPED, "goblin", "armored");
       registerRenderer(event, ModEntities.GALATH, "galath", "galath", "galath");
       registerRenderer(event, ModEntities.MANGLELIE, "manglelie", GirlModelSlotPolicy.MANGLELIE_POLICY, "manglelie", "manglelie", "galath/galath_con_mang");
+      registerRenderer(event, ModEntities.HIKARI, "hikari", "hikari_nude", "hikari");
+      registerRenderer(event, ModEntities.SORA, "sora", "sora_nude", "sora");
    }
 
    private static void registerRenderer(
