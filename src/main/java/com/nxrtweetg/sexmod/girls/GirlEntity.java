@@ -1,5 +1,12 @@
 package com.nxrtweetg.sexmod.girls;
 
+import com.nxrtweetg.sexmod.girls.ai.core.GirlAiBrain;
+import com.nxrtweetg.sexmod.girls.ai.core.GirlAiBrainGoal;
+import com.nxrtweetg.sexmod.girls.ai.inventory.GirlInventoryManager;
+import com.nxrtweetg.sexmod.girls.ai.look.GirlBodyRotationControl;
+import com.nxrtweetg.sexmod.girls.ai.look.GirlHumanLookControl;
+import com.nxrtweetg.sexmod.girls.ai.movement.GirlJumpControl;
+import com.nxrtweetg.sexmod.girls.ai.movement.GirlMoveControl;
 import com.nxrtweetg.sexmod.girls.inventory.GirlEquipmentMenuProvider;
 import com.nxrtweetg.sexmod.girls.inventory.GirlEquipmentSlot;
 import com.nxrtweetg.sexmod.girls.state.GirlActivity;
@@ -22,6 +29,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.ContainerUser;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -30,21 +38,25 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.control.BodyRotationControl;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
-import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
-import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
-import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.ContainerOpenersCounter;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
-public abstract class GirlEntity extends PathfinderMob {
+public abstract class GirlEntity extends PathfinderMob implements ContainerUser {
    private static final double DEFAULT_WALK_SPEED = 0.35;
+   private static final net.minecraft.resources.Identifier CRIT_MODIFIER_ID = net.minecraft.resources.Identifier.fromNamespaceAndPath("sexmod", "jump_crit_bonus");
+   private static final net.minecraft.world.entity.ai.attributes.AttributeModifier CRIT_MODIFIER =
+      new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+         CRIT_MODIFIER_ID, 0.5, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL
+      );
    private static final EntityDataAccessor<String> TRACKED_ACTIVITY = SynchedEntityData.defineId(GirlEntity.class, EntityDataSerializers.STRING);
    private static final EntityDataAccessor<Integer> TRACKED_ATTACK_VARIANT = SynchedEntityData.defineId(GirlEntity.class, EntityDataSerializers.INT);
    /** The menu hides "follow me" or "stop follow me" depending on this, so the client needs it too. */
@@ -60,18 +72,30 @@ public abstract class GirlEntity extends PathfinderMob {
    private static final EntityDataAccessor<Boolean> TRACKED_TAMED_BY_LASSO = SynchedEntityData.defineId(GirlEntity.class, EntityDataSerializers.BOOLEAN);
    private static final EntityDataAccessor<Boolean> TRACKED_STAYING_AT_HOME = SynchedEntityData.defineId(GirlEntity.class, EntityDataSerializers.BOOLEAN);
    private static final EntityDataAccessor<String> TRACKED_ASSIGNED_HOME = SynchedEntityData.defineId(GirlEntity.class, EntityDataSerializers.STRING);
+   private static final EntityDataAccessor<ItemStack> TRACKED_WORK_ITEM = SynchedEntityData.defineId(GirlEntity.class, EntityDataSerializers.ITEM_STACK);
 
    private final GirlCoreState coreState = new GirlCoreState();
    private final SimpleContainer equipment = new SimpleContainer(GirlEquipmentSlot.Kind.COUNT);
+   private final GirlAiBrain aiBrain;
    private GirlActivity activity = GirlActivity.NONE;
    private boolean tamedByLasso;
    private boolean stayingAtHome;
    private String assignedHomeName = "";
    private boolean returningToLasso;
+   private int critHitCount;
 
    protected GirlEntity(EntityType<? extends PathfinderMob> entityType, Level world) {
       super(entityType, world);
       this.coreState.setWalkSpeed(0.35);
+      this.aiBrain = new GirlAiBrain(this);
+      this.lookControl = new GirlHumanLookControl(this);
+      this.moveControl = new GirlMoveControl(this);
+      this.jumpControl = new GirlJumpControl(this);
+   }
+
+   @Override
+   protected BodyRotationControl createBodyControl() {
+      return new GirlBodyRotationControl(this);
    }
 
    @Override
@@ -84,10 +108,51 @@ public abstract class GirlEntity extends PathfinderMob {
       builder.define(TRACKED_TAMED_BY_LASSO, false);
       builder.define(TRACKED_STAYING_AT_HOME, false);
       builder.define(TRACKED_ASSIGNED_HOME, "");
+      builder.define(TRACKED_WORK_ITEM, ItemStack.EMPTY);
    }
 
    public SimpleContainer equipmentContainer() {
       return this.equipment;
+   }
+
+   public SimpleContainer backpackContainer() {
+      return this.aiBrain.inventory().backpack();
+   }
+
+   public GirlAiBrain aiBrain() {
+      return this.aiBrain;
+   }
+
+   /**
+    * Executes an immediate ground jump bypassing vanilla's 10-tick mob {@code noJumpDelay},
+    * allowing reliable player-like parkour takeoffs at pit and lava edges.
+    */
+   public boolean performImmediateJump() {
+      if (!this.onGround()) {
+         return false;
+      }
+      this.jumpFromGround();
+      return true;
+   }
+
+   public ItemStack trackedWorkItem() {
+      return this.entityData.get(TRACKED_WORK_ITEM);
+   }
+
+   public void setWorkItem(ItemStack stack) {
+      this.entityData.set(TRACKED_WORK_ITEM, stack == null || stack.isEmpty() ? ItemStack.EMPTY : stack.copyWithCount(1));
+   }
+
+   @Override
+   public boolean hasContainerOpen(ContainerOpenersCounter counter, BlockPos pos) {
+      return this.aiBrain != null
+         && pos.equals(this.aiBrain.context().activeWorldTarget())
+         && this.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= 16.0;
+   }
+
+   @Override
+   public double getContainerInteractionRange() {
+      return 4.5;
    }
 
    /**
@@ -131,6 +196,13 @@ public abstract class GirlEntity extends PathfinderMob {
    protected void dropCustomDeathLoot(ServerLevel world, DamageSource source, boolean hitByPlayer) {
       for (int slot = 0; slot < this.equipment.getContainerSize(); slot++) {
          ItemStack stack = this.equipment.removeItemNoUpdate(slot);
+         if (!stack.isEmpty()) {
+            this.spawnAtLocation(world, stack);
+         }
+      }
+      SimpleContainer backpack = this.backpackContainer();
+      for (int slot = 0; slot < backpack.getContainerSize(); slot++) {
+         ItemStack stack = backpack.removeItemNoUpdate(slot);
          if (!stack.isEmpty()) {
             this.spawnAtLocation(world, stack);
          }
@@ -237,10 +309,7 @@ public abstract class GirlEntity extends PathfinderMob {
       this.goalSelector.addGoal(1, new GirlGoHomeGoal(this));
       this.goalSelector.addGoal(2, new GirlBowAttackGoal(this));
       this.goalSelector.addGoal(2, new GirlMeleeAttackGoal(this));
-      this.goalSelector.addGoal(3, new GirlFollowMasterGoal(this));
-      this.goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.35));
-      this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 3.0F));
-      this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
+      this.goalSelector.addGoal(3, new GirlAiBrainGoal(this));
 
       this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
       this.targetSelector.addGoal(2, new GirlMasterHurtTargetGoal(this));
@@ -383,6 +452,17 @@ public abstract class GirlEntity extends PathfinderMob {
          }
       }
 
+      ValueOutput backpackOutput = output.child("Backpack");
+      SimpleContainer backpack = this.backpackContainer();
+      for (int slot = 0; slot < backpack.getContainerSize(); slot++) {
+         ItemStack stack = backpack.getItem(slot);
+         if (!stack.isEmpty()) {
+            backpackOutput.store(String.valueOf(slot), ItemStack.CODEC, stack);
+         }
+      }
+
+      this.aiBrain.context().save(output);
+
       ValueOutput animationOutput = output.child("AnimationState");
 
       for (Entry<GirlAnimationParameter, Boolean> entry : this.coreState.animationState().snapshot().entrySet()) {
@@ -430,6 +510,16 @@ public abstract class GirlEntity extends PathfinderMob {
          equipmentInput.read(String.valueOf(slot), ItemStack.CODEC).ifPresent(stack -> this.equipment.setItem(index, stack));
       }
 
+      SimpleContainer backpack = this.backpackContainer();
+      backpack.clearContent();
+      ValueInput backpackInput = input.childOrEmpty("Backpack");
+      for (int slot = 0; slot < GirlInventoryManager.BACKPACK_SIZE; slot++) {
+         int index = slot;
+         backpackInput.read(String.valueOf(slot), ItemStack.CODEC).ifPresent(stack -> backpack.setItem(index, stack));
+      }
+
+      this.aiBrain.context().load(input);
+
       ValueInput animationInput = input.childOrEmpty("AnimationState");
 
       for (GirlAnimationParameter girlanimationparameter : GirlAnimationParameter.values()) {
@@ -476,6 +566,41 @@ public abstract class GirlEntity extends PathfinderMob {
          return false;
       }
 
+      if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+         return super.hurtServer(world, source, amount);
+      }
+
+      // Shield mitigation if holding a shield
+      if (!source.is(DamageTypeTags.BYPASSES_ARMOR) && !source.is(DamageTypeTags.BYPASSES_SHIELD)) {
+         EquipmentSlot shieldSlot = this.getOffhandItem().is(net.minecraft.world.item.Items.SHIELD)
+            ? EquipmentSlot.OFFHAND
+            : (this.getMainHandItem().is(net.minecraft.world.item.Items.SHIELD) ? EquipmentSlot.MAINHAND : null);
+         if (shieldSlot != null && this.random.nextFloat() < 0.50F) {
+            ItemStack shield = this.getItemBySlot(shieldSlot);
+            shield.hurtAndBreak(1, this, shieldSlot);
+            world.playSound(null, this.blockPosition(), net.minecraft.sounds.SoundEvents.SHIELD_BLOCK.value(), net.minecraft.sounds.SoundSource.NEUTRAL, 0.9F, 1.0F);
+            amount *= 0.35F;
+         }
+      }
+
+      // Totem of Undying saves from lethal hit
+      if (amount >= this.getHealth()) {
+         EquipmentSlot totemSlot = this.getOffhandItem().is(net.minecraft.world.item.Items.TOTEM_OF_UNDYING)
+            ? EquipmentSlot.OFFHAND
+            : (this.getMainHandItem().is(net.minecraft.world.item.Items.TOTEM_OF_UNDYING) ? EquipmentSlot.MAINHAND : null);
+         if (totemSlot != null) {
+            this.getItemBySlot(totemSlot).shrink(1);
+            this.setHealth(4.0F);
+            this.removeAllEffects();
+            this.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.REGENERATION, 900, 1));
+            this.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.ABSORPTION, 100, 1));
+            this.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE, 800, 0));
+            world.broadcastEntityEvent(this, (byte)35);
+            world.playSound(null, this.blockPosition(), net.minecraft.sounds.SoundEvents.TOTEM_USE, net.minecraft.sounds.SoundSource.NEUTRAL, 1.0F, 1.0F);
+            return true;
+         }
+      }
+
       if (this.isTamedByLasso()) {
          if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return super.hurtServer(world, source, amount);
@@ -519,7 +644,6 @@ public abstract class GirlEntity extends PathfinderMob {
       if (player != null) {
          this.getNavigation().stop();
          this.setDeltaMovement(this.getDeltaMovement().multiply(0.0, 1.0, 0.0));
-         this.getLookControl().setLookAt(player, 30.0F, 30.0F);
       }
    }
 
@@ -558,19 +682,6 @@ public abstract class GirlEntity extends PathfinderMob {
             } else {
                this.getNavigation().stop();
                this.setDeltaMovement(this.getDeltaMovement().multiply(0.0, 1.0, 0.0));
-               this.getLookControl().setLookAt(interactor, 30.0F, 30.0F);
-            }
-         }
-
-         if (this.isStayingAtHome() && !this.coreState().isGoingHome() && !this.assignedHomeName().isEmpty()) {
-            com.nxrtweetg.sexmod.home.GirlHomeRegion region = com.nxrtweetg.sexmod.home.SexmodHomeData.get(serverlevel).getHome(this.assignedHomeName());
-            if (region != null && !region.contains(this.getX(), this.getY(), this.getZ())) {
-               BlockPos center = region.center();
-               if (this.distanceToSqr(center.getX() + 0.5, center.getY(), center.getZ() + 0.5) > 16.0 * 16.0) {
-                  this.teleportTo(center.getX() + 0.5, center.getY(), center.getZ() + 0.5);
-               } else {
-                  this.getNavigation().moveTo(center.getX() + 0.5, center.getY(), center.getZ() + 0.5, 0.4);
-               }
             }
          }
 
@@ -587,15 +698,14 @@ public abstract class GirlEntity extends PathfinderMob {
 
          if (!this.returningToLasso && this.isTamedByLasso() && !this.isStayingAtHome()) {
             Player master = this.master();
-            if (master instanceof ServerPlayer serverPlayer) {
-               if (serverPlayer.level() != this.level() || this.distanceToSqr(serverPlayer) > 96.0 * 96.0) {
-                  this.returningToLasso = true;
-                  com.nxrtweetg.sexmod.item.LassoItem.returnGirlToPlayerLasso(this, serverPlayer);
-                  return;
-               }
+            if (master instanceof ServerPlayer serverPlayer && serverPlayer.level() != this.level()) {
+               this.returningToLasso = true;
+               com.nxrtweetg.sexmod.item.LassoItem.returnGirlToPlayerLasso(this, serverPlayer);
+               return;
             }
          }
 
+         this.aiBrain.tickAlwaysServer(serverlevel);
          this.tickRegeneration(serverlevel);
       }
    }
@@ -643,6 +753,53 @@ public abstract class GirlEntity extends PathfinderMob {
       if (this.isDowned() && this.getHealth() >= this.getMaxHealth()) {
          this.reviveFromDowned();
       }
+   }
+
+   @Override
+   public boolean doHurtTarget(ServerLevel world, net.minecraft.world.entity.Entity target) {
+      boolean isCrit = !this.onGround()
+         && (this.getDeltaMovement().y < -0.01 || this.fallDistance > 0.0F)
+         && !this.isInWater()
+         && !this.onClimbable()
+         && !this.isSprinting();
+      var attackAttr = this.getAttribute(Attributes.ATTACK_DAMAGE);
+      if (isCrit && attackAttr != null) {
+         attackAttr.addTransientModifier(CRIT_MODIFIER);
+      }
+      try {
+         boolean hit = super.doHurtTarget(world, target);
+         if (hit && isCrit) {
+            this.critHitCount++;
+            world.sendParticles(
+               ParticleTypes.CRIT,
+               target.getX(),
+               target.getY(0.5),
+               target.getZ(),
+               12,
+               0.25,
+               0.35,
+               0.25,
+               0.15
+            );
+            world.playSound(
+               null,
+               this.blockPosition(),
+               net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_CRIT,
+               net.minecraft.sounds.SoundSource.NEUTRAL,
+               0.9F,
+               1.0F
+            );
+         }
+         return hit;
+      } finally {
+         if (attackAttr != null) {
+            attackAttr.removeModifier(CRIT_MODIFIER_ID);
+         }
+      }
+   }
+
+   public int critHitCount() {
+      return this.critHitCount;
    }
 
    protected void onPreloadFinished(ServerLevel serverWorld) {

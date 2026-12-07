@@ -37,6 +37,9 @@ public final class GirlRenderData {
    public static final DataTicket<ItemStackRenderState> WEAPON_STACK_STATE = DataTicket.create(
       "jenny_weapon_stack_state", new TypeToken<ItemStackRenderState>() {}
    );
+   public static final DataTicket<ItemStackRenderState> OFFHAND_STACK_STATE = DataTicket.create(
+      "jenny_offhand_stack_state", new TypeToken<ItemStackRenderState>() {}
+   );
    /** Index into GirlArmorMaterial, or -1 when that slot is empty. */
    public static final DataTicket<Integer> HELMET_MATERIAL = DataTicket.create("jenny_helmet_material", new TypeToken<Integer>() {});
    public static final DataTicket<Integer> CHESTPLATE_MATERIAL = DataTicket.create("jenny_chestplate_material", new TypeToken<Integer>() {});

@@ -60,8 +60,6 @@ public final class AllieEntity extends SceneGirlEntity {
    @Override
    protected void registerGoals() {
       this.goalSelector.addGoal(0, new net.minecraft.world.entity.ai.goal.FloatGoal(this));
-      this.goalSelector.addGoal(6, new net.minecraft.world.entity.ai.goal.LookAtPlayerGoal(this, net.minecraft.world.entity.player.Player.class, 3.0F));
-      this.goalSelector.addGoal(7, new net.minecraft.world.entity.ai.goal.RandomLookAroundGoal(this));
    }
 
    @Override

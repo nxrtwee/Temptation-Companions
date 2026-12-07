@@ -159,6 +159,9 @@ public final class GalathEntity extends SceneGirlEntity {
 
    @Override
    public InteractionResult mobInteract(Player player, InteractionHand hand) {
+      if (player.isShiftKeyDown()) {
+         return super.mobInteract(player, hand);
+      }
       return InteractionResult.PASS;
    }
 

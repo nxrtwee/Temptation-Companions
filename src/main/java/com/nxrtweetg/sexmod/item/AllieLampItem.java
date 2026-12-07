@@ -9,8 +9,6 @@ import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.object.PlayState;
 import com.geckolib.renderer.GeoItemRenderer;
 import com.geckolib.util.GeckoLibUtil;
-import com.nxrtweetg.sexmod.client.AllieSummonClientTracker;
-import com.nxrtweetg.sexmod.client.SimpleGeoItemModel;
 import com.nxrtweetg.sexmod.girls.ModEntities;
 import com.nxrtweetg.sexmod.girls.allie.AllieEntity;
 import java.util.function.Consumer;
@@ -97,14 +95,9 @@ public final class AllieLampItem extends Item implements GeoItem {
             level.addFreshEntity(allie);
          }
       } else {
-         queueAutoOpen();
+         com.nxrtweetg.sexmod.girls.scene.GirlSceneClientHooks.queueAllieAutoOpen();
       }
 
       return InteractionResult.SUCCESS;
-   }
-
-   @Environment(EnvType.CLIENT)
-   private static void queueAutoOpen() {
-      AllieSummonClientTracker.queueOpen();
    }
 }

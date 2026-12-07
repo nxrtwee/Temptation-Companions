@@ -29,5 +29,6 @@ public final class SexmodMod implements ModInitializer {
       GirlMenuTypes.register();
       SexmodNetworking.register();
       SexmodCommands.register();
+      com.nxrtweetg.sexmod.girls.ai.test.GirlServerAutotestRunner.registerIfEnabled();
    }
 }
