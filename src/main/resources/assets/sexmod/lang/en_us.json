@@ -127,6 +127,7 @@
   "key.sexmod.reset": "End scene",
   "key.sexmod.scene_controls": "Scene tuning panel",
   "key.sexmod.settings": "Mod settings",
+  "key.sexmod.companion_stats": "Show companion HP & hunger",
   "settings.sexmod.title": "SexMod Settings",
   "settings.sexmod.blackout": "Scene Blackout: %s",
   "settings.sexmod.shading": "Shading: %s",

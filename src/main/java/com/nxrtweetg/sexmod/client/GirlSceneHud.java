@@ -30,6 +30,7 @@ public final class GirlSceneHud {
       Minecraft minecraft = Minecraft.getInstance();
       if (minecraft.player != null && minecraft.level != null && !minecraft.gui.hud.isHidden()) {
          GirlHornyMeterHud.render(context, tickCounter);
+         GirlCompanionStatsHud.render(context, tickCounter);
 
          // Плавное затемнение при смене фаз — использует субтиковую интерполяцию для 60+ FPS плавности
          float fadeAlpha = GirlSceneTransitionFade.getAlpha(tickCounter.getGameTimeDeltaPartialTick(false));

@@ -4,6 +4,7 @@ import com.nxrtweetg.sexmod.girls.GirlEntity;
 import com.nxrtweetg.sexmod.girls.ai.core.GirlAiContext;
 import com.nxrtweetg.sexmod.girls.ai.inventory.BlockValuePolicy;
 import com.nxrtweetg.sexmod.girls.ai.inventory.GirlInventoryManager;
+import com.nxrtweetg.sexmod.girls.ai.look.GirlGazeDirector;
 import com.nxrtweetg.sexmod.girls.ai.navigation.WorldQueryCache;
 import com.nxrtweetg.sexmod.girls.state.GirlActivity;
 import net.minecraft.core.BlockPos;
@@ -25,6 +26,7 @@ public final class BlockActionExecutor {
    private BlockPos activeBreakPos;
    private int breakTicksElapsed;
    private int breakTicksTotal;
+   private int aimSettleTicks;
 
    public enum BreakResult {
       IN_PROGRESS,
@@ -43,6 +45,7 @@ public final class BlockActionExecutor {
       this.activeBreakPos = null;
       this.breakTicksElapsed = 0;
       this.breakTicksTotal = 0;
+      this.aimSettleTicks = 0;
       if (girl.activity() == GirlActivity.WORKING) {
          girl.setActivity(GirlActivity.NONE);
       }
@@ -81,14 +84,23 @@ public final class BlockActionExecutor {
          this.resetBreak(girl);
          this.activeBreakPos = target.immutable();
          this.breakTicksElapsed = 0;
+         this.aimSettleTicks = 0;
          WorldQueryCache cache = new WorldQueryCache(level);
          this.breakTicksTotal = Math.max(4, cache.estimateBreakTicks(target, inventory));
       }
 
       ItemStack bestTool = inventory.bestToolFor(state);
-      context.setActiveWorldTarget(target);
+      context.setWorldTargetWithHold(target, 4);
       girl.setActivity(GirlActivity.WORKING);
       girl.setWorkItem(bestTool);
+
+      // Turn head naturally toward the block before starting the breaking swing
+      if (this.breakTicksElapsed == 0
+         && this.aimSettleTicks < 4
+         && !GirlGazeDirector.isHeadAimedAt(girl, target.getX() + 0.5, target.getY() + 0.5, target.getZ() + 0.5, 32.0F, 32.0F)) {
+         this.aimSettleTicks++;
+         return BreakResult.IN_PROGRESS;
+      }
 
       // Continuous LMB hold: keep swing & hit sounds running smoothly without resetting break progress
       if (this.breakTicksElapsed % 4 == 0) {
@@ -100,6 +112,7 @@ public final class BlockActionExecutor {
       }
 
       this.breakTicksElapsed++;
+      context.addExhaustion(0.005F);
       int stage = Math.min(9, (int)((this.breakTicksElapsed / (float)Math.max(1, this.breakTicksTotal)) * 10.0F));
       level.destroyBlockProgress(girl.getId(), target, stage);
 
@@ -149,7 +162,7 @@ public final class BlockActionExecutor {
          return false;
       }
 
-      context.setActiveWorldTarget(target);
+      context.setWorldTargetWithHold(target, 6);
       girl.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT);
       SoundType sound = toPlace.getSoundType();
       level.playSound(null, target, sound.getPlaceSound(), SoundSource.BLOCKS, (sound.getVolume() + 1.0F) / 2.0F, sound.getPitch() * 0.8F);
@@ -176,7 +189,7 @@ public final class BlockActionExecutor {
          inventory.insertItem(new ItemStack(item, 1));
          return false;
       }
-      context.setActiveWorldTarget(target);
+      context.setWorldTargetWithHold(target, 6);
       girl.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT);
       SoundType sound = toPlace.getSoundType();
       level.playSound(null, target, sound.getPlaceSound(), SoundSource.BLOCKS, (sound.getVolume() + 1.0F) / 2.0F, sound.getPitch() * 0.8F);

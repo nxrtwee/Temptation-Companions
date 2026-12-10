@@ -42,7 +42,10 @@ public final class GirlInventoryManager {
          this.pickupNearbyDrops(level);
       }
       if (this.girl.tickCount % 20 == 0) {
-         this.autoEquipBestGear();
+         // Never swap the visible food item out of her hand mid-bite.
+         if (!this.girl.isVisualEating()) {
+            this.autoEquipBestGear();
+         }
          if (this.freeSlots() <= 2) {
             this.pruneObsoleteJunk(level);
          }
@@ -324,6 +327,29 @@ public final class GirlInventoryManager {
          total += mainhand.getCount();
       }
       return total;
+   }
+
+   public int countNonDirtCheapBuildingBlocks() {
+      int total = 0;
+      for (int i = 0; i < BACKPACK_SIZE; i++) {
+         ItemStack s = this.backpack.getItem(i);
+         if (BlockValuePolicy.isCheapBuildingBlockItem(s) && !BlockValuePolicy.isDirtVariantItem(s)) {
+            total += s.getCount();
+         }
+      }
+      ItemStack offhand = this.equipment().getItem(GirlEquipmentSlot.Kind.BOW.ordinal());
+      if (BlockValuePolicy.isCheapBuildingBlockItem(offhand) && !BlockValuePolicy.isDirtVariantItem(offhand)) {
+         total += offhand.getCount();
+      }
+      ItemStack mainhand = this.equipment().getItem(GirlEquipmentSlot.Kind.WEAPON.ordinal());
+      if (BlockValuePolicy.isCheapBuildingBlockItem(mainhand) && !BlockValuePolicy.isDirtVariantItem(mainhand)) {
+         total += mainhand.getCount();
+      }
+      return total;
+   }
+
+   public boolean hasNonDirtCheapBuildingBlocks() {
+      return this.countNonDirtCheapBuildingBlocks() > 0;
    }
 
    public int findBestBuildingBlockSlot() {

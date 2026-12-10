@@ -162,6 +162,23 @@ public final class BlockValuePolicy {
       return buildingBlockPreference(stack) > 0;
    }
 
+   public static boolean isDirtVariantState(BlockState state) {
+      Block block = state.getBlock();
+      return state.is(BlockTags.DIRT)
+         || block == Blocks.GRASS_BLOCK
+         || block == Blocks.PODZOL
+         || block == Blocks.MYCELIUM
+         || block == Blocks.DIRT_PATH
+         || block == Blocks.MUD;
+   }
+
+   public static boolean isDirtVariantItem(ItemStack stack) {
+      if (stack.isEmpty() || !(stack.getItem() instanceof BlockItem blockItem)) {
+         return false;
+      }
+      return isDirtVariantState(blockItem.getBlock().defaultBlockState());
+   }
+
    public static boolean isValuableBlockItem(ItemStack stack) {
       if (stack.isEmpty()) {
          return false;

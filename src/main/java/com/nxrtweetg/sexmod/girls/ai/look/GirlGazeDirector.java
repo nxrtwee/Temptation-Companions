@@ -25,7 +25,13 @@ public final class GirlGazeDirector {
    private Vec3 idleTarget;
    private int idleHoldTicks;
    private int socialBreakCooldown;
+   private int suppressIdleTicks;
    private float idleSmoothTicks = 5.5F;
+
+   public void suppressIdleGlances(int ticks) {
+      this.suppressIdleTicks = Math.max(this.suppressIdleTicks, ticks);
+      this.idleTarget = null;
+   }
 
    public GirlGazeDirector(GirlEntity girl, GirlAiContext context, GirlVisor visor) {
       this.girl = girl;
@@ -41,6 +47,9 @@ public final class GirlGazeDirector {
       if (this.socialBreakCooldown > 0) {
          this.socialBreakCooldown--;
       }
+      if (this.suppressIdleTicks > 0) {
+         this.suppressIdleTicks--;
+      }
 
       // 1. Interacting with menu: look warmly at player's eyes with subtle breathing drift
       if (this.girl.isInteractingWithMenu()) {
@@ -51,22 +60,27 @@ public final class GirlGazeDirector {
          }
       }
 
-      // 2. Combat target
-      LivingEntity combatTarget = this.girl.getTarget();
-      if (combatTarget != null && combatTarget.isAlive() && this.girl.distanceToSqr(combatTarget) < 28.0 * 28.0) {
-         lookControl.setHumanGaze(combatTarget.getX(), combatTarget.getEyeY(), combatTarget.getZ(), 2.0F, 26.0F, false);
-         return;
-      }
-
-      // 3. Active block manipulation (mining, placing, furnace, chest)
+      // 2. Active block manipulation (mining, placing, building cover, furnace, chest)
       BlockPos actionPos = this.context.activeWorldTarget();
       if (actionPos != null) {
-         lookControl.setHumanGaze(actionPos.getX() + 0.5, actionPos.getY() + 0.5, actionPos.getZ() + 0.5, 2.2F, 24.0F, false);
+         lookControl.setHumanGaze(actionPos.getX() + 0.5, actionPos.getY() + 0.5, actionPos.getZ() + 0.5, 1.15F, 42.0F, false);
          return;
       }
 
-      // 4. Active path movement look-ahead (looks toward waypoint / jump landing spot)
+      // 3. Active path movement / tactical escape look-ahead when not actively swinging in close combat
       Vec3 pathLook = this.context.activePathLookTarget();
+      if (pathLook != null && this.girl.activity() == com.nxrtweetg.sexmod.girls.state.GirlActivity.NONE) {
+         lookControl.setHumanGaze(pathLook.x, pathLook.y, pathLook.z, 2.2F, 22.0F, false);
+         return;
+      }
+
+      // 4. Combat target
+      LivingEntity combatTarget = this.girl.getTarget();
+      if (combatTarget != null && combatTarget.isAlive() && this.girl.distanceToSqr(combatTarget) < 28.0 * 28.0) {
+         lookControl.setHumanGaze(combatTarget.getX(), combatTarget.getEyeY(), combatTarget.getZ(), 1.35F, 38.0F, false);
+         return;
+      }
+
       if (pathLook != null) {
          lookControl.setHumanGaze(pathLook.x, pathLook.y, pathLook.z, 3.0F, 18.0F, false);
          return;
@@ -88,6 +102,9 @@ public final class GirlGazeDirector {
       }
 
       // 6. Idle / relaxed social & environmental curiosity
+      if (this.suppressIdleTicks > 0) {
+         return;
+      }
       if (--this.idleHoldTicks <= 0 || this.idleTarget == null) {
          this.pickNextIdleGaze();
       }
@@ -153,9 +170,9 @@ public final class GirlGazeDirector {
          return;
       }
 
-      // Natural ambient glance around body facing (within comfortable ±70° of body, or occasional wider glance)
+      // Natural ambient glance around body facing (inside comfortable ±42° neck zone so idle doesn't snap torso)
       float baseYaw = this.girl.yBodyRot;
-      float yawOffset = (rand.nextFloat() - 0.5F) * 115.0F;
+      float yawOffset = (rand.nextFloat() - 0.5F) * 84.0F;
       float pitch = (rand.nextFloat() - 0.45F) * 32.0F;
       double yawRad = Math.toRadians(baseYaw + yawOffset);
       double pitchRad = Math.toRadians(pitch);
@@ -168,5 +185,25 @@ public final class GirlGazeDirector {
       this.idleTarget = new Vec3(tx, ty, tz);
       this.idleHoldTicks = 34 + rand.nextInt(55);
       this.idleSmoothTicks = 5.0F + rand.nextFloat() * 2.5F;
+   }
+
+   /**
+    * Checks whether the companion's head orientation is currently aligned toward {@code (tx, ty, tz)}
+    * within the given yaw and pitch tolerances.
+    */
+   public static boolean isHeadAimedAt(GirlEntity girl, double tx, double ty, double tz, float maxYawDeg, float maxPitchDeg) {
+      Vec3 eye = girl.getEyePosition();
+      double dx = tx - eye.x;
+      double dy = ty - eye.y;
+      double dz = tz - eye.z;
+      double horiz = Math.sqrt(dx * dx + dz * dz);
+      if (horiz < 1e-4 && Math.abs(dy) < 1e-4) {
+         return true;
+      }
+      float desiredYaw = (float)(Mth.atan2(dz, dx) * (180.0 / Math.PI)) - 90.0F;
+      float desiredPitch = (float)(-(Mth.atan2(dy, horiz) * (180.0 / Math.PI)));
+      float yawErr = Math.abs(Mth.wrapDegrees(desiredYaw - girl.yHeadRot));
+      float pitchErr = Math.abs(desiredPitch - girl.getXRot());
+      return yawErr <= maxYawDeg && pitchErr <= maxPitchDeg;
    }
 }

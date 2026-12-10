@@ -1,5 +1,6 @@
 package com.nxrtweetg.sexmod.girls;
 
+import com.nxrtweetg.sexmod.girls.ai.combat.ThreatAssessor;
 import com.nxrtweetg.sexmod.girls.ai.core.GirlAiBrain;
 import com.nxrtweetg.sexmod.girls.ai.core.GirlAiBrainGoal;
 import com.nxrtweetg.sexmod.girls.ai.inventory.GirlInventoryManager;
@@ -73,6 +74,7 @@ public abstract class GirlEntity extends PathfinderMob implements ContainerUser 
    private static final EntityDataAccessor<Boolean> TRACKED_STAYING_AT_HOME = SynchedEntityData.defineId(GirlEntity.class, EntityDataSerializers.BOOLEAN);
    private static final EntityDataAccessor<String> TRACKED_ASSIGNED_HOME = SynchedEntityData.defineId(GirlEntity.class, EntityDataSerializers.STRING);
    private static final EntityDataAccessor<ItemStack> TRACKED_WORK_ITEM = SynchedEntityData.defineId(GirlEntity.class, EntityDataSerializers.ITEM_STACK);
+   private static final EntityDataAccessor<Float> TRACKED_HUNGER = SynchedEntityData.defineId(GirlEntity.class, EntityDataSerializers.FLOAT);
 
    private final GirlCoreState coreState = new GirlCoreState();
    private final SimpleContainer equipment = new SimpleContainer(GirlEquipmentSlot.Kind.COUNT);
@@ -83,6 +85,7 @@ public abstract class GirlEntity extends PathfinderMob implements ContainerUser 
    private String assignedHomeName = "";
    private boolean returningToLasso;
    private int critHitCount;
+   private int lastSwingTick = -100;
 
    protected GirlEntity(EntityType<? extends PathfinderMob> entityType, Level world) {
       super(entityType, world);
@@ -109,6 +112,25 @@ public abstract class GirlEntity extends PathfinderMob implements ContainerUser 
       builder.define(TRACKED_STAYING_AT_HOME, false);
       builder.define(TRACKED_ASSIGNED_HOME, "");
       builder.define(TRACKED_WORK_ITEM, ItemStack.EMPTY);
+      builder.define(TRACKED_HUNGER, com.nxrtweetg.sexmod.girls.ai.core.GirlAiContext.MAX_HUNGER);
+   }
+
+   public float trackedHunger() {
+      return this.level().isClientSide() ? this.entityData.get(TRACKED_HUNGER) : this.aiBrain.context().hunger();
+   }
+
+   /** True while she holds a food item visibly in her hand during an eat task. */
+   public boolean isVisualEating() {
+      return this.aiBrain.context().isVisualEating();
+   }
+
+   /**
+    * Companions are not shoved around by water currents. Flowing water used to push them out of
+    * water columns and off waterfall climbs; their own swim steering is authoritative instead.
+    */
+   @Override
+   public boolean isPushedByFluid() {
+      return false;
    }
 
    public SimpleContainer equipmentContainer() {
@@ -133,6 +155,23 @@ public abstract class GirlEntity extends PathfinderMob implements ContainerUser 
       }
       this.jumpFromGround();
       return true;
+   }
+
+   @Override
+   public boolean swing(net.minecraft.world.InteractionHand hand, net.minecraft.world.item.component.SwingAnimation swingAnimation, boolean sendToClients) {
+      boolean swung = super.swing(hand, swingAnimation, sendToClients);
+      if (swung) {
+         this.lastSwingTick = this.tickCount;
+      }
+      return swung;
+   }
+
+   public int lastSwingTick() {
+      return this.lastSwingTick;
+   }
+
+   public int ticksSinceLastSwing() {
+      return this.tickCount - this.lastSwingTick;
    }
 
    public ItemStack trackedWorkItem() {
@@ -305,23 +344,36 @@ public abstract class GirlEntity extends PathfinderMob implements ContainerUser 
    }
 
    protected void registerGoals() {
-      this.goalSelector.addGoal(0, new FloatGoal(this));
+      this.goalSelector.addGoal(0, new FloatGoal(this) {
+         @Override
+         public boolean canUse() {
+            return !GirlEntity.this.aiBrain.routeExecutor().isWaterNavControlled() && super.canUse();
+         }
+      });
       this.goalSelector.addGoal(1, new GirlGoHomeGoal(this));
-      this.goalSelector.addGoal(2, new GirlBowAttackGoal(this));
-      this.goalSelector.addGoal(2, new GirlMeleeAttackGoal(this));
-      this.goalSelector.addGoal(3, new GirlAiBrainGoal(this));
+      this.goalSelector.addGoal(2, new GirlAiBrainGoal(this));
 
       this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
       this.targetSelector.addGoal(2, new GirlMasterHurtTargetGoal(this));
       this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Monster.class, 10, true, false, this::isValidCombatTarget));
    }
 
+   @Override
+   protected void customServerAiStep(ServerLevel level) {
+      super.customServerAiStep(level);
+      this.aiBrain.tickGazeServer();
+   }
+
    /**
     * The original also required the target to be near the master, so a bodyguard does not wander off
     * after something she merely noticed (g_class338: within 20 of herself, within 15 of the master).
+    * Also consults {@link ThreatAssessor} so companions do not blindly aggro crowds or fight at low HP.
     */
    private boolean isValidCombatTarget(LivingEntity candidate, ServerLevel world) {
-      if (candidate instanceof GirlEntity || candidate instanceof Creeper || this.hasActiveScene() || this.isDowned()) {
+      if (candidate instanceof GirlEntity || this.hasActiveScene() || this.isDowned()) {
+         return false;
+      }
+      if (candidate instanceof Creeper creeper && this.distanceToSqr(creeper) > 10.0 * 10.0 && creeper.getTarget() == null) {
          return false;
       }
 
@@ -330,7 +382,11 @@ public abstract class GirlEntity extends PathfinderMob implements ContainerUser 
       }
 
       Player master = this.master();
-      return master == null || candidate.distanceToSqr(master) < 15.0 * 15.0;
+      if (master != null && candidate.distanceToSqr(master) >= 15.0 * 15.0) {
+         return false;
+      }
+
+      return ThreatAssessor.isSafeToAcquireTarget(this, candidate);
    }
 
    public Player master() {
@@ -575,11 +631,21 @@ public abstract class GirlEntity extends PathfinderMob implements ContainerUser 
          EquipmentSlot shieldSlot = this.getOffhandItem().is(net.minecraft.world.item.Items.SHIELD)
             ? EquipmentSlot.OFFHAND
             : (this.getMainHandItem().is(net.minecraft.world.item.Items.SHIELD) ? EquipmentSlot.MAINHAND : null);
-         if (shieldSlot != null && this.random.nextFloat() < 0.50F) {
-            ItemStack shield = this.getItemBySlot(shieldSlot);
-            shield.hurtAndBreak(1, this, shieldSlot);
-            world.playSound(null, this.blockPosition(), net.minecraft.sounds.SoundEvents.SHIELD_BLOCK.value(), net.minecraft.sounds.SoundSource.NEUTRAL, 0.9F, 1.0F);
-            amount *= 0.35F;
+         if (shieldSlot != null) {
+            boolean facingSource = true;
+            if (source.getSourcePosition() != null) {
+               double dx = source.getSourcePosition().x - this.getX();
+               double dz = source.getSourcePosition().z - this.getZ();
+               float sourceYaw = (float)(net.minecraft.util.Mth.atan2(dz, dx) * (180.0 / Math.PI)) - 90.0F;
+               facingSource = Math.abs(net.minecraft.util.Mth.wrapDegrees(sourceYaw - this.yHeadRot)) <= 85.0F;
+            }
+            float blockChance = facingSource ? 0.75F : 0.20F;
+            if (this.random.nextFloat() < blockChance) {
+               ItemStack shield = this.getItemBySlot(shieldSlot);
+               shield.hurtAndBreak(1, this, shieldSlot);
+               world.playSound(null, this.blockPosition(), net.minecraft.sounds.SoundEvents.SHIELD_BLOCK.value(), net.minecraft.sounds.SoundSource.NEUTRAL, 0.9F, 1.0F);
+               amount *= 0.25F;
+            }
          }
       }
 
@@ -707,7 +773,34 @@ public abstract class GirlEntity extends PathfinderMob implements ContainerUser 
 
          this.aiBrain.tickAlwaysServer(serverlevel);
          this.tickRegeneration(serverlevel);
+         float hungerNow = this.aiBrain.context().hunger();
+         if (Math.abs(this.entityData.get(TRACKED_HUNGER) - hungerNow) >= 0.05F) {
+            this.entityData.set(TRACKED_HUNGER, hungerNow);
+         }
       }
+   }
+
+   @Override
+   public void updateSwimming() {
+      if (!this.level().isClientSide() && this.isEffectiveAi()) {
+         var route = this.aiBrain.routeExecutor();
+         // Climbing a waterfall/water column is a standing-pose action so she reaches the top.
+         if (route.isClimbingWaterfall()) {
+            this.setSwimming(false);
+            return;
+         }
+         // Player-like: any submerged/sprinting/surface swim uses the 1.13+ SWIMMING pose, even when
+         // no path step currently drives her (combat, idle bobbing, or a failed repath in open water).
+         if (this.isInWater() && (route.isActivelySwimmingHorizontally() || this.isSprinting() || this.isUnderWater())) {
+            this.setSwimming(true);
+            return;
+         }
+         if (!this.isInWater()) {
+            this.setSwimming(false);
+            return;
+         }
+      }
+      super.updateSwimming();
    }
 
    @Override
@@ -735,15 +828,17 @@ public abstract class GirlEntity extends PathfinderMob implements ContainerUser 
          this.reviveFromDowned();
       }
 
+      // Normal (non-downed) health regeneration is owned by the player-like hunger simulation in
+      // GirlAiContext.tickFood; this method only handles the downed recovery loop.
+      if (!this.isDowned()) {
+         return;
+      }
       if (this.tickCount % 80 != 0 || this.getHealth() == this.getMaxHealth()) {
          return;
       }
 
-      float healed = 1.0F;
-      if (this.isDowned()) {
-         boolean threatened = !world.getEntitiesOfClass(Monster.class, this.getBoundingBox().inflate(7.0, 1.0, 7.0)).isEmpty();
-         healed = threatened ? 1.0F : 4.0F;
-      }
+      boolean threatened = !world.getEntitiesOfClass(Monster.class, this.getBoundingBox().inflate(7.0, 1.0, 7.0)).isEmpty();
+      float healed = threatened ? 1.0F : 4.0F;
 
       this.heal(healed);
       world.sendParticles(
@@ -768,6 +863,9 @@ public abstract class GirlEntity extends PathfinderMob implements ContainerUser 
       }
       try {
          boolean hit = super.doHurtTarget(world, target);
+         if (hit) {
+            this.aiBrain.context().addExhaustion(0.1F);
+         }
          if (hit && isCrit) {
             this.critHitCount++;
             world.sendParticles(

@@ -1,13 +1,18 @@
 package com.nxrtweetg.sexmod.girls.ai.core;
 
+import com.nxrtweetg.sexmod.girls.GirlEntity;
 import com.nxrtweetg.sexmod.girls.ai.navigation.MoveType;
 import com.nxrtweetg.sexmod.girls.ai.visor.VisorSnapshot;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -29,11 +34,17 @@ public final class GirlAiContext {
 
    private float hunger = MAX_HUNGER;
    private float saturation = 5.0F;
+   private float exhaustion;
+   private int foodRegenTicks;
+   private int starvationTicks;
+   private boolean prevOnGround = true;
+   private boolean visualEating;
    private int eatTicksRemaining;
    private int eatCooldownTicks;
    private int pendingCheapBlocksNeeded;
    private long cheapBlockRequestExpireTick;
    private BlockPos activeWorldTarget;
+   private int activeWorldTargetHoldTicks;
    private Vec3 activePathLookTarget;
    private BlockPos activeFurnacePos;
    private int furnaceWaitTicks;
@@ -52,6 +63,7 @@ public final class GirlAiContext {
 
    private final Map<BlockPos, Long> blacklistedBlocks = new HashMap<>();
    private final Map<Long, Long> blacklistedEdges = new HashMap<>();
+   private final Map<java.util.UUID, Long> blacklistedCombatTargets = new HashMap<>();
 
    // Situational memory ("Context")
    private final Deque<CrossedObstacle> crossedObstacles = new ArrayDeque<>();
@@ -62,6 +74,9 @@ public final class GirlAiContext {
    private Vec3 lastObservedMasterPos;
    private int masterStillTicks;
    private String memoryFocus = "idle";
+   private BlockPos recentThreatAnchor;
+   private long threatMemoryExpireTick;
+   private long activelyChasedUntilTick;
 
    public float hunger() {
       return this.hunger;
@@ -94,6 +109,113 @@ public final class GirlAiContext {
       this.hunger = Math.min(MAX_HUNGER, this.hunger + nutrition);
       float addedSat = nutrition * saturationModifier * 2.0F;
       this.saturation = Math.min(this.hunger, this.saturation + addedSat);
+   }
+
+   public float exhaustion() {
+      return this.exhaustion;
+   }
+
+   public void addExhaustion(float amount) {
+      if (amount > 0.0F) {
+         this.exhaustion = Math.min(40.0F, this.exhaustion + amount);
+      }
+   }
+
+   public boolean isVisualEating() {
+      return this.visualEating;
+   }
+
+   public void setVisualEating(boolean visualEating) {
+      this.visualEating = visualEating;
+   }
+
+   /**
+    * Vanilla player food simulation (FoodData.tick): actions add exhaustion, every 4 exhaustion
+    * drains one saturation point (or one hunger point when saturation is empty). Health only
+    * regenerates while hunger is high enough: fast regeneration on a full bar with saturation,
+    * slow regeneration at 18+, and starvation damage when the bar is empty.
+    */
+   public void tickFood(ServerLevel level, GirlEntity girl) {
+      // --- Action-based exhaustion, matching FoodConstants rates ---
+      double dx = girl.getX() - girl.xo;
+      double dz = girl.getZ() - girl.zo;
+      double moved = Math.sqrt(dx * dx + dz * dz);
+      if (moved > 1.0E-4) {
+         if (girl.isSwimming() || girl.isInWater()) {
+            this.addExhaustion((float)(moved * 0.01));
+         } else if (girl.isSprinting()) {
+            this.addExhaustion((float)(moved * 0.1));
+         }
+      }
+      boolean onGround = girl.onGround();
+      if (this.prevOnGround && !onGround && girl.getDeltaMovement().y > 0.05 && !girl.isInWater()) {
+         this.addExhaustion(girl.isSprinting() ? 0.2F : 0.05F);
+      }
+      this.prevOnGround = onGround;
+
+      // --- Exhaustion drop: each 4.0 points consumes saturation first, then hunger ---
+      if (this.exhaustion > 4.0F) {
+         this.exhaustion -= 4.0F;
+         if (this.saturation > 0.0F) {
+            this.saturation = Math.max(0.0F, this.saturation - 1.0F);
+         } else {
+            this.hunger = Math.max(0.0F, this.hunger - 1.0F);
+         }
+      }
+
+      // --- Health regeneration exactly like a player ---
+      boolean injured = girl.getHealth() < girl.getMaxHealth();
+      if (injured) {
+         if (this.saturation > 0.0F && this.hunger >= MAX_HUNGER) {
+            this.foodRegenTicks++;
+            if (this.foodRegenTicks >= 10) {
+               float healAmount = Math.min(this.saturation, 6.0F);
+               girl.heal(healAmount / 6.0F);
+               this.addExhaustion(healAmount);
+               this.spawnRegenParticle(level, girl);
+               this.foodRegenTicks = 0;
+            }
+         } else if (this.hunger >= 18.0F) {
+            this.foodRegenTicks++;
+            if (this.foodRegenTicks >= 80) {
+               girl.heal(1.0F);
+               this.addExhaustion(6.0F);
+               this.spawnRegenParticle(level, girl);
+               this.foodRegenTicks = 0;
+            }
+         } else {
+            this.foodRegenTicks = 0;
+         }
+      } else {
+         this.foodRegenTicks = 0;
+      }
+
+      // --- Starvation: empty bar slowly damages, but never kills the companion outright ---
+      if (this.hunger <= 0.0F) {
+         this.starvationTicks++;
+         if (this.starvationTicks >= 80) {
+            if (girl.getHealth() > 1.0F) {
+               girl.hurtServer(level, level.damageSources().starve(), 1.0F);
+            }
+            this.starvationTicks = 0;
+         }
+      } else {
+         this.starvationTicks = 0;
+      }
+   }
+
+   private void spawnRegenParticle(ServerLevel level, GirlEntity girl) {
+      level.sendParticles(
+         ParticleTypes.HEART,
+         girl.getX(),
+         girl.getY() + 1.0 + girl.getRandom().nextDouble(),
+         girl.getZ(),
+         1,
+         0.6,
+         0.6,
+         0.6,
+          girl.getRandom().nextGaussian()
+      );
    }
 
    public boolean isHungry() {
@@ -142,6 +264,18 @@ public final class GirlAiContext {
 
    public void setActiveWorldTarget(BlockPos pos) {
       this.activeWorldTarget = pos;
+      this.activeWorldTargetHoldTicks = pos != null ? Math.max(this.activeWorldTargetHoldTicks, 2) : 0;
+   }
+
+   public void setWorldTargetWithHold(BlockPos pos, int holdTicks) {
+      this.activeWorldTarget = pos != null ? pos.immutable() : null;
+      this.activeWorldTargetHoldTicks = pos != null ? Math.max(1, holdTicks) : 0;
+   }
+
+   public void releaseWorldTargetIfExpired() {
+      if (this.activeWorldTargetHoldTicks <= 0) {
+         this.activeWorldTarget = null;
+      }
    }
 
    public Vec3 activePathLookTarget() {
@@ -305,7 +439,34 @@ public final class GirlAiContext {
       return true;
    }
 
+   public void blacklistTarget(java.util.UUID targetId, long currentTick, int durationTicks) {
+      if (targetId != null) {
+         this.blacklistedCombatTargets.put(targetId, currentTick + durationTicks);
+      }
+   }
+
+   public boolean isTargetBlacklisted(java.util.UUID targetId, long currentTick) {
+      if (targetId == null) {
+         return false;
+      }
+      Long until = this.blacklistedCombatTargets.get(targetId);
+      if (until == null) {
+         return false;
+      }
+      if (currentTick >= until) {
+         this.blacklistedCombatTargets.remove(targetId);
+         return false;
+      }
+      return true;
+   }
+
    public void tickCooldowns(long currentTick) {
+      if (this.activeWorldTargetHoldTicks > 0) {
+         this.activeWorldTargetHoldTicks--;
+         if (this.activeWorldTargetHoldTicks == 0) {
+            this.activeWorldTarget = null;
+         }
+      }
       if (this.eatCooldownTicks > 0) {
          this.eatCooldownTicks--;
       }
@@ -324,6 +485,7 @@ public final class GirlAiContext {
       if (currentTick % 100L == 0L) {
          pruneExpired(this.blacklistedBlocks, currentTick);
          pruneExpired(this.blacklistedEdges, currentTick);
+         pruneExpired(this.blacklistedCombatTargets, currentTick);
          while (!this.crossedObstacles.isEmpty() && currentTick >= this.crossedObstacles.peekFirst().expireTick()) {
             this.crossedObstacles.pollFirst();
          }
@@ -453,6 +615,64 @@ public final class GirlAiContext {
       if (memoryFocus != null) {
          this.memoryFocus = memoryFocus;
       }
+   }
+
+   public void recordThreatZone(BlockPos pos, long expireTick) {
+      if (pos != null) {
+         this.recentThreatAnchor = pos.immutable();
+         this.threatMemoryExpireTick = Math.max(this.threatMemoryExpireTick, expireTick);
+      }
+   }
+
+   public boolean hasActiveThreatMemory(long currentTick) {
+      return this.recentThreatAnchor != null && currentTick < this.threatMemoryExpireTick;
+   }
+
+   public boolean isNearRecentThreat(BlockPos candidate, long currentTick) {
+      if (candidate == null || !this.hasActiveThreatMemory(currentTick)) {
+         return false;
+      }
+      return candidate.distSqr(this.recentThreatAnchor) <= 14.0 * 14.0;
+   }
+
+   public void markActivelyChased(long expireTick) {
+      this.activelyChasedUntilTick = Math.max(this.activelyChasedUntilTick, expireTick);
+   }
+
+   public void clearActivelyChased() {
+      this.activelyChasedUntilTick = 0L;
+   }
+
+   public boolean isActivelyChased(long currentTick) {
+      return currentTick < this.activelyChasedUntilTick;
+   }
+
+   public boolean isSafeToHeal(GirlEntity girl, long currentTick) {
+      if (girl == null || this.isActivelyChased(currentTick)) {
+         return false;
+      }
+      var target = girl.getTarget();
+      if (target != null && target.isAlive() && girl.distanceToSqr(target) <= 12.0 * 12.0 && girl.getSensing().hasLineOfSight(target)) {
+         return false;
+      }
+      if (girl.level() instanceof ServerLevel level) {
+         List<Monster> nearby = level.getEntitiesOfClass(
+            Monster.class,
+            girl.getBoundingBox().inflate(10.0, 4.0, 10.0)
+         );
+         for (Monster mob : nearby) {
+            if (!mob.isAlive() || mob.isRemoved()) {
+               continue;
+            }
+            double d2 = girl.distanceToSqr(mob);
+            boolean targetingHer = mob.getTarget() == girl;
+            boolean closeDanger = d2 <= 6.5 * 6.5;
+            if ((targetingHer || closeDanger) && d2 <= 10.5 * 10.5 && girl.getSensing().hasLineOfSight(mob)) {
+               return false;
+            }
+         }
+      }
+      return true;
    }
 
    private static <K> void pruneExpired(Map<K, Long> map, long currentTick) {

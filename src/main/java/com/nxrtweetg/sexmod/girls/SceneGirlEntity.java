@@ -628,7 +628,7 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
       // she walks to the bed on her own feet, so AI and navigation must survive that phase; the
       // APPROACH glide moves her by setPos and needs AI off but its position left alone
       boolean walking = builtInScene && this.isWalkingSceneParticipant() || customScene && this.isCustomWalkingParticipant();
-      boolean gliding = builtInScene && this.scenePhase == GirlScenePhase.APPROACH;
+      boolean gliding = builtInScene && this.resolvedScenePhase() == GirlScenePhase.APPROACH;
       this.setNoAi(flag && !walking);
       super.tick();
       if (!this.spawnStateInitialized) {
@@ -640,6 +640,13 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
          this.setDeltaMovement(0.0, 0.0, 0.0);
          this.setZza(0.0F);
          this.setXxa(0.0F);
+         if (this.level().isClientSide() && builtInScene && this.shouldRenderPlayerTracked()) {
+            float sceneYaw = this.trackedSceneYaw();
+            this.yBodyRot = sceneYaw;
+            this.yBodyRotO = sceneYaw;
+            this.setYRot(sceneYaw);
+            this.yRotO = sceneYaw;
+         }
       }
 
       // Scene phases switch gravity off to pin her on the bed, and vanilla persists NoGravity to NBT.
@@ -671,7 +678,11 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
 
    /** Phases in which Jenny moves under her own navigation instead of being pinned by the scene. */
    private boolean isWalkingSceneParticipant() {
-      return this.scenePhase == GirlScenePhase.WALKING;
+      return this.resolvedScenePhase() == GirlScenePhase.WALKING;
+   }
+
+   public boolean isWalkingScenePhase() {
+      return this.isWalkingSceneParticipant();
    }
 
    /**
@@ -3655,6 +3666,11 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
    }
 
    private boolean hasBuiltInScene() {
+      if (this.level().isClientSide()) {
+         return this.trackedActiveAction().isPresent()
+            || this.trackedScenePhase() != GirlScenePhase.IDLE
+            || this.trackedActivePlayer().isPresent() && !this.hasCustomSceneLock();
+      }
       return this.activeAction != null || this.scenePhase != GirlScenePhase.IDLE || this.coreState().activePlayerId() != null && !this.hasCustomSceneLock();
    }
 

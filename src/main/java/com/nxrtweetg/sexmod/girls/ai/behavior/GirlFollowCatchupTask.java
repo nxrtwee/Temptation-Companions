@@ -4,6 +4,7 @@ import com.nxrtweetg.sexmod.girls.GirlEntity;
 import com.nxrtweetg.sexmod.girls.ai.core.GirlAiContext;
 import com.nxrtweetg.sexmod.girls.ai.core.GirlAiTask;
 import com.nxrtweetg.sexmod.girls.ai.inventory.GirlInventoryManager;
+import com.nxrtweetg.sexmod.girls.ai.movement.GirlMoveControl;
 import com.nxrtweetg.sexmod.girls.ai.movement.RouteExecutor;
 import com.nxrtweetg.sexmod.girls.ai.navigation.PathResult;
 import com.nxrtweetg.sexmod.girls.ai.navigation.SmartPathfinder;
@@ -167,6 +168,17 @@ public final class GirlFollowCatchupTask implements GirlAiTask {
          } else if (status == RouteExecutor.Status.STUCK_REPATH) {
             this.repathCooldown = 8;
          }
+      } else if (this.master.isInWater() && this.girl.isInWater()
+         && this.girl.getMoveControl() instanceof GirlMoveControl move) {
+         // Open-water fallback: large oceans/rivers often fail A* within the node budget. Instead of
+         // bobbing in place or being pushed out, swim straight at the player (and climb if above).
+         boolean climb = this.master.getY() > this.girl.getY() + 1.0;
+         if (climb) {
+            this.girl.getJumpControl().jump();
+         }
+         this.girl.setSwimming(!climb);
+         this.girl.setSprinting(!climb);
+         move.steerWater(this.master.getX(), this.master.getY() + 0.2, this.master.getZ(), 1.1, !climb, climb);
       }
    }
 

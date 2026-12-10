@@ -53,4 +53,8 @@ tasks.withType(JavaExec).configureEach {
     if (autotest != null) {
         systemProperty "sexmod.autotest", autotest
     }
+    def audit = System.getProperty("sexmod.audit")
+    if (audit != null) {
+        systemProperty "sexmod.audit", audit
+    }
 }

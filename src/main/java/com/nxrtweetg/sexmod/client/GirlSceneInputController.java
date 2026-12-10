@@ -34,6 +34,9 @@ public final class GirlSceneInputController {
    private static final KeyMapping SETTINGS_KEY = KeyMappingHelper.registerKeyMapping(
       new KeyMapping("key.sexmod.settings", Type.KEYBOARD, InputConstants.KEY_Z, CATEGORY)
    );
+   private static final KeyMapping STATS_HUD_KEY = KeyMappingHelper.registerKeyMapping(
+      new KeyMapping("key.sexmod.companion_stats", Type.KEYBOARD, InputConstants.KEY_V, CATEGORY)
+   );
    private static final KeyMapping FREECAM_TOGGLE_KEY = KeyMappingHelper.registerKeyMapping(
       new KeyMapping("key.sexmod.freecam_toggle", Type.KEYBOARD, InputConstants.KEY_G, CATEGORY)
    );
@@ -82,6 +85,11 @@ public final class GirlSceneInputController {
                   } else if (client.player != null && client.level != null) {
                      client.gui.setScreen(new GirlSettingsScreen());
                   }
+               }
+
+               GirlCompanionStatsHud.tick();
+               while (STATS_HUD_KEY.consumeClick()) {
+                  GirlCompanionStatsHud.trigger(client);
                }
 
                while (FREECAM_TOGGLE_KEY.consumeClick()) {

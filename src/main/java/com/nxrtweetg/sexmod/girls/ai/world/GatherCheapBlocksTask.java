@@ -60,7 +60,11 @@ public final class GatherCheapBlocksTask implements GirlAiTask {
       long time = level.getGameTime();
       int requested = this.context.pendingCheapBlocksNeeded(time);
       int cheapHave = this.inventory.countCheapBuildingBlocks();
-      if (requested <= 0 && cheapHave >= 8) {
+      boolean hasOtherBlocks = this.inventory.hasNonDirtCheapBuildingBlocks();
+      if (hasOtherBlocks && requested <= cheapHave) {
+         return false;
+      }
+      if (requested <= 0 && cheapHave >= 10) {
          return false;
       }
       if (requested <= 0 && this.girl.getRandom().nextInt(60) != 0) {
@@ -76,14 +80,20 @@ public final class GatherCheapBlocksTask implements GirlAiTask {
 
    @Override
    public boolean canContinue() {
-      if (!(this.girl.level() instanceof ServerLevel)) {
+      if (!(this.girl.level() instanceof ServerLevel level)) {
          return false;
       }
       Player master = this.girl.master();
       if (master != null && this.girl.distanceToSqr(master) > 28.0 * 28.0) {
          return false;
       }
-      return this.taskTicks < 280
+      if (this.inventory.hasNonDirtCheapBuildingBlocks()
+         && this.context.pendingCheapBlocksNeeded(level.getGameTime()) <= this.inventory.countCheapBuildingBlocks()
+         && this.targetBlock != null
+         && BlockValuePolicy.isDirtVariantState(level.getBlockState(this.targetBlock))) {
+         return false;
+      }
+      return this.taskTicks < 360
          && this.gatheredCount < this.goalAmount
          && this.inventory.countCheapBuildingBlocks() < 24
          && this.inventory.freeSlots() > 0;
@@ -97,7 +107,7 @@ public final class GatherCheapBlocksTask implements GirlAiTask {
       this.pickupWaitTicks = 0;
       long time = this.girl.level().getGameTime();
       int requested = this.context.pendingCheapBlocksNeeded(time);
-      this.goalAmount = Math.max(4, Math.min(12, requested > 0 ? requested : 6));
+      this.goalAmount = Math.max(10, Math.min(16, requested));
       this.routeExecutor.clearRoute();
    }
 
@@ -111,7 +121,7 @@ public final class GatherCheapBlocksTask implements GirlAiTask {
       if (this.pickupWaitTicks > 0) {
          this.pickupWaitTicks--;
          this.inventory.pickupNearbyDrops(level);
-         if (this.inventory.countCheapBuildingBlocks() >= 8) {
+         if (this.inventory.countCheapBuildingBlocks() >= 10) {
             this.context.clearCheapBlockRequest();
          }
          return;

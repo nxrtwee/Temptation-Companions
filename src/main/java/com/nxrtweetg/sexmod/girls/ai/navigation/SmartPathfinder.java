@@ -195,12 +195,12 @@ public final class SmartPathfinder {
 
          double hazardPenalty = world.hasHazardNearby(next) ? 4.0 : 0.0;
 
-         // Flat walk or swim
+         // Flat walk, swim into/through water, or drop down
          if (isClearBody(world, next, node)) {
-            if (isSupported(world, next, node) || inWater && world.isWater(next)) {
-               MoveType type = inWater && world.isWater(next) ? MoveType.SWIM : MoveType.WALK;
-               double cost = (type == MoveType.SWIM ? 1.8 : 1.0) + hazardPenalty;
-               out.add(new PathStep(type, pos, next, List.of(), null, cost));
+            if (world.isWater(next)) {
+               out.add(new PathStep(MoveType.SWIM, pos, next, List.of(), null, (inWater ? 1.8 : 2.1) + hazardPenalty));
+            } else if (isSupported(world, next, node)) {
+               out.add(new PathStep(MoveType.WALK, pos, next, List.of(), null, 1.0 + hazardPenalty));
             } else if (world.isWater(next.below())) {
                out.add(new PathStep(MoveType.SWIM, pos, next, List.of(), null, 2.2 + hazardPenalty));
             } else {
@@ -285,18 +285,20 @@ public final class SmartPathfinder {
          }
       }
 
-      // 5. Climb ladders/vines or swim upward
+      // 5. Climb ladders/vines, climb waterfalls, or swim up/down
       if (onClimbable || inWater) {
          BlockPos up = pos.above();
          if (isPassable(world, up, node) && isPassable(world, up.above(), node)) {
+            boolean waterfallUp = !onClimbable && inWater && world.isWater(up);
             MoveType type = onClimbable ? MoveType.CLIMB : MoveType.SWIM;
-            out.add(new PathStep(type, pos, up, List.of(), null, 1.9));
+            out.add(new PathStep(type, pos, up, List.of(), null, waterfallUp ? 2.1 : 1.9));
          }
       }
-      if (onClimbable) {
+      if (onClimbable || inWater) {
          BlockPos down = pos.below();
-         if (isPassable(world, down, node) && (world.isClimbable(down) || isSupported(world, down, node))) {
-            out.add(new PathStep(MoveType.CLIMB, pos, down, List.of(), null, 1.6));
+         if (isPassable(world, down, node) && (world.isClimbable(down) || isSupported(world, down, node) || inWater && world.isWater(down))) {
+            MoveType type = onClimbable && !inWater ? MoveType.CLIMB : MoveType.SWIM;
+            out.add(new PathStep(type, pos, down, List.of(), null, 1.65));
          }
       }
    }

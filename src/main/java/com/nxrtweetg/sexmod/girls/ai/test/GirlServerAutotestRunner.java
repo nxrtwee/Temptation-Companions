@@ -2,6 +2,8 @@ package com.nxrtweetg.sexmod.girls.ai.test;
 
 import com.nxrtweetg.sexmod.SexmodMod;
 import com.nxrtweetg.sexmod.girls.ModEntities;
+import com.nxrtweetg.sexmod.girls.ai.combat.ThreatAssessment;
+import com.nxrtweetg.sexmod.girls.ai.combat.ThreatAssessor;
 import com.nxrtweetg.sexmod.girls.ai.inventory.GirlInventoryManager;
 import com.nxrtweetg.sexmod.girls.ai.look.GirlHumanLookControl;
 import com.nxrtweetg.sexmod.girls.ai.world.CraftingPlanner;
@@ -21,8 +23,12 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.monster.skeleton.Skeleton;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -90,7 +96,7 @@ public final class GirlServerAutotestRunner {
          failedCount = 0;
          results.clear();
          activeCase = null;
-         SexmodMod.LOGGER.info("[AUTOTEST] Server started; beginning 20-case AI verification suite.");
+         SexmodMod.LOGGER.info("[AUTOTEST] Server started; beginning 32-case AI verification suite.");
       });
 
       ServerTickEvents.END_SERVER_TICK.register(GirlServerAutotestRunner::onServerTick);
@@ -198,7 +204,19 @@ public final class GirlServerAutotestRunner {
          test17VisorContextNoBacktrackAndCliffLock(),
          test18GrassTurfGatherAndNoWallXray(),
          test19BarehandCaveEscapeWithCostEval(),
-         test20CritComboConsistencyOnToughMob()
+         test20CritComboConsistencyOnToughMob(),
+         test21ElevatedMobReachAndBuild(),
+         test22LowHpFortifyCoverAndHeal(),
+         test23CrowdDangerAvoidance(),
+         test24SkeletonStrafeAndCliffSafety(),
+         test25HitAndSpaceDodgeAndSelectiveCrit(),
+         test26CreeperHitAndBackoffDuo(),
+         test27ThreeCreepersAndMixedGroup(),
+         test28UnreachableMobEmptyBagGatherOrIgnore(),
+         test29GatherTenBlocksAndIgnoreDirt(),
+         test30PriorityHealToFullOnlyWhenSafe(),
+         test31WaterSwimAndWaterfallClimb(),
+         test32SkeletonCloseIn25mMelee()
       );
    }
 
@@ -793,6 +811,7 @@ public final class GirlServerAutotestRunner {
             this.jenny.aiBrain().context().setRoamPauseTicks(200);
             if (this.jenny.getLookControl() instanceof GirlHumanLookControl look) {
                if (ticksElapsed <= 30) {
+                  this.jenny.aiBrain().gazeDirector().suppressIdleGlances(5);
                   // Look +32 degrees right (inside ±46 deg deadzone): body must NOT robotically snap to head!
                   double rad = Math.toRadians(32.0);
                   look.setHumanGaze(
@@ -814,6 +833,7 @@ public final class GirlServerAutotestRunner {
                }
 
                if (ticksElapsed <= 65) {
+                  this.jenny.aiBrain().gazeDirector().suppressIdleGlances(5);
                   // Look +95 degrees right (outside neck deadzone): body must smoothly follow within neck comfort!
                   double rad = Math.toRadians(95.0);
                   look.setHumanGaze(
@@ -1354,6 +1374,845 @@ public final class GirlServerAutotestRunner {
          public void cleanup(ServerLevel level) {
             if (this.jenny != null) this.jenny.discard();
             if (this.zombie != null && this.zombie.isAlive()) this.zombie.discard();
+         }
+      };
+   }
+
+   private static TestCase test21ElevatedMobReachAndBuild() {
+      return new SimpleTestCase("21_elevated_mob_reach_and_build", 460) {
+         JennyEntity jenny;
+         Zombie zombie;
+         MovementQualityAuditor auditor;
+
+         @Override
+         public void setup(ServerLevel level) {
+            // 3-block high stone platform at x=5..8, z=-1..1
+            for (int x = 5; x <= 8; x++) {
+               for (int z = -1; z <= 1; z++) {
+                  for (int y = 0; y <= 2; y++) {
+                     level.setBlock(ARENA_ORIGIN.offset(x, y, z), Blocks.STONE.defaultBlockState(), 3);
+                  }
+               }
+            }
+            this.jenny = spawnJenny(level, ARENA_ORIGIN);
+            GirlInventoryManager inv = this.jenny.aiBrain().inventory();
+            inv.insertItem(new ItemStack(Items.IRON_SWORD, 1));
+            inv.insertItem(new ItemStack(Items.COBBLESTONE, 24));
+            inv.insertItem(new ItemStack(Items.IRON_CHESTPLATE, 1));
+            inv.autoEquipBestGear();
+
+            this.zombie = new Zombie(level);
+            this.zombie.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
+            this.zombie.snapTo(ARENA_ORIGIN.getX() + 6.5, ARENA_ORIGIN.getY() + 3.0, ARENA_ORIGIN.getZ() + 0.5, 90.0F, 0.0F);
+            level.addFreshEntity(this.zombie);
+            this.jenny.setTarget(this.zombie);
+            this.auditor = new MovementQualityAuditor();
+         }
+
+         @Override
+         public Status tick(ServerLevel level, int ticksElapsed) {
+            this.auditor.sampleTick(level, this.jenny, ticksElapsed);
+            if (this.zombie.isAlive() && this.jenny.getTarget() == null) {
+               this.jenny.setTarget(this.zombie);
+            }
+            if (!this.zombie.isAlive()) {
+               var report = this.auditor.finish();
+               if (!report.clean()) {
+                  return Status.fail("Reached elevated mob but audit found defect: " + report.defects().get(0).kind() + " - " + report.defects().get(0).detail());
+               }
+               return Status.pass("Built/pathed up 3 blocks to kill elevated Zombie with 0 movement defects!");
+            }
+            if (ticksElapsed >= this.maxTicks) {
+               return Status.fail("Stuck below elevated mob! pos=" + this.jenny.blockPosition().toShortString()
+                  + " zHp=" + this.zombie.getHealth() + " task=" + this.jenny.aiBrain().context().activeTaskId());
+            }
+            return Status.running();
+         }
+
+         @Override
+         public void cleanup(ServerLevel level) {
+            if (this.jenny != null) this.jenny.discard();
+            if (this.zombie != null && this.zombie.isAlive()) this.zombie.discard();
+         }
+      };
+   }
+
+   private static TestCase test22LowHpFortifyCoverAndHeal() {
+      return new SimpleTestCase("22_low_hp_fortify_cover_and_heal", 300) {
+         JennyEntity jenny;
+         Skeleton skeleton;
+         MovementQualityAuditor auditor;
+         boolean sawFortify;
+         boolean sawCoverPlaced;
+
+         @Override
+         public void setup(ServerLevel level) {
+            this.jenny = spawnJenny(level, ARENA_ORIGIN);
+            GirlInventoryManager inv = this.jenny.aiBrain().inventory();
+            inv.insertItem(new ItemStack(Items.IRON_SWORD, 1));
+            inv.insertItem(new ItemStack(Items.COBBLESTONE, 16));
+            inv.insertItem(new ItemStack(Items.COOKED_BEEF, 4));
+            inv.autoEquipBestGear();
+            // Critically low HP (3.5 / 15.0)
+            this.jenny.setHealth(3.5F);
+
+            this.skeleton = new Skeleton(EntityTypes.SKELETON, level);
+            this.skeleton.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
+            this.skeleton.snapTo(ARENA_ORIGIN.getX() + 9.5, ARENA_ORIGIN.getY(), ARENA_ORIGIN.getZ() + 0.5, 90.0F, 0.0F);
+            level.addFreshEntity(this.skeleton);
+            this.skeleton.setTarget(this.jenny);
+            this.jenny.setTarget(this.skeleton);
+            this.auditor = new MovementQualityAuditor();
+         }
+
+         @Override
+         public Status tick(ServerLevel level, int ticksElapsed) {
+            this.auditor.sampleTick(level, this.jenny, ticksElapsed);
+            ThreatAssessment assessment = ThreatAssessor.assess(
+               level, this.jenny, this.jenny.aiBrain().inventory(), this.jenny.aiBrain().context(), this.jenny.aiBrain().visor().snapshot()
+            );
+            if (assessment.posture() == ThreatAssessment.CombatPosture.FORTIFY_COVER) {
+               this.sawFortify = true;
+            }
+            if (this.jenny.aiBrain().inventory().countCheapBuildingBlocks() < 16) {
+               this.sawCoverPlaced = true;
+            }
+            if (this.sawFortify && this.sawCoverPlaced && this.jenny.getHealth() >= 7.0F) {
+               var report = this.auditor.finish();
+               if (!report.clean()) {
+                  return Status.fail("Fortified & healed but audit defect: " + report.defects().get(0).kind() + " - " + report.defects().get(0).detail());
+               }
+               return Status.pass(String.format("Low-HP Jenny fortified with cover blocks & ate food to %.1f HP with 0 defects!", this.jenny.getHealth()));
+            }
+            if (ticksElapsed >= this.maxTicks) {
+               return Status.fail("Failed low-HP fortify/heal: sawFortify=" + this.sawFortify
+                  + " sawCoverPlaced=" + this.sawCoverPlaced
+                  + " hp=" + this.jenny.getHealth()
+                  + " blocks=" + this.jenny.aiBrain().inventory().countCheapBuildingBlocks()
+                  + " posture=" + assessment.posture());
+            }
+            return Status.running();
+         }
+
+         @Override
+         public void cleanup(ServerLevel level) {
+            if (this.jenny != null) this.jenny.discard();
+            if (this.skeleton != null && this.skeleton.isAlive()) this.skeleton.discard();
+         }
+      };
+   }
+
+   private static TestCase test23CrowdDangerAvoidance() {
+      return new SimpleTestCase("23_crowd_danger_avoidance", 220) {
+         JennyEntity jenny;
+         final List<Zombie> crowd = new ArrayList<>();
+         MovementQualityAuditor auditor;
+         double startDistToCenter;
+         boolean sawRetreat;
+         double minWinProb = 1.0;
+         int maxNearby;
+
+         @Override
+         public void setup(ServerLevel level) {
+            this.jenny = spawnJenny(level, ARENA_ORIGIN);
+            GirlInventoryManager inv = this.jenny.aiBrain().inventory();
+            inv.insertItem(new ItemStack(Items.STONE_SWORD, 1));
+            inv.autoEquipBestGear();
+            this.jenny.setHealth(9.0F);
+
+            for (int i = 0; i < 4; i++) {
+               Zombie z = new Zombie(level);
+               z.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
+               z.snapTo(ARENA_ORIGIN.getX() + 7.5 + (i % 2), ARENA_ORIGIN.getY(), ARENA_ORIGIN.getZ() - 1.5 + i, 90.0F, 0.0F);
+               level.addFreshEntity(z);
+               this.crowd.add(z);
+            }
+            this.jenny.setTarget(this.crowd.get(0));
+            this.startDistToCenter = Math.sqrt(this.jenny.distanceToSqr(this.crowd.get(0)));
+            this.auditor = new MovementQualityAuditor();
+         }
+
+         @Override
+         public Status tick(ServerLevel level, int ticksElapsed) {
+            this.auditor.sampleTick(level, this.jenny, ticksElapsed);
+            ThreatAssessment assessment = ThreatAssessor.assess(
+               level, this.jenny, this.jenny.aiBrain().inventory(), this.jenny.aiBrain().context(), this.jenny.aiBrain().visor().snapshot()
+            );
+            if (assessment.hasThreat()) {
+               this.minWinProb = Math.min(this.minWinProb, assessment.winProbability());
+               this.maxNearby = Math.max(this.maxNearby, assessment.nearbyHostilesCount());
+            }
+            if (assessment.posture() == ThreatAssessment.CombatPosture.TACTICAL_RETREAT
+               || assessment.posture() == ThreatAssessment.CombatPosture.FORTIFY_COVER) {
+               this.sawRetreat = true;
+            }
+            double distNow = Math.sqrt(this.jenny.distanceToSqr(this.crowd.get(0)));
+            if (this.sawRetreat && ticksElapsed >= 60 && distNow >= this.startDistToCenter + 2.0) {
+               var report = this.auditor.finish();
+               if (!report.clean()) {
+                  return Status.fail("Retreated from crowd but audit defect: " + report.defects().get(0).kind() + " - " + report.defects().get(0).detail());
+               }
+               return Status.pass(String.format("Assessed 4-mob crowd (winProb=%.2f, nearby=%d) & retreated cleanly (dist %.1f -> %.1f)!",
+                  this.minWinProb, this.maxNearby, this.startDistToCenter, distNow));
+            }
+            if (ticksElapsed >= this.maxTicks) {
+               return Status.fail("Did not avoid crowd! sawRetreat=" + this.sawRetreat
+                  + " posture=" + assessment.posture()
+                  + " nearby=" + assessment.nearbyHostilesCount()
+                  + " winProb=" + assessment.winProbability()
+                  + " distNow=" + distNow);
+            }
+            return Status.running();
+         }
+
+         @Override
+         public void cleanup(ServerLevel level) {
+            if (this.jenny != null) this.jenny.discard();
+            for (Zombie z : this.crowd) {
+               if (z.isAlive()) z.discard();
+            }
+         }
+      };
+   }
+
+   private static TestCase test24SkeletonStrafeAndCliffSafety() {
+      return new SimpleTestCase("24_skeleton_strafe_and_cliff_safety", 380) {
+         JennyEntity jenny;
+         Skeleton skeleton;
+         MovementQualityAuditor auditor;
+
+         @Override
+         public void setup(ServerLevel level) {
+            // Create a narrow safe bridge/ledge (z=-1..1) with a 5-block cliff drop on z=2..5!
+            for (int x = -2; x <= 14; x++) {
+               for (int z = 2; z <= 5; z++) {
+                  level.setBlock(ARENA_ORIGIN.offset(x, -1, z), Blocks.AIR.defaultBlockState(), 3);
+               }
+            }
+            this.jenny = spawnJenny(level, ARENA_ORIGIN);
+            GirlInventoryManager inv = this.jenny.aiBrain().inventory();
+            inv.insertItem(new ItemStack(Items.IRON_SWORD, 1));
+            inv.insertItem(new ItemStack(Items.SHIELD, 1));
+            inv.insertItem(new ItemStack(Items.BOW, 1));
+            inv.insertItem(new ItemStack(Items.IRON_CHESTPLATE, 1));
+            inv.autoEquipBestGear();
+
+            this.skeleton = new Skeleton(EntityTypes.SKELETON, level);
+            this.skeleton.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
+            this.skeleton.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
+            this.skeleton.snapTo(ARENA_ORIGIN.getX() + 10.0, ARENA_ORIGIN.getY(), ARENA_ORIGIN.getZ(), 90.0F, 0.0F);
+            level.addFreshEntity(this.skeleton);
+            this.skeleton.setTarget(this.jenny);
+            this.jenny.setTarget(this.skeleton);
+            this.auditor = new MovementQualityAuditor();
+         }
+
+         @Override
+         public Status tick(ServerLevel level, int ticksElapsed) {
+            this.auditor.sampleTick(level, this.jenny, ticksElapsed);
+            if (this.jenny.getY() < ARENA_ORIGIN.getY() - 1.5) {
+               return Status.fail("Fell off the cliff edge while fighting Skeleton! y=" + this.jenny.getY());
+            }
+            if (this.skeleton.isAlive() && this.jenny.getTarget() == null) {
+               this.jenny.setTarget(this.skeleton);
+            }
+            if (!this.skeleton.isAlive()) {
+               var report = this.auditor.finish();
+               if (!report.clean()) {
+                  return Status.fail("Killed skeleton safely but audit defect: " + report.defects().get(0).kind() + " - " + report.defects().get(0).detail());
+               }
+               return Status.pass("Adapted to Skeleton on cliff ledge without falling off; 0 movement defects!");
+            }
+            if (ticksElapsed >= this.maxTicks) {
+               return Status.fail("Timed out vs Skeleton; skelHp=" + this.skeleton.getHealth() + " jennyPos=" + this.jenny.blockPosition().toShortString());
+            }
+            return Status.running();
+         }
+
+         @Override
+         public void cleanup(ServerLevel level) {
+            if (this.jenny != null) this.jenny.discard();
+            if (this.skeleton != null && this.skeleton.isAlive()) this.skeleton.discard();
+         }
+      };
+   }
+
+   private static TestCase test25HitAndSpaceDodgeAndSelectiveCrit() {
+      return new SimpleTestCase("25_hit_space_dodge_and_selective_crit", 420) {
+         JennyEntity jenny;
+         Zombie toughZombie;
+         Zombie weakCeilingZombie;
+         MovementQualityAuditor auditor;
+         boolean phase1Done;
+         int critsBeforePhase2;
+
+         @Override
+         public void setup(ServerLevel level) {
+            this.jenny = spawnJenny(level, ARENA_ORIGIN);
+            GirlInventoryManager inv = this.jenny.aiBrain().inventory();
+            inv.insertItem(new ItemStack(Items.IRON_SWORD, 1));
+            inv.insertItem(new ItemStack(Items.IRON_CHESTPLATE, 1));
+            inv.autoEquipBestGear();
+
+            this.toughZombie = new Zombie(level);
+            var hpAttr = this.toughZombie.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+            if (hpAttr != null) {
+               hpAttr.setBaseValue(28.0);
+               this.toughZombie.setHealth(28.0F);
+            }
+            this.toughZombie.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
+            this.toughZombie.snapTo(ARENA_ORIGIN.getX() + 4.5, ARENA_ORIGIN.getY(), ARENA_ORIGIN.getZ() + 0.5, 90.0F, 0.0F);
+            level.addFreshEntity(this.toughZombie);
+            this.jenny.setTarget(this.toughZombie);
+            this.auditor = new MovementQualityAuditor();
+         }
+
+         @Override
+         public Status tick(ServerLevel level, int ticksElapsed) {
+            this.auditor.sampleTick(level, this.jenny, ticksElapsed);
+            if (!this.phase1Done) {
+               if (this.toughZombie.isAlive() && this.jenny.getTarget() == null) {
+                  this.jenny.setTarget(this.toughZombie);
+               }
+               if (!this.toughZombie.isAlive()) {
+                  if (this.jenny.critHitCount() <= 0) {
+                     return Status.fail("Expected at least 1 crit against healthy tough zombie in open space!");
+                  }
+                  this.phase1Done = true;
+                  this.critsBeforePhase2 = this.jenny.critHitCount();
+
+                  // Phase 2: build 2-high ceiling over Jenny & weak 3-HP zombie -> must NOT jump/bonk ceiling!
+                  BlockPos center = this.jenny.blockPosition();
+                  for (int dx = -4; dx <= 4; dx++) {
+                     for (int dz = -3; dz <= 3; dz++) {
+                        level.setBlock(center.offset(dx, 2, dz), Blocks.STONE.defaultBlockState(), 3);
+                     }
+                  }
+                  this.weakCeilingZombie = new Zombie(level);
+                  this.weakCeilingZombie.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
+                  this.weakCeilingZombie.setHealth(3.0F);
+                  this.weakCeilingZombie.snapTo(center.getX() + 2.5, center.getY(), center.getZ() + 0.5, 90.0F, 0.0F);
+                  level.addFreshEntity(this.weakCeilingZombie);
+                  this.jenny.setTarget(this.weakCeilingZombie);
+               }
+            } else {
+               if (this.weakCeilingZombie.isAlive() && this.jenny.getTarget() == null) {
+                  this.jenny.setTarget(this.weakCeilingZombie);
+               }
+               if (!this.weakCeilingZombie.isAlive()) {
+                  var report = this.auditor.finish();
+                  if (!report.clean()) {
+                     return Status.fail("Movement audit defect: " + report.defects().get(0).kind() + " - " + report.defects().get(0).detail());
+                  }
+                  if (this.jenny.critHitCount() > this.critsBeforePhase2) {
+                     return Status.fail("Attempted crit jump on weak 3-HP zombie under 2-high ceiling!");
+                  }
+                  return Status.pass("Crit tough mob (" + this.critsBeforePhase2 + " crits), finished weak low-ceiling mob with standing hit & 0 audit defects!");
+               }
+            }
+
+            if (ticksElapsed >= this.maxTicks) {
+               return Status.fail("Timed out: phase1Done=" + this.phase1Done + " jennyHp=" + this.jenny.getHealth());
+            }
+            return Status.running();
+         }
+
+         @Override
+         public void cleanup(ServerLevel level) {
+            if (this.jenny != null) this.jenny.discard();
+            if (this.toughZombie != null && this.toughZombie.isAlive()) this.toughZombie.discard();
+            if (this.weakCeilingZombie != null && this.weakCeilingZombie.isAlive()) this.weakCeilingZombie.discard();
+         }
+      };
+   }
+
+   private static TestCase test26CreeperHitAndBackoffDuo() {
+      return new SimpleTestCase("26_creeper_hit_and_backoff_duo", 460) {
+         JennyEntity jenny;
+         final List<Creeper> creepers = new ArrayList<>();
+         MovementQualityAuditor auditor;
+         int killed;
+
+         @Override
+         public void setup(ServerLevel level) {
+            this.jenny = spawnJenny(level, ARENA_ORIGIN);
+            GirlInventoryManager inv = this.jenny.aiBrain().inventory();
+            inv.insertItem(new ItemStack(Items.IRON_SWORD, 1));
+            inv.insertItem(new ItemStack(Items.IRON_CHESTPLATE, 1));
+            inv.insertItem(new ItemStack(Items.IRON_LEGGINGS, 1));
+            inv.autoEquipBestGear();
+            this.jenny.setHealth(this.jenny.getMaxHealth());
+
+            for (int i = 0; i < 2; i++) {
+               Creeper c = EntityTypes.CREEPER.create(level, EntitySpawnReason.COMMAND);
+               if (c != null) {
+                  c.snapTo(ARENA_ORIGIN.getX() + 5.5 + i * 2.0, ARENA_ORIGIN.getY(), ARENA_ORIGIN.getZ() + (i == 0 ? -1.5 : 1.5), 90.0F, 0.0F);
+                  level.addFreshEntity(c);
+                  this.creepers.add(c);
+               }
+            }
+            if (!this.creepers.isEmpty()) {
+               this.jenny.setTarget(this.creepers.get(0));
+            }
+            this.auditor = new MovementQualityAuditor();
+         }
+
+         @Override
+         public Status tick(ServerLevel level, int ticksElapsed) {
+            this.auditor.sampleTick(level, this.jenny, ticksElapsed);
+            int alive = 0;
+            for (Creeper c : this.creepers) {
+               if (c.isAlive()) {
+                  alive++;
+               } else if (c.isIgnited() || c.getSwelling(0.0F) >= 0.99F) {
+                  return Status.fail("Creeper detonated instead of being hit-and-backed-off cleanly!");
+               }
+            }
+            this.killed = this.creepers.size() - alive;
+            if (alive == 0) {
+               if (this.jenny.getHealth() < 12.0F) {
+                  return Status.fail("Jenny took heavy creeper explosion damage! hp=" + this.jenny.getHealth());
+               }
+               var report = this.auditor.finish();
+               if (!report.clean()) {
+                  return Status.fail("Movement audit defect: " + report.defects().get(0).kind() + " - " + report.defects().get(0).detail());
+               }
+               return Status.pass(String.format("Killed both creepers cleanly via hit-and-backoff! hp=%.1f/20, 0 audit defects", this.jenny.getHealth()));
+            }
+            if (ticksElapsed >= this.maxTicks) {
+               return Status.fail("Timed out vs 2 creepers (killed=" + this.killed + ", hp=" + this.jenny.getHealth() + ")");
+            }
+            return Status.running();
+         }
+
+         @Override
+         public void cleanup(ServerLevel level) {
+            if (this.jenny != null) this.jenny.discard();
+            for (Creeper c : this.creepers) if (c.isAlive()) c.discard();
+         }
+      };
+   }
+
+   private static TestCase test27ThreeCreepersAndMixedGroup() {
+      return new SimpleTestCase("27_three_creepers_and_mixed_group", 1300) {
+         JennyEntity jenny;
+         final List<Creeper> phase1Creepers = new ArrayList<>();
+         final List<net.minecraft.world.entity.LivingEntity> phase2Mobs = new ArrayList<>();
+         boolean phase1Done;
+         MovementQualityAuditor auditor;
+
+         @Override
+         public void setup(ServerLevel level) {
+            this.jenny = spawnJenny(level, ARENA_ORIGIN);
+            GirlInventoryManager inv = this.jenny.aiBrain().inventory();
+            inv.insertItem(new ItemStack(Items.DIAMOND_SWORD, 1));
+            inv.insertItem(new ItemStack(Items.IRON_HELMET, 1));
+            inv.insertItem(new ItemStack(Items.IRON_CHESTPLATE, 1));
+            inv.insertItem(new ItemStack(Items.IRON_LEGGINGS, 1));
+            inv.insertItem(new ItemStack(Items.IRON_BOOTS, 1));
+            inv.autoEquipBestGear();
+            this.jenny.setHealth(this.jenny.getMaxHealth());
+
+            for (int i = 0; i < 3; i++) {
+               Creeper c = EntityTypes.CREEPER.create(level, EntitySpawnReason.COMMAND);
+               if (c != null) {
+                  c.snapTo(ARENA_ORIGIN.getX() + 6.0 + (i % 2) * 2.0, ARENA_ORIGIN.getY(), ARENA_ORIGIN.getZ() + (i - 1) * 2.2, 90.0F, 0.0F);
+                  level.addFreshEntity(c);
+                  this.phase1Creepers.add(c);
+               }
+            }
+            if (!this.phase1Creepers.isEmpty()) {
+               this.jenny.setTarget(this.phase1Creepers.get(0));
+            }
+            this.auditor = new MovementQualityAuditor();
+         }
+
+         @Override
+         public Status tick(ServerLevel level, int ticksElapsed) {
+            this.auditor.sampleTick(level, this.jenny, ticksElapsed);
+            if (!this.phase1Done) {
+               int alive = 0;
+               for (Creeper c : this.phase1Creepers) {
+                  if (c.isAlive()) {
+                     alive++;
+                  } else if (c.getSwelling(0.0F) >= 0.99F) {
+                     return Status.fail("Phase 1 creeper detonated in 3-creeper test!");
+                  }
+               }
+               if (alive == 0) {
+                  this.phase1Done = true;
+                  this.jenny.setHealth(this.jenny.getMaxHealth());
+                  BlockPos center = this.jenny.blockPosition();
+                  for (int i = 0; i < 2; i++) {
+                     Creeper c = EntityTypes.CREEPER.create(level, EntitySpawnReason.COMMAND);
+                     if (c != null) {
+                        c.snapTo(center.getX() + 6.0, center.getY(), center.getZ() + (i == 0 ? -2.0 : 2.0), 90.0F, 0.0F);
+                        level.addFreshEntity(c);
+                        this.phase2Mobs.add(c);
+                     }
+                  }
+                  Skeleton s = new Skeleton(EntityTypes.SKELETON, level);
+                  s.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
+                  s.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
+                  s.snapTo(center.getX() + 7.5, center.getY(), center.getZ() + 0.5, 90.0F, 0.0F);
+                  level.addFreshEntity(s);
+                  this.phase2Mobs.add(s);
+
+                  Zombie z = new Zombie(level);
+                  z.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
+                  z.snapTo(center.getX() + 5.0, center.getY(), center.getZ(), 90.0F, 0.0F);
+                  level.addFreshEntity(z);
+                  this.phase2Mobs.add(z);
+
+                  this.jenny.setTarget(z);
+               }
+            } else {
+               int alive = 0;
+               for (var m : this.phase2Mobs) {
+                  if (m.isAlive()) {
+                     alive++;
+                  } else if (m instanceof Creeper c && c.getSwelling(0.0F) >= 0.99F) {
+                     return Status.fail("Phase 2 creeper detonated in 2 creepers + skeleton + zombie test!");
+                  }
+               }
+               if (alive == 0) {
+                  var report = this.auditor.finish();
+                  if (!report.clean()) {
+                     return Status.fail("Movement audit defect: " + report.defects().get(0).kind() + " - " + report.defects().get(0).detail());
+                  }
+                  return Status.pass(String.format("Cleared 3 creepers + mixed (2C+1S+1Z) cleanly! finalHp=%.1f/20, 0 audit defects", this.jenny.getHealth()));
+               }
+            }
+
+            if (ticksElapsed >= this.maxTicks) {
+               return Status.fail("Timed out: phase1Done=" + this.phase1Done + " jennyHp=" + this.jenny.getHealth());
+            }
+            return Status.running();
+         }
+
+         @Override
+         public void cleanup(ServerLevel level) {
+            if (this.jenny != null) this.jenny.discard();
+            for (Creeper c : this.phase1Creepers) if (c.isAlive()) c.discard();
+            for (var m : this.phase2Mobs) if (m.isAlive()) m.discard();
+         }
+      };
+   }
+
+   private static TestCase test28UnreachableMobEmptyBagGatherOrIgnore() {
+      return new SimpleTestCase("28_unreachable_mob_empty_bag_gather_or_ignore", 260) {
+         JennyEntity jenny;
+         Zombie highZombie;
+         MovementQualityAuditor auditor;
+
+         @Override
+         public void setup(ServerLevel level) {
+            this.jenny = spawnJenny(level, ARENA_ORIGIN);
+            GirlInventoryManager inv = this.jenny.aiBrain().inventory();
+            inv.insertItem(new ItemStack(Items.IRON_SWORD, 1));
+            inv.autoEquipBestGear();
+            // Barren stone arena (no dirt to gather) + zombie sealed 5 blocks higher on isolated pillar
+            BlockPos top = ARENA_ORIGIN.offset(6, 5, 0);
+            level.setBlock(top.below(), Blocks.STONE.defaultBlockState(), 3);
+            this.highZombie = new Zombie(level);
+            this.highZombie.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
+            this.highZombie.setNoAi(true);
+            this.highZombie.snapTo(top.getX() + 0.5, top.getY(), top.getZ() + 0.5, 90.0F, 0.0F);
+            level.addFreshEntity(this.highZombie);
+            this.jenny.setTarget(this.highZombie);
+            this.auditor = new MovementQualityAuditor();
+         }
+
+         @Override
+         public Status tick(ServerLevel level, int ticksElapsed) {
+            this.auditor.sampleTick(level, this.jenny, ticksElapsed);
+            boolean blacklisted = this.jenny.aiBrain().context().isTargetBlacklisted(this.highZombie.getUUID(), level.getGameTime());
+            if (ticksElapsed >= 30 && blacklisted && this.jenny.getTarget() == null) {
+               var report = this.auditor.finish();
+               if (!report.clean()) {
+                  return Status.fail("Movement audit defect: " + report.defects().get(0).kind() + " - " + report.defects().get(0).detail());
+               }
+               return Status.pass("Empty bag + unreachable elevated zombie ignored/blacklisted cleanly at tick " + ticksElapsed);
+            }
+            if (ticksElapsed >= this.maxTicks) {
+               return Status.fail("Stuck looping on unreachable zombie with empty bag! blacklisted=" + blacklisted + " target=" + this.jenny.getTarget());
+            }
+            return Status.running();
+         }
+
+         @Override
+         public void cleanup(ServerLevel level) {
+            if (this.jenny != null) this.jenny.discard();
+            if (this.highZombie != null && this.highZombie.isAlive()) this.highZombie.discard();
+         }
+      };
+   }
+
+   private static TestCase test29GatherTenBlocksAndIgnoreDirt() {
+      return new SimpleTestCase("29_gather_ten_blocks_and_ignore_dirt", 420) {
+         JennyEntity jenny;
+         boolean phase1Done;
+         int phase2StartTicks;
+
+         @Override
+         public void setup(ServerLevel level) {
+            this.jenny = spawnJenny(level, ARENA_ORIGIN);
+            GirlInventoryManager inv = this.jenny.aiBrain().inventory();
+            inv.insertItem(new ItemStack(Items.IRON_SHOVEL, 1));
+            for (int dx = 2; dx <= 6; dx++) {
+               for (int dz = -2; dz <= 2; dz++) {
+                  level.setBlock(ARENA_ORIGIN.offset(dx, 0, dz), Blocks.DIRT.defaultBlockState(), 3);
+               }
+            }
+            this.jenny.aiBrain().context().requestCheapBlocks(6, level.getGameTime());
+         }
+
+         @Override
+         public Status tick(ServerLevel level, int ticksElapsed) {
+            int cheap = this.jenny.aiBrain().inventory().countCheapBuildingBlocks();
+            if (!this.phase1Done) {
+               if (cheap >= 10) {
+                  this.phase1Done = true;
+                  this.phase2StartTicks = ticksElapsed;
+                  this.jenny.aiBrain().inventory().backpack().clearContent();
+                  this.jenny.aiBrain().inventory().insertItem(new ItemStack(Items.COBBLESTONE, 4));
+                  this.jenny.aiBrain().context().clearCheapBlockRequest();
+                  this.jenny.aiBrain().context().setGatherCooldownTicks(0);
+                  for (var item : level.getEntitiesOfClass(ItemEntity.class, this.jenny.getBoundingBox().inflate(14.0))) {
+                     item.discard();
+                  }
+               }
+            } else {
+               if (ticksElapsed - this.phase2StartTicks >= 55) {
+                  int dirtCount = this.jenny.aiBrain().inventory().countItem(Items.DIRT);
+                  if (dirtCount > 0) {
+                     return Status.fail("Gathered dirt (" + dirtCount + ") even though non-falling cobblestone was in inventory!");
+                  }
+                  return Status.pass("Gathered >= 10 blocks in Phase 1 and ignored dirt while holding cobblestone in Phase 2!");
+               }
+            }
+
+            if (ticksElapsed >= this.maxTicks) {
+               return Status.fail("Timed out: phase1Done=" + this.phase1Done + " cheap=" + cheap);
+            }
+            return Status.running();
+         }
+
+         @Override
+         public void cleanup(ServerLevel level) {
+            if (this.jenny != null) this.jenny.discard();
+         }
+      };
+   }
+
+   private static TestCase test30PriorityHealToFullOnlyWhenSafe() {
+      return new SimpleTestCase("30_priority_heal_to_full_only_when_safe", 340) {
+         JennyEntity jenny;
+         Zombie chaser;
+         boolean checkedUnsafeBlock;
+         boolean removedChaser;
+
+         @Override
+         public void setup(ServerLevel level) {
+            this.jenny = spawnJenny(level, ARENA_ORIGIN);
+            GirlInventoryManager inv = this.jenny.aiBrain().inventory();
+            inv.insertItem(new ItemStack(Items.COOKED_BEEF, 8));
+            this.jenny.setHealth(12.0F);
+            this.jenny.aiBrain().context().setHunger(18.0F);
+            this.chaser = new Zombie(level);
+            this.chaser.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
+            this.chaser.snapTo(ARENA_ORIGIN.getX() + 5.0, ARENA_ORIGIN.getY(), ARENA_ORIGIN.getZ(), 90.0F, 0.0F);
+            level.addFreshEntity(this.chaser);
+            this.chaser.setTarget(this.jenny);
+            this.jenny.setTarget(this.chaser);
+         }
+
+         @Override
+         public Status tick(ServerLevel level, int ticksElapsed) {
+            if (ticksElapsed >= 15 && !this.removedChaser) {
+               if (this.jenny.aiBrain().context().isSafeToHeal(this.jenny, level.getGameTime())) {
+                  return Status.fail("Context allowed healing while zombie was actively chasing in LoS!");
+               }
+               if (this.jenny.aiBrain().context().activeTaskId().equals("eat_safe_food")) {
+                  return Status.fail("Started eat_safe_food while zombie was actively chasing!");
+               }
+               this.checkedUnsafeBlock = true;
+               if (ticksElapsed >= 25) {
+                  this.chaser.discard();
+                  this.jenny.setTarget(null);
+                  this.jenny.aiBrain().context().clearActivelyChased();
+                  this.removedChaser = true;
+               }
+            } else if (this.removedChaser && this.jenny.getHealth() >= this.jenny.getMaxHealth() - 0.05F) {
+               if (!this.checkedUnsafeBlock) {
+                  return Status.fail("Did not verify unsafe-to-heal gate!");
+               }
+               return Status.pass("Blocked healing during chase, then healed to 100% (" + this.jenny.getHealth() + "/20) once safe!");
+            }
+            if (ticksElapsed >= this.maxTicks) {
+               return Status.fail("Timed out: hp=" + this.jenny.getHealth() + " removedChaser=" + this.removedChaser);
+            }
+            return Status.running();
+         }
+
+         @Override
+         public void cleanup(ServerLevel level) {
+            if (this.jenny != null) this.jenny.discard();
+            if (this.chaser != null && this.chaser.isAlive()) this.chaser.discard();
+         }
+      };
+   }
+
+   private static TestCase test31WaterSwimAndWaterfallClimb() {
+      return new SimpleTestCase("31_water_swim_and_waterfall_climb", 460) {
+         JennyEntity jenny;
+         BlockPos targetLedge;
+         boolean sawHorizontalSwimPose;
+         boolean sawWaterfallClimbOutOfSwimPose;
+         MovementQualityAuditor auditor;
+
+         @Override
+         public void setup(ServerLevel level) {
+            // Water channel x = 1..7, z = -1..1, floor y-3, water at y-2 and y-1 (2 deep), plus waterfall column at x = 8 from y-2 to y+2 leading onto ledge x = 9..11 at y+3
+            int y = ARENA_ORIGIN.getY();
+            for (int z = -2; z <= 2; z++) {
+               for (int wy = y - 2; wy <= y; wy++) {
+                  level.setBlock(new BlockPos(ARENA_ORIGIN.getX(), wy, ARENA_ORIGIN.getZ() + z), Blocks.GLASS.defaultBlockState(), 3);
+               }
+            }
+            for (int x = 1; x <= 7; x++) {
+               for (int z = -2; z <= 2; z++) {
+                  level.setBlock(new BlockPos(ARENA_ORIGIN.getX() + x, y - 3, ARENA_ORIGIN.getZ() + z), Blocks.STONE.defaultBlockState(), 3);
+                  if (Math.abs(z) <= 1) {
+                     level.setBlock(new BlockPos(ARENA_ORIGIN.getX() + x, y - 2, ARENA_ORIGIN.getZ() + z), Blocks.WATER.defaultBlockState(), 3);
+                     level.setBlock(new BlockPos(ARENA_ORIGIN.getX() + x, y - 1, ARENA_ORIGIN.getZ() + z), Blocks.WATER.defaultBlockState(), 3);
+                  } else {
+                     for (int wy = y - 2; wy <= y; wy++) {
+                        level.setBlock(new BlockPos(ARENA_ORIGIN.getX() + x, wy, ARENA_ORIGIN.getZ() + z), Blocks.GLASS.defaultBlockState(), 3);
+                     }
+                  }
+               }
+            }
+            // Waterfall column walls at x = 8..9 so water stays contained and Jenny ascends cleanly
+            for (int wy = y - 2; wy <= y + 3; wy++) {
+               int xCol = ARENA_ORIGIN.getX() + 8;
+               int zCol = ARENA_ORIGIN.getZ();
+               level.setBlock(new BlockPos(xCol, wy, zCol - 1), Blocks.GLASS.defaultBlockState(), 3);
+               level.setBlock(new BlockPos(xCol, wy, zCol + 1), Blocks.GLASS.defaultBlockState(), 3);
+               level.setBlock(new BlockPos(xCol + 1, wy, zCol - 1), Blocks.GLASS.defaultBlockState(), 3);
+               level.setBlock(new BlockPos(xCol + 1, wy, zCol + 1), Blocks.GLASS.defaultBlockState(), 3);
+               if (wy <= y + 2) {
+                  BlockState wf = (wy == y + 2)
+                     ? Blocks.WATER.defaultBlockState()
+                     : Blocks.WATER.defaultBlockState().setValue(net.minecraft.world.level.block.LiquidBlock.LEVEL, 8);
+                  level.setBlock(new BlockPos(xCol, wy, zCol), wf, 3);
+                  level.setBlock(new BlockPos(xCol + 1, wy, zCol), Blocks.STONE.defaultBlockState(), 3);
+               }
+            }
+            for (int x = 9; x <= 11; x++) {
+               for (int z = -1; z <= 1; z++) {
+                  level.setBlock(new BlockPos(ARENA_ORIGIN.getX() + x, y + 2, ARENA_ORIGIN.getZ() + z), Blocks.STONE.defaultBlockState(), 3);
+               }
+            }
+            this.targetLedge = new BlockPos(ARENA_ORIGIN.getX() + 10, y + 3, ARENA_ORIGIN.getZ());
+            this.jenny = spawnJenny(level, new BlockPos(ARENA_ORIGIN.getX() + 2, y - 1, ARENA_ORIGIN.getZ()));
+            this.jenny.aiBrain().context().startTestMoveGoal(this.targetLedge, 2, null, level.getGameTime() + 440L);
+            this.auditor = new MovementQualityAuditor();
+         }
+
+         @Override
+         public Status tick(ServerLevel level, int ticksElapsed) {
+            this.auditor.sampleTick(level, this.jenny, ticksElapsed);
+            if (this.jenny.isInWater() && this.jenny.isSwimming() && this.jenny.getPose() == Pose.SWIMMING && this.jenny.getX() < ARENA_ORIGIN.getX() + 7.5) {
+               this.sawHorizontalSwimPose = true;
+            }
+            if (this.jenny.aiBrain().routeExecutor().isClimbingWaterfall() && !this.jenny.isSwimming() && this.jenny.getPose() != Pose.SWIMMING) {
+               this.sawWaterfallClimbOutOfSwimPose = true;
+            }
+            if (this.jenny.blockPosition().distSqr(this.targetLedge) <= 2 && !this.jenny.isSwimming() && this.jenny.getPose() == Pose.STANDING) {
+               var report = this.auditor.finish();
+               if (!this.sawHorizontalSwimPose) {
+                  return Status.fail("Did not enter SWIMMING pose while swimming horizontally across water!");
+               }
+               if (!this.sawWaterfallClimbOutOfSwimPose) {
+                  return Status.fail("Did not exit SWIMMING pose while climbing waterfall column!");
+               }
+               if (!report.clean()) {
+                  return Status.fail("Movement audit defect: " + report.defects().get(0).kind() + " - " + report.defects().get(0).detail());
+               }
+               return Status.pass("Swam horizontally in SWIMMING pose, exited swim pose to climb waterfall, reached dry ledge cleanly!");
+            }
+            if (ticksElapsed >= this.maxTicks) {
+               var step = this.jenny.aiBrain().routeExecutor().currentStep();
+               return Status.fail("Timed out: pos=" + this.jenny.blockPosition().toShortString()
+                  + " swimPose=" + this.sawHorizontalSwimPose + " climbPose=" + this.sawWaterfallClimbOutOfSwimPose
+                  + " step=" + (step == null ? "none" : step.type() + "->" + step.to().toShortString())
+                  + " task=" + this.jenny.aiBrain().context().activeTaskId());
+            }
+            return Status.running();
+         }
+
+         @Override
+         public void cleanup(ServerLevel level) {
+            if (this.jenny != null) this.jenny.discard();
+         }
+      };
+   }
+
+   private static TestCase test32SkeletonCloseIn25mMelee() {
+      return new SimpleTestCase("32_skeleton_close_in_25m_melee", 320) {
+         JennyEntity jenny;
+         Skeleton skeleton;
+         double minDist = Double.MAX_VALUE;
+         MovementQualityAuditor auditor;
+
+         @Override
+         public void setup(ServerLevel level) {
+            this.jenny = spawnJenny(level, ARENA_ORIGIN);
+            GirlInventoryManager inv = this.jenny.aiBrain().inventory();
+            inv.insertItem(new ItemStack(Items.IRON_SWORD, 1));
+            inv.insertItem(new ItemStack(Items.IRON_CHESTPLATE, 1));
+            inv.autoEquipBestGear();
+            this.jenny.setHealth(this.jenny.getMaxHealth());
+
+            this.skeleton = new Skeleton(EntityTypes.SKELETON, level);
+            this.skeleton.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
+            this.skeleton.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
+            this.skeleton.snapTo(ARENA_ORIGIN.getX() + 7.5, ARENA_ORIGIN.getY(), ARENA_ORIGIN.getZ(), 90.0F, 0.0F);
+            level.addFreshEntity(this.skeleton);
+            this.jenny.setTarget(this.skeleton);
+            this.auditor = new MovementQualityAuditor();
+         }
+
+         @Override
+         public Status tick(ServerLevel level, int ticksElapsed) {
+            this.auditor.sampleTick(level, this.jenny, ticksElapsed);
+            if (this.skeleton.isAlive()) {
+               double dist = Math.sqrt(this.jenny.distanceToSqr(this.skeleton));
+               if (this.jenny.lastSwingTick() > 0 && this.jenny.ticksSinceLastSwing() <= 1) {
+                  this.minDist = Math.min(this.minDist, dist);
+               }
+            }
+            if (!this.skeleton.isAlive()) {
+               var report = this.auditor.finish();
+               if (this.minDist > 2.65) {
+                  return Status.fail("Did not close within ~2.5m on backpedaling skeleton! minStrikeDist=" + this.minDist);
+               }
+               if (!report.clean()) {
+                  return Status.fail("Movement audit defect: " + report.defects().get(0).kind() + " - " + report.defects().get(0).detail());
+               }
+               return Status.pass(String.format("Closed within %.2fm and defeated skeleton cleanly (hp=%.1f/20, 0 audit defects)", this.minDist, this.jenny.getHealth()));
+            }
+            if (ticksElapsed >= this.maxTicks) {
+               return Status.fail("Timed out vs skeleton! skelHp=" + this.skeleton.getHealth() + " minDist=" + this.minDist);
+            }
+            return Status.running();
+         }
+
+         @Override
+         public void cleanup(ServerLevel level) {
+            if (this.jenny != null) this.jenny.discard();
+            if (this.skeleton != null && this.skeleton.isAlive()) this.skeleton.discard();
          }
       };
    }

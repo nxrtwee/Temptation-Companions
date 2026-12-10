@@ -6,6 +6,7 @@ import com.nxrtweetg.sexmod.girls.ai.behavior.GirlFollowCatchupTask;
 import com.nxrtweetg.sexmod.girls.ai.behavior.GirlHomeKeepTask;
 import com.nxrtweetg.sexmod.girls.ai.behavior.GirlPickupItemTask;
 import com.nxrtweetg.sexmod.girls.ai.behavior.GirlSurvivalTask;
+import com.nxrtweetg.sexmod.girls.ai.combat.GirlCombatTask;
 import com.nxrtweetg.sexmod.girls.ai.inventory.GirlInventoryManager;
 import com.nxrtweetg.sexmod.girls.ai.look.GirlGazeDirector;
 import com.nxrtweetg.sexmod.girls.ai.look.GirlHumanLookControl;
@@ -49,6 +50,7 @@ public final class GirlAiBrain {
       if (this.capabilities.fullAutonomousAi()) {
          this.tasks.add(new GirlSurvivalTask(girl));
          this.tasks.add(new GirlTestDirectiveTask(girl, this.inventoryManager, this.context, this.routeExecutor));
+         this.tasks.add(new GirlCombatTask(girl, this.inventoryManager, this.context, this.routeExecutor));
          this.tasks.add(new EatAndCareTask(girl, this.inventoryManager, this.context));
          this.tasks.add(new GirlHomeKeepTask(girl, this.inventoryManager, this.context, this.routeExecutor));
          this.tasks.add(new GirlFollowCatchupTask(girl, this.inventoryManager, this.context, this.routeExecutor));
@@ -82,6 +84,10 @@ public final class GirlAiBrain {
       return this.visor;
    }
 
+   public com.nxrtweetg.sexmod.girls.ai.look.GirlGazeDirector gazeDirector() {
+      return this.gazeDirector;
+   }
+
    public void tickAlwaysServer(ServerLevel level) {
       this.context.tickCooldowns(level.getGameTime());
       if (!this.girl.hasActiveScene() && !this.girl.isDowned()) {
@@ -93,11 +99,18 @@ public final class GirlAiBrain {
          this.inventoryManager.tickMaintenance(level);
       }
 
-      // Passive metabolic drain
-      if (level.getGameTime() % 200L == 0L && !this.girl.hasActiveScene()) {
-         this.context.consumeEnergy(0.15F);
+      // Player-like hunger simulation: action exhaustion, saturation/hunger drain, natural regen.
+      if (!this.girl.hasActiveScene() && !this.girl.isDowned()) {
+         this.context.tickFood(level, this.girl);
       }
+   }
 
+   /**
+    * Invoked inside {@code customServerAiStep} after goal execution and right before
+    * {@code moveControl.tick()} / {@code lookControl.tick()} so head gaze is always synchronized
+    * on the exact same tick an attack, block place, or block break occurs.
+    */
+   public void tickGazeServer() {
       if (this.capabilities.humanLook()
          && !this.girl.hasActiveScene()
          && !this.girl.isDowned()

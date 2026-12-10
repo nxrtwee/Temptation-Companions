@@ -93,7 +93,7 @@ public final class GirlHumanLookControl extends LookControl {
       targetPitch = Mth.clamp(targetPitch, -72.0F, 72.0F);
 
       StepResult yawStep = smoothDampAngle(this.smoothYaw, targetYaw, this.yawVelocity, this.desiredSmoothTicks, this.maxTickStep);
-      StepResult pitchStep = smoothDampLinear(this.smoothPitch, targetPitch, this.pitchVelocity, this.desiredSmoothTicks, this.maxTickStep * 0.85F);
+      StepResult pitchStep = smoothDampLinear(this.smoothPitch, targetPitch, this.pitchVelocity, this.desiredSmoothTicks, this.maxTickStep);
 
       this.smoothYaw = Mth.wrapDegrees(yawStep.value);
       this.yawVelocity = yawStep.velocity;
@@ -124,7 +124,7 @@ public final class GirlHumanLookControl extends LookControl {
       float exp = 1.0F / (1.0F + x + 0.48F * x * x + 0.235F * x * x * x);
 
       float change = current - target;
-      float maxChange = maxStep * smoothTime * 0.65F;
+      float maxChange = maxStep * Math.max(1.2F, smoothTime * 0.85F);
       change = Mth.clamp(change, -maxChange, maxChange);
 
       float adjustedTarget = current - change;

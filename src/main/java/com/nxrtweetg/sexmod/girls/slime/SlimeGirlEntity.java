@@ -2,7 +2,6 @@ package com.nxrtweetg.sexmod.girls.slime;
 
 import com.geckolib.animation.RawAnimation;
 import com.nxrtweetg.sexmod.girls.GirlGoHomeGoal;
-import com.nxrtweetg.sexmod.girls.GirlMeleeAttackGoal;
 import com.nxrtweetg.sexmod.girls.SceneGirlEntity;
 import com.nxrtweetg.sexmod.girls.anim.GirlAnimationLengths;
 import com.nxrtweetg.sexmod.girls.anim.GirlAnimationSet;
@@ -220,8 +219,7 @@ public final class SlimeGirlEntity extends SceneGirlEntity {
    protected void registerGoals() {
       this.goalSelector.addGoal(0, new FloatGoal(this));
       this.goalSelector.addGoal(1, new GirlGoHomeGoal(this));
-      this.goalSelector.addGoal(2, new GirlMeleeAttackGoal(this));
-      this.goalSelector.addGoal(3, new com.nxrtweetg.sexmod.girls.ai.core.GirlAiBrainGoal(this) {
+      this.goalSelector.addGoal(2, new com.nxrtweetg.sexmod.girls.ai.core.GirlAiBrainGoal(this) {
          @Override
          public boolean canUse() {
             return SlimeGirlEntity.this.coreState().hasMaster() && super.canUse();

@@ -30,7 +30,14 @@ public final class GirlBodyRotationControl extends BodyRotationControl {
 
    @Override
    public void clientTick() {
-      if (this.girl.hasActiveScene() || this.girl.activity() == GirlActivity.DOWNED || this.girl.activity() == GirlActivity.PEARL) {
+      if (this.girl instanceof com.nxrtweetg.sexmod.girls.SceneGirlEntity sceneGirl) {
+         if (sceneGirl.hasActiveScene() && !sceneGirl.isWalkingScenePhase()) {
+            return;
+         }
+      } else if (this.girl.hasActiveScene()) {
+         return;
+      }
+      if (this.girl.activity() == GirlActivity.DOWNED || this.girl.activity() == GirlActivity.PEARL) {
          return;
       }
 
@@ -38,14 +45,27 @@ public final class GirlBodyRotationControl extends BodyRotationControl {
       double dz = this.girl.getZ() - this.girl.zo;
       double horizSqr = dx * dx + dz * dz;
 
+      boolean inActiveAction = this.girl.isSwinging()
+         || this.girl.activity() == GirlActivity.COMBAT_MELEE
+         || this.girl.activity() == GirlActivity.COMBAT_BOW
+         || this.girl.activity() == GirlActivity.WORKING
+         || this.girl.aiBrain().context().activeWorldTarget() != null;
+
       if (horizSqr > 0.00045) {
          float moveYaw = (float)(Mth.atan2(dz, dx) * (180.0 / Math.PI)) - 90.0F;
-         this.turnBodyToward(moveYaw, MOVING_TURN_FACTOR, MOVING_MAX_STEP_DEG);
-         this.enforceNeckLimit(MOVING_NECK_LIMIT_DEG, 0.35F, 18.0F);
+         float moveVsHead = Math.abs(Mth.wrapDegrees(moveYaw - this.girl.yHeadRot));
+         // When backpedaling or strafing during combat/work, keep torso facing the threat/target
+         // instead of spinning the back toward the enemy and flipping back on the next swing.
+         if (inActiveAction && moveVsHead > 80.0F) {
+            this.enforceNeckLimit(ACTION_NECK_LIMIT_DEG, 0.28F, 16.0F);
+         } else {
+            this.turnBodyToward(moveYaw, MOVING_TURN_FACTOR, MOVING_MAX_STEP_DEG);
+            this.enforceNeckLimit(MOVING_NECK_LIMIT_DEG, 0.35F, 18.0F);
+         }
          return;
       }
 
-      if (this.girl.isSwinging() || this.girl.activity() == GirlActivity.COMBAT_MELEE || this.girl.activity() == GirlActivity.COMBAT_BOW) {
+      if (inActiveAction) {
          this.enforceNeckLimit(ACTION_NECK_LIMIT_DEG, 0.25F, 14.0F);
          return;
       }

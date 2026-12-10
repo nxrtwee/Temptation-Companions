@@ -223,6 +223,9 @@ public final class GirlAutonomousRoamTask implements GirlAiTask {
       if (this.context.wouldBacktrackOverCrossedObstacle(candidate, master, now)) {
          return false;
       }
+      if (this.context.isNearRecentThreat(candidate, now)) {
+         return false;
+      }
       if (!this.context.isElevationSafeForRoam(candidate, girlY, master, visor)) {
          return false;
       }

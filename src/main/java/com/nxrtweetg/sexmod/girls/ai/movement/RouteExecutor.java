@@ -3,13 +3,16 @@ package com.nxrtweetg.sexmod.girls.ai.movement;
 import com.nxrtweetg.sexmod.girls.GirlEntity;
 import com.nxrtweetg.sexmod.girls.ai.core.GirlAiContext;
 import com.nxrtweetg.sexmod.girls.ai.inventory.GirlInventoryManager;
+import com.nxrtweetg.sexmod.girls.ai.look.GirlGazeDirector;
 import com.nxrtweetg.sexmod.girls.ai.navigation.MoveType;
 import com.nxrtweetg.sexmod.girls.ai.navigation.PathResult;
 import com.nxrtweetg.sexmod.girls.ai.navigation.PathStep;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
@@ -41,6 +44,9 @@ public final class RouteExecutor {
    private boolean parkourLaunched;
    private boolean bridgePlaced;
    private boolean pillarPlaced;
+   private boolean activelySwimmingHorizontally;
+   private boolean climbingWaterfall;
+   private int swimModeTicks;
    private Vec3 lastProgressPos = Vec3.ZERO;
    private int stalledTicks;
 
@@ -65,6 +71,10 @@ public final class RouteExecutor {
       return this.steps != null && this.index < this.steps.size();
    }
 
+   public PathStep currentStep() {
+      return this.hasActiveRoute() ? this.steps.get(this.index) : null;
+   }
+
    public void clearRoute() {
       this.blockExecutor.resetBreak(this.girl);
       this.steps = List.of();
@@ -74,9 +84,55 @@ public final class RouteExecutor {
       this.parkourLaunched = false;
       this.bridgePlaced = false;
       this.pillarPlaced = false;
+      this.activelySwimmingHorizontally = false;
+      this.climbingWaterfall = false;
+      this.swimModeTicks = 0;
       this.stalledTicks = 0;
+      if (!this.girl.isInWater() && (this.girl.isSwimming() || this.girl.getPose() == Pose.SWIMMING)) {
+         this.girl.setSwimming(false);
+         this.girl.setPose(Pose.STANDING);
+      }
       this.context.setActivePathLookTarget(null);
       this.context.setPathingBusy(false);
+   }
+
+   public boolean isWaterNavControlled() {
+      return this.hasActiveRoute() && this.currentStep().type() == MoveType.SWIM;
+   }
+
+   public boolean isActivelySwimmingHorizontally() {
+      return this.activelySwimmingHorizontally && this.hasActiveRoute() && this.currentStep().type() == MoveType.SWIM;
+   }
+
+   public boolean isClimbingWaterfall() {
+      return this.climbingWaterfall && this.hasActiveRoute() && this.currentStep().type() == MoveType.SWIM;
+   }
+
+   private boolean hasMoreHorizontalSwimAhead() {
+      if (this.steps == null) {
+         return false;
+      }
+      int end = Math.min(this.steps.size(), this.index + 3);
+      int count = 0;
+      for (int i = this.index; i < end; i++) {
+         PathStep s = this.steps.get(i);
+         if (s.type() == MoveType.SWIM && s.to().getY() == s.from().getY()) {
+            count++;
+         } else {
+            break;
+         }
+      }
+      return count >= 2;
+   }
+
+   private void exitSwimStateIfNeeded() {
+      this.activelySwimmingHorizontally = false;
+      this.climbingWaterfall = false;
+      this.swimModeTicks = 0;
+      if (this.girl.isSwimming() || this.girl.getPose() == Pose.SWIMMING) {
+         this.girl.setSwimming(false);
+         this.girl.setPose(Pose.STANDING);
+      }
    }
 
    public Status tick(ServerLevel level, double speedMultiplier) {
@@ -85,10 +141,14 @@ public final class RouteExecutor {
 
    public Status tick(ServerLevel level, double speedMultiplier, boolean allowDistanceSprintHop) {
       if (!this.hasActiveRoute()) {
+         this.exitSwimStateIfNeeded();
          return Status.IDLE;
       }
 
       PathStep step = this.steps.get(this.index);
+      if (step.type() != MoveType.SWIM) {
+         this.exitSwimStateIfNeeded();
+      }
       this.stepTicks++;
       this.context.setActivePathLookTarget(new Vec3(step.to().getX() + 0.5, step.to().getY() + this.girl.getEyeHeight() * 0.85, step.to().getZ() + 0.5));
 
@@ -106,16 +166,77 @@ public final class RouteExecutor {
       }
 
       switch (step.type()) {
-         case WALK, STEP_UP, STEP_DOWN, SWIM, CLIMB -> {
+         case SWIM -> {
             this.openPassableDoors(level, step.to());
             Vec3 target = Vec3.atBottomCenterOf(step.to());
             double horizSqr = horizDistSqr(this.girl.position(), target);
 
-            if (step.type() == MoveType.SWIM && this.girl.isInWater()) {
-               if (step.to().getY() >= this.girl.getBlockY()) {
-                  this.girl.getJumpControl().jump();
+            boolean verticalUp = step.to().getY() > step.from().getY();
+            boolean divingDown = step.to().getY() < step.from().getY();
+            boolean toIsWater = level.getFluidState(step.to()).is(FluidTags.WATER);
+            boolean toBelowIsWater = level.getFluidState(step.to().below()).is(FluidTags.WATER);
+            boolean inWaterNow = this.girl.isInWater();
+
+            if (verticalUp) {
+               // Climb vertical water columns / waterfalls cleanly outside swim pose
+               this.activelySwimmingHorizontally = false;
+               this.climbingWaterfall = true;
+               this.swimModeTicks = 0;
+               this.girl.setSwimming(false);
+               if (this.girl.getPose() == Pose.SWIMMING) {
+                  this.girl.setPose(Pose.STANDING);
                }
-            } else if (step.type() == MoveType.CLIMB) {
+               this.girl.setSprinting(false);
+               if (inWaterNow) {
+                  // A real upward impulse each tick: vanilla tunables and flowing-water currents used
+                  // to cancel out the climb, leaving her bobbing at the bottom of the column.
+                  this.girl.getJumpControl().jump();
+                  Vec3 climb = this.girl.getDeltaMovement();
+                  this.girl.setDeltaMovement(climb.x, Math.max(climb.y, 0.30), climb.z);
+               }
+               moveControl.steerWater(target.x, target.y, target.z, speedMultiplier, false, true);
+            } else if (!divingDown && inWaterNow && (toIsWater || toBelowIsWater)) {
+               boolean deepWater = toBelowIsWater || level.getFluidState(step.to().above()).is(FluidTags.WATER);
+               boolean enterOrStaySwim = this.activelySwimmingHorizontally
+                  || this.hasMoreHorizontalSwimAhead()
+                  || this.girl.isUnderWater()
+                  || deepWater;
+               if (enterOrStaySwim) {
+                  this.activelySwimmingHorizontally = true;
+                  this.climbingWaterfall = false;
+                  this.swimModeTicks++;
+                  this.girl.setSprinting(true);
+                  this.girl.setSwimming(true);
+                  this.girl.setPose(Pose.SWIMMING);
+                  double swimDepthY = toIsWater ? target.y + 0.05 : target.y - 0.55;
+                  moveControl.steerWater(target.x, swimDepthY, target.z, speedMultiplier, true, false);
+               } else {
+                  this.exitSwimStateIfNeeded();
+                  moveControl.steerWater(target.x, target.y, target.z, speedMultiplier, false, false);
+               }
+            } else {
+               this.exitSwimStateIfNeeded();
+               if (inWaterNow) {
+                  if (!divingDown && !toIsWater && !toBelowIsWater) {
+                     this.girl.getJumpControl().jump();
+                  }
+                  moveControl.steerWater(target.x, target.y, target.z, speedMultiplier, false, false);
+               } else {
+                  moveControl.steerToward(target.x, target.y, target.z, speedMultiplier, false);
+               }
+            }
+
+            double yTol = verticalUp ? 0.85 : 1.15;
+            if (horizSqr <= (verticalUp ? 0.64 : 0.52) && Math.abs(this.girl.getY() - step.to().getY()) <= yTol) {
+               this.advanceStep();
+            }
+         }
+         case WALK, STEP_UP, STEP_DOWN, CLIMB -> {
+            this.openPassableDoors(level, step.to());
+            Vec3 target = Vec3.atBottomCenterOf(step.to());
+            double horizSqr = horizDistSqr(this.girl.position(), target);
+
+            if (step.type() == MoveType.CLIMB) {
                if (step.to().getY() > this.girl.getBlockY()) {
                   this.girl.getJumpControl().jump();
                   if (this.girl.onClimbable()) {
@@ -126,12 +247,19 @@ public final class RouteExecutor {
                   Vec3 v = this.girl.getDeltaMovement();
                   this.girl.setDeltaMovement(v.x, Math.min(v.y, -0.14), v.z);
                }
-            } else if (step.type() == MoveType.STEP_UP && this.girl.onGround() && horizSqr < 1.8 && this.girl.getY() < step.to().getY() - 0.1) {
-               this.girl.getJumpControl().jump();
+            } else if (step.type() == MoveType.STEP_UP && (this.girl.onGround() || this.girl.isInWater()) && horizSqr < 1.8 && this.girl.getY() < step.to().getY() - 0.1) {
+               float stepYaw = (float)(Mth.atan2(target.z - this.girl.getZ(), target.x - this.girl.getX()) * (180.0 / Math.PI)) - 90.0F;
+               if (Math.abs(Mth.wrapDegrees(stepYaw - this.girl.getYRot())) < 50.0F) {
+                  this.girl.getJumpControl().jump();
+               }
             }
 
-            boolean sprint = allowDistanceSprintHop && (this.steps.size() - this.index >= 4);
-            moveControl.steerToward(target.x, target.y, target.z, speedMultiplier, sprint);
+            if (step.type() == MoveType.STEP_UP && this.girl.isInWater()) {
+               moveControl.steerWater(target.x, target.y + 0.35, target.z, speedMultiplier, false, true);
+            } else {
+               boolean sprint = allowDistanceSprintHop && this.shouldSprintStep(level, step);
+               moveControl.steerToward(target.x, target.y, target.z, speedMultiplier, sprint);
+            }
 
             double yTol = step.type() == MoveType.CLIMB ? 0.35 : 0.90;
             if (horizSqr <= 0.36 && Math.abs(this.girl.getY() - step.to().getY()) <= yTol) {
@@ -207,12 +335,16 @@ public final class RouteExecutor {
             Vec3 toCenter = Vec3.atBottomCenterOf(step.to());
 
             if (!this.bridgePlaced && placePos != null) {
-               this.context.setActiveWorldTarget(placePos);
+               this.context.setWorldTargetWithHold(placePos, 4);
                if (horizDistSqr(this.girl.position(), fromCenter) > 0.36) {
                   moveControl.steerToward(fromCenter.x, fromCenter.y, fromCenter.z, 0.85, false);
                   return Status.MOVING;
                }
                moveControl.stopMovement();
+               if (this.stepTicks <= 3
+                  && !GirlGazeDirector.isHeadAimedAt(this.girl, placePos.getX() + 0.5, placePos.getY() + 0.5, placePos.getZ() + 0.5, 34.0F, 34.0F)) {
+                  return Status.MOVING;
+               }
                if (!this.blockExecutor.placeCheapBlock(level, this.girl, this.inventory, this.context, placePos)) {
                   this.clearRoute();
                   return Status.NEED_CHEAP_BLOCKS;
@@ -232,7 +364,7 @@ public final class RouteExecutor {
             double horizSqr = horizDistSqr(this.girl.position(), center);
 
             if (!this.pillarPlaced && placePos != null) {
-               this.context.setActiveWorldTarget(placePos);
+               this.context.setWorldTargetWithHold(placePos, 4);
                if (horizSqr > 0.16) {
                   moveControl.steerToward(center.x, center.y, center.z, 0.85, false);
                   return Status.MOVING;
@@ -247,6 +379,10 @@ public final class RouteExecutor {
                      this.context.requestCheapBlocks(GirlAiContext.DEFAULT_CHEAP_BLOCK_TARGET, level.getGameTime());
                      this.clearRoute();
                      return Status.NEED_CHEAP_BLOCKS;
+                  }
+                  if (this.stepTicks <= 4
+                     && !GirlGazeDirector.isHeadAimedAt(this.girl, placePos.getX() + 0.5, placePos.getY() + 0.5, placePos.getZ() + 0.5, 42.0F, 48.0F)) {
+                     return Status.MOVING;
                   }
                   this.girl.getJumpControl().jump();
                } else if (this.girl.getY() >= step.from().getY() + 1.03) {
@@ -303,7 +439,7 @@ public final class RouteExecutor {
 
       if (!this.hasActiveRoute()) {
          moveControl.stopMovement();
-         this.context.setActiveWorldTarget(null);
+         this.context.releaseWorldTargetIfExpired();
          this.context.setActivePathLookTarget(null);
          this.context.setPathingBusy(false);
          return Status.ARRIVED;
@@ -312,13 +448,52 @@ public final class RouteExecutor {
       return Status.MOVING;
    }
 
+   private boolean shouldSprintStep(ServerLevel level, PathStep current) {
+      int minSteps = this.girl.isSprinting() ? 3 : 5;
+      double minDistSq = this.girl.isSprinting() ? 4.0 : 10.5;
+      if (this.context.isCriticallyHungry() || this.steps == null || this.steps.size() - this.index < minSteps) {
+         return false;
+      }
+      if (this.remainingDistanceSqr() < minDistSq) {
+         return false;
+      }
+      if (!BunnyHopPolicy.isHeadroomClear(level, this.girl.blockPosition())) {
+         return false;
+      }
+      // Do not sprint immediately before mining, bridging, pillaring, or sharp turns
+      int checkEnd = Math.min(this.steps.size(), this.index + 3);
+      Vec3 prevVec = Vec3.atBottomCenterOf(current.to()).subtract(Vec3.atBottomCenterOf(current.from()));
+      double prevLen = prevVec.horizontalDistance();
+      if (prevLen < 1e-4) {
+         return false;
+      }
+      for (int i = this.index; i < checkEnd; i++) {
+         MoveType t = this.steps.get(i).type();
+         if (t != MoveType.WALK && t != MoveType.STEP_UP && t != MoveType.PARKOUR_JUMP) {
+            return false;
+         }
+         if (i > this.index) {
+            PathStep next = this.steps.get(i);
+            Vec3 nv = Vec3.atBottomCenterOf(next.to()).subtract(Vec3.atBottomCenterOf(next.from()));
+            double nl = nv.horizontalDistance();
+            if (nl > 1e-4) {
+               double dot = (prevVec.x * nv.x + prevVec.z * nv.z) / (prevLen * nl);
+               if (dot < 0.70) {
+                  return false;
+               }
+            }
+         }
+      }
+      return true;
+   }
+
    private void advanceStep() {
       if (this.steps != null && this.index < this.steps.size() && this.girl.level() instanceof ServerLevel serverLevel) {
          PathStep done = this.steps.get(this.index);
          this.context.recordObstacleCrossed(done.from(), done.to(), done.type(), serverLevel.getGameTime());
       }
       this.blockExecutor.resetBreak(this.girl);
-      this.context.setActiveWorldTarget(null);
+      this.context.releaseWorldTargetIfExpired();
       this.index++;
       this.stepTicks = 0;
       this.breakSubIndex = 0;

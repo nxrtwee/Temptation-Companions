@@ -144,6 +144,9 @@ public final class WorldScanner {
                   if (!BlockValuePolicy.isSafeNaturalGatherTarget(state)) {
                      continue;
                   }
+                  if (girl.aiBrain().inventory().hasNonDirtCheapBuildingBlocks() && BlockValuePolicy.isDirtVariantState(state)) {
+                     continue;
+                  }
                   if (state.requiresCorrectToolForDrops()
                      && !com.nxrtweetg.sexmod.girls.ai.inventory.ItemValuation.isCorrectToolFor(girl.aiBrain().inventory().bestToolFor(state), state)) {
                      continue;
