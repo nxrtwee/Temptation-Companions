@@ -1,25 +1,22 @@
 package com.nxrtweetg.sexmod.client;
 
-import com.nxrtweetg.sexmod.girls.scene.GirlScenePhase;
-import com.nxrtweetg.sexmod.girls.scene.GirlSceneAction;
-import com.nxrtweetg.sexmod.config.SexmodConfig;
 import com.mojang.blaze3d.platform.InputConstants.Type;
-import com.nxrtweetg.sexmod.girls.GirlEntity;
+import com.nxrtweetg.sexmod.config.SexmodConfig;
 import com.nxrtweetg.sexmod.girls.SceneGirlEntity;
+import com.nxrtweetg.sexmod.girls.scene.GirlSceneAction;
+import com.nxrtweetg.sexmod.girls.scene.GirlScenePhase;
 import com.nxrtweetg.sexmod.network.JennySceneInputPayload;
 import java.util.Comparator;
 import java.util.Optional;
-import java.util.UUID;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.player.Player;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
-import net.minecraft.client.KeyMapping;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.client.Minecraft;
-import net.minecraft.world.entity.player.Player;
 import org.lwjgl.glfw.GLFW;
 
 @OnlyIn(Dist.CLIENT)
@@ -28,11 +25,7 @@ public final class GirlSceneInputController {
    private static final KeyMapping RESET_KEY = new KeyMapping("key.sexmod.reset", Type.KEYSYM, 88, CATEGORY);
    private static final KeyMapping CONTROL_SCREEN_KEY = new KeyMapping("key.sexmod.scene_controls", Type.KEYSYM, 78, CATEGORY);
    private static final KeyMapping SETTINGS_KEY = new KeyMapping("key.sexmod.settings", Type.KEYSYM, GLFW.GLFW_KEY_Z, CATEGORY);
-   private static final KeyMapping FREECAM_TOGGLE_KEY = new KeyMapping("key.sexmod.freecam_toggle", Type.KEYSYM, GLFW.GLFW_KEY_G, CATEGORY);
-   private static final KeyMapping FREECAM_XZ_DOWN_KEY = new KeyMapping("key.sexmod.freecam_speed_xz_down", Type.KEYSYM, GLFW.GLFW_KEY_LEFT_BRACKET, CATEGORY);
-   private static final KeyMapping FREECAM_XZ_UP_KEY = new KeyMapping("key.sexmod.freecam_speed_xz_up", Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_BRACKET, CATEGORY);
-   private static final KeyMapping FREECAM_Y_DOWN_KEY = new KeyMapping("key.sexmod.freecam_speed_y_down", Type.KEYSYM, GLFW.GLFW_KEY_SEMICOLON, CATEGORY);
-   private static final KeyMapping FREECAM_Y_UP_KEY = new KeyMapping("key.sexmod.freecam_speed_y_up", Type.KEYSYM, GLFW.GLFW_KEY_APOSTROPHE, CATEGORY);
+   private static final KeyMapping STATS_HUD_KEY = new KeyMapping("key.sexmod.companion_stats", Type.KEYSYM, GLFW.GLFW_KEY_V, CATEGORY);
    // Fade editor: KP4/KP6 = fadeOut-/+, KP2/KP8 = blackHold-/+, KP1/KP3 = fadeIn-/+, KP5 = preview
    private static final KeyMapping FADE_OUT_DOWN  = new KeyMapping("key.sexmod.fade_out_down",   Type.KEYSYM, GLFW.GLFW_KEY_KP_4, CATEGORY);
    private static final KeyMapping FADE_OUT_UP    = new KeyMapping("key.sexmod.fade_out_up",     Type.KEYSYM, GLFW.GLFW_KEY_KP_6, CATEGORY);
@@ -43,7 +36,6 @@ public final class GirlSceneInputController {
    private static final KeyMapping FADE_PREVIEW   = new KeyMapping("key.sexmod.fade_preview",    Type.KEYSYM, GLFW.GLFW_KEY_KP_5, CATEGORY);
    private static boolean thrustHeld;
    private static boolean climaxHeld;
-   private static int proneDoggyShiftTicks;
 
    private GirlSceneInputController() {
    }
@@ -52,11 +44,7 @@ public final class GirlSceneInputController {
       event.register(RESET_KEY);
       event.register(CONTROL_SCREEN_KEY);
       event.register(SETTINGS_KEY);
-      event.register(FREECAM_TOGGLE_KEY);
-      event.register(FREECAM_XZ_DOWN_KEY);
-      event.register(FREECAM_XZ_UP_KEY);
-      event.register(FREECAM_Y_DOWN_KEY);
-      event.register(FREECAM_Y_UP_KEY);
+      event.register(STATS_HUD_KEY);
       event.register(FADE_OUT_DOWN);
       event.register(FADE_OUT_UP);
       event.register(FADE_HOLD_DOWN);
@@ -69,157 +57,112 @@ public final class GirlSceneInputController {
    public static void register() {
       NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
          Minecraft client = Minecraft.getInstance();
-               while (CONTROL_SCREEN_KEY.consumeClick()) {
-                  if (client.screen instanceof GirlSceneControlScreen) {
-                     client.setScreen(null);
-                  } else if (client.player != null && client.level != null && findOwnedGirl(client.player).isPresent()) {
-                     client.setScreen(new GirlSceneControlScreen());
-                  }
-               }
+         while (CONTROL_SCREEN_KEY.consumeClick()) {
+            if (client.screen instanceof GirlSceneControlScreen) {
+               client.setScreen(null);
+            } else if (client.player != null && client.level != null && findOwnedGirl(client.player).isPresent()) {
+               client.setScreen(new GirlSceneControlScreen());
+            }
+         }
 
-               while (SETTINGS_KEY.consumeClick()) {
-                  if (client.screen instanceof GirlSettingsScreen) {
-                     client.setScreen(null);
-                  } else if (client.player != null && client.level != null) {
-                     client.setScreen(new GirlSettingsScreen());
-                  }
-               }
+         while (SETTINGS_KEY.consumeClick()) {
+            if (client.screen instanceof GirlSettingsScreen) {
+               client.setScreen(null);
+            } else if (client.player != null && client.level != null) {
+               client.setScreen(new GirlSettingsScreen());
+            }
+         }
 
-               while (FREECAM_TOGGLE_KEY.consumeClick()) {
-                  if (client.player != null && client.level != null && findOwnedGirl(client.player).isPresent()) {
-                     GirlSceneFreecam.toggle(client);
-                  }
-               }
+         GirlCompanionStatsHud.tick();
+         while (STATS_HUD_KEY.consumeClick()) {
+            GirlCompanionStatsHud.trigger(client);
+         }
 
-               while (FREECAM_XZ_DOWN_KEY.consumeClick()) {
-                  GirlSceneFreecam.adjustHorizontalSpeed(-GirlSceneFreecam.speedStep());
-               }
+         // Fade editor — KP4/6 fadeOut, KP2/8 blackHold, KP1/3 fadeIn, KP5 preview
+         while (FADE_OUT_DOWN.consumeClick())  { SexmodConfig.setFadeDurationTicks(SexmodConfig.getFadeDurationTicks() - 1); }
+         while (FADE_OUT_UP.consumeClick())    { SexmodConfig.setFadeDurationTicks(SexmodConfig.getFadeDurationTicks() + 1); }
+         while (FADE_HOLD_DOWN.consumeClick()) { SexmodConfig.setFadeLeadTicks(SexmodConfig.getFadeLeadTicks() - 1); }
+         while (FADE_HOLD_UP.consumeClick())   { SexmodConfig.setFadeLeadTicks(SexmodConfig.getFadeLeadTicks() + 1); }
+         while (FADE_IN_DOWN.consumeClick())   { SexmodConfig.setFadeDurationTicks(SexmodConfig.getFadeDurationTicks() - 1); }
+         while (FADE_IN_UP.consumeClick())     { SexmodConfig.setFadeDurationTicks(SexmodConfig.getFadeDurationTicks() + 1); }
+         while (FADE_PREVIEW.consumeClick())   { GirlSceneTransitionFade.trigger(); }
 
-               while (FREECAM_XZ_UP_KEY.consumeClick()) {
-                  GirlSceneFreecam.adjustHorizontalSpeed(GirlSceneFreecam.speedStep());
-               }
-
-               while (FREECAM_Y_DOWN_KEY.consumeClick()) {
-                  GirlSceneFreecam.adjustVerticalSpeed(-GirlSceneFreecam.speedStep());
-               }
-
-               while (FREECAM_Y_UP_KEY.consumeClick()) {
-                  GirlSceneFreecam.adjustVerticalSpeed(GirlSceneFreecam.speedStep());
-               }
-
-               // Fade editor — KP4/6 fadeOut, KP2/8 blackHold, KP1/3 fadeIn, KP5 preview
-               while (FADE_OUT_DOWN.consumeClick())  { SexmodConfig.setFadeDurationTicks(SexmodConfig.getFadeDurationTicks() - 1); }
-               while (FADE_OUT_UP.consumeClick())    { SexmodConfig.setFadeDurationTicks(SexmodConfig.getFadeDurationTicks() + 1); }
-               while (FADE_HOLD_DOWN.consumeClick()) { SexmodConfig.setFadeLeadTicks(SexmodConfig.getFadeLeadTicks() - 1); }
-               while (FADE_HOLD_UP.consumeClick())   { SexmodConfig.setFadeLeadTicks(SexmodConfig.getFadeLeadTicks() + 1); }
-               while (FADE_IN_DOWN.consumeClick())   { SexmodConfig.setFadeDurationTicks(SexmodConfig.getFadeDurationTicks() - 1); }
-               while (FADE_IN_UP.consumeClick())     { SexmodConfig.setFadeDurationTicks(SexmodConfig.getFadeDurationTicks() + 1); }
-               while (FADE_PREVIEW.consumeClick())   { GirlSceneTransitionFade.trigger(); }
-
-               if (client.player != null
-                  && client.level != null
-                  && !(client.screen instanceof GirlInteractionScreen)
-                  && !(client.screen instanceof GirlSceneControlScreen)
-                  && !(client.screen instanceof GirlSettingsScreen)) {
-                  Optional<SceneGirlEntity> optional = findOwnedGirl(client.player);
-                  if (optional.isEmpty()) {
-                     thrustHeld = false;
-                     climaxHeld = false;
-                     proneDoggyShiftTicks = 0;
-                  } else {
-                     SceneGirlEntity girl = optional.get();
-                     int i = girl.getId();
-                     // A custom interaction (headpat, talk) is not a sex scene: it locks the player in
-                     // place the way the original's d3.a(false) did, but sneak and jump stay off the
-                     // scene controls. Only the abort key answers.
-                     if (!girl.customActionId().isEmpty()) {
-                        thrustHeld = false;
-                        climaxHeld = false;
-                        proneDoggyShiftTicks = 0;
-
-                        while (RESET_KEY.consumeClick()) {
-                           PacketDistributor.sendToServer(new JennySceneInputPayload(i, "reset"));
-                        }
-
-                        return;
-                     }
-
-                     if (girl.trackedScenePhase() == GirlScenePhase.WAITING
-                        || girl.trackedScenePhase() == GirlScenePhase.APPROACH
-                        || girl.trackedScenePhase() == GirlScenePhase.WALKING
-                        || (girl.trackedScenePhase() == GirlScenePhase.POSITIONING && girl.waitsForPlayerApproachTracked())) {
-                        // Jenny is walking over / heading to the bed; vanilla keys stay vanilla
-                        thrustHeld = false;
-                        climaxHeld = false;
-                        proneDoggyShiftTicks = 0;
-
-                        while (RESET_KEY.consumeClick()) {
-                           PacketDistributor.sendToServer(new JennySceneInputPayload(i, "reset"));
-                        }
-                        return;
-                     }
-
-                     if (GirlSceneFreecam.isActive()) {
-                        thrustHeld = false;
-                        climaxHeld = false;
-                        proneDoggyShiftTicks = 0;
-                        return;
-                     }
-
-                     // vanilla keys drive the scene, as in the original (d3_class161 on InputUpdateEvent)
-                     boolean flag = client.options.keyShift.isDown();
-                     boolean isProneDoggy = girl.trackedActiveAction().filter(a -> a == GirlSceneAction.PRONE_DOGGY).isPresent();
-                     if (isProneDoggy) {
-                        if (flag) {
-                           if (proneDoggyShiftTicks == 0) {
-                              PacketDistributor.sendToServer(new JennySceneInputPayload(i, "thrust"));
-                              thrustHeld = true;
-                           } else if (proneDoggyShiftTicks == 1) {
-                              PacketDistributor.sendToServer(new JennySceneInputPayload(i, "thrust_release"));
-                              thrustHeld = false;
-                           }
-                           proneDoggyShiftTicks++;
-                           if (proneDoggyShiftTicks >= 20) {
-                              proneDoggyShiftTicks = 0;
-                           }
-                        } else {
-                           if (proneDoggyShiftTicks > 0) {
-                              if (thrustHeld) {
-                                 PacketDistributor.sendToServer(new JennySceneInputPayload(i, "thrust_release"));
-                              }
-                              thrustHeld = false;
-                              proneDoggyShiftTicks = 0;
-                           }
-                        }
-                     } else {
-                        if (flag && !thrustHeld) {
-                           PacketDistributor.sendToServer(new JennySceneInputPayload(i, "thrust"));
-                        } else if (!flag && thrustHeld) {
-                           PacketDistributor.sendToServer(new JennySceneInputPayload(i, "thrust_release"));
-                        }
-                        thrustHeld = flag;
-                     }
-                     boolean flag1 = client.options.keyJump.isDown();
-                     if (flag1 && !climaxHeld) {
-                        // Space ONLY finishes the scene on a full meter (CLIMAX).
-                        // Space MUST NOT reset or abort the scene! Only 'X' aborts.
-                        if (GirlHornyMeter.isFull()) {
-                           PacketDistributor.sendToServer(new JennySceneInputPayload(i, "climax"));
-                           GirlHornyMeter.markFinishing();
-                        }
-                     }
-
-                     climaxHeld = flag1;
-
-                     while (RESET_KEY.consumeClick()) {
-                        PacketDistributor.sendToServer(new JennySceneInputPayload(i, "reset"));
-                     }
-                  }
-               } else {
+         if (client.player != null
+            && client.level != null
+            && !(client.screen instanceof GirlInteractionScreen)
+            && !(client.screen instanceof GirlSceneControlScreen)
+            && !(client.screen instanceof GirlSettingsScreen)) {
+            Optional<SceneGirlEntity> optional = findOwnedGirl(client.player);
+            if (optional.isEmpty()) {
+               thrustHeld = false;
+               climaxHeld = false;
+            } else {
+               SceneGirlEntity girl = optional.get();
+               int i = girl.getId();
+               // A custom interaction (headpat, talk) is not a sex scene: it locks the player in
+               // place the way the original's d3.a(false) did, but sneak and jump stay off the
+               // scene controls. Only the abort key answers.
+               if (!girl.customActionId().isEmpty()) {
                   thrustHeld = false;
                   climaxHeld = false;
-                  proneDoggyShiftTicks = 0;
+
+                  while (RESET_KEY.consumeClick()) {
+                     PacketDistributor.sendToServer(new JennySceneInputPayload(i, "reset"));
+                  }
+
+                  return;
                }
+
+               if (girl.trackedScenePhase() == GirlScenePhase.WAITING
+                  || girl.trackedScenePhase() == GirlScenePhase.APPROACH
+                  || girl.trackedScenePhase() == GirlScenePhase.WALKING
+                  || (girl.trackedScenePhase() == GirlScenePhase.POSITIONING && girl.waitsForPlayerApproachTracked())) {
+                  // Jenny is walking over / heading to the bed; vanilla keys stay vanilla
+                  thrustHeld = false;
+                  climaxHeld = false;
+
+                  while (RESET_KEY.consumeClick()) {
+                     PacketDistributor.sendToServer(new JennySceneInputPayload(i, "reset"));
+                  }
+                  return;
+               }
+
+               GirlScenePhase phase = girl.trackedScenePhase();
+               GirlSceneAction action = girl.trackedActiveAction().orElse(null);
+               boolean canAcceptThrust = phase == GirlScenePhase.ACTIVE
+                  || (phase == GirlScenePhase.INTRO && (action == GirlSceneAction.PRONE_DOGGY || action == GirlSceneAction.SITTING_ALT));
+               if (!canAcceptThrust) {
+                  thrustHeld = false;
+               } else {
+                  // vanilla keys drive the scene, as in the original (d3_class161 on InputUpdateEvent)
+                  boolean flag = client.options.keyShift.isDown();
+                  if (flag && !thrustHeld) {
+                     PacketDistributor.sendToServer(new JennySceneInputPayload(i, "thrust"));
+                  } else if (!flag && thrustHeld) {
+                     PacketDistributor.sendToServer(new JennySceneInputPayload(i, "thrust_release"));
+                  }
+                  thrustHeld = flag;
+               }
+               boolean flag1 = client.options.keyJump.isDown();
+               if (flag1 && !climaxHeld) {
+                  // Space ONLY finishes the scene on a full meter (CLIMAX).
+                  // Space MUST NOT reset or abort the scene! Only 'X' aborts.
+                  if (GirlHornyMeter.isFull()) {
+                     PacketDistributor.sendToServer(new JennySceneInputPayload(i, "climax"));
+                     GirlHornyMeter.markFinishing();
+                  }
+               }
+
+               climaxHeld = flag1;
+
+               while (RESET_KEY.consumeClick()) {
+                  PacketDistributor.sendToServer(new JennySceneInputPayload(i, "reset"));
+               }
+            }
+         } else {
+            thrustHeld = false;
+            climaxHeld = false;
+         }
       });
    }
 
@@ -233,57 +176,17 @@ public final class GirlSceneInputController {
          return false;
       }
 
-      if (GirlSceneFreecam.isActive()) {
-         return false;
-      }
-
-      // APPROACH keeps the view free but pins the feet, so movement is still swallowed there
       return findOwnedGirl(minecraft.player)
-         .map(
-            jenny -> jenny.trackedScenePhase() != GirlScenePhase.WAITING
-               && jenny.trackedScenePhase() != GirlScenePhase.WALKING
-               && !(jenny.trackedScenePhase() == GirlScenePhase.POSITIONING && jenny.waitsForPlayerApproachTracked())
-         )
+         .map(girl -> girl.trackedScenePhase() == GirlScenePhase.APPROACH || GirlSceneCameraController.girlHasEmbeddedPlayer(girl))
          .orElse(false);
    }
 
    public static boolean shouldBlockGameplayInput() {
-      Minecraft minecraft = Minecraft.getInstance();
-      if (minecraft.player == null || minecraft.level == null) {
-         return false;
-      }
-      return findOwnedGirl(minecraft.player)
-         .map(girl -> {
-            GirlScenePhase phase = girl.trackedScenePhase();
-            if (phase == GirlScenePhase.WAITING
-               || phase == GirlScenePhase.WALKING
-               || (phase == GirlScenePhase.POSITIONING && girl.waitsForPlayerApproachTracked())) {
-               return false;
-            }
-            return true;
-         })
-         .orElse(false);
+      return shouldSwallowMovementInput();
    }
 
    public static boolean shouldHideFirstPersonHands() {
-      Minecraft minecraft = Minecraft.getInstance();
-      if (minecraft.player == null || minecraft.level == null) {
-         return false;
-      }
-
-      // A partner-less custom interaction (Bia's talk) keeps the vanilla first-person view, so the
-      // hands belong on screen. Every scene phase, and anything that draws him, still hides them.
-      return findOwnedGirl(minecraft.player)
-         .map(girl -> {
-            GirlScenePhase phase = girl.trackedScenePhase();
-            if (phase == GirlScenePhase.WAITING
-               || phase == GirlScenePhase.WALKING
-               || (phase == GirlScenePhase.POSITIONING && girl.waitsForPlayerApproachTracked())) {
-               return false;
-            }
-            return phase != GirlScenePhase.IDLE || girl.shouldRenderPlayerTracked();
-         })
-         .orElse(false);
+      return GirlSceneCameraController.shouldHidePlayer();
    }
 
    static Optional<SceneGirlEntity> findOwnedGirl(Player player) {

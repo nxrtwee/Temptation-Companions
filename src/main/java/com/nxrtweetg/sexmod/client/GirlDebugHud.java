@@ -59,30 +59,6 @@ public final class GirlDebugHud {
             );
             context.drawString(
                minecraft.font,
-               Component.literal("Freecam: " + (GirlSceneFreecam.isActive() ? "ON [G]" : "OFF [G]") + "  Radius 30"),
-               i,
-               j + 72,
-               -1,
-               false
-            );
-            context.drawString(
-               minecraft.font,
-               Component.literal(String.format("Speed XZ: %.2f  [[/]]", GirlSceneFreecam.horizontalSpeed())),
-               i,
-               j + 84,
-               -1,
-               false
-            );
-            context.drawString(
-               minecraft.font,
-               Component.literal(String.format("Speed Y: %.2f  [; / ']", GirlSceneFreecam.verticalSpeed())),
-               i,
-               j + 96,
-               -1,
-               false
-            );
-            context.drawString(
-               minecraft.font,
                Component.literal(String.format(
                   "FADE out=%.0f hold=%.0f in=%.0f  [KP4/6  KP2/8  KP1/3]  KP5=preview",
                   GirlSceneTransitionFade.fadeOutTicks(),
@@ -90,7 +66,7 @@ public final class GirlDebugHud {
                   GirlSceneTransitionFade.fadeInTicks()
                )),
                i,
-               j + 108,
+               j + 72,
                0xFFFFAA00,
                false
             );

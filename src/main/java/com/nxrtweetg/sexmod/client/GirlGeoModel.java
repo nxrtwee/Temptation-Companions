@@ -1,6 +1,9 @@
 package com.nxrtweetg.sexmod.client;
 
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.model.GeoModel;
+import software.bernie.geckolib.renderer.GeoRenderer;
 import com.nxrtweetg.sexmod.girls.SceneGirlEntity;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -28,7 +31,9 @@ public final class GirlGeoModel extends GeoModel<SceneGirlEntity> {
       ResourceLocation.fromNamespaceAndPath("sexmod", "kobold/kobold"),
       ResourceLocation.fromNamespaceAndPath("sexmod", "galath/galath"),
       ResourceLocation.fromNamespaceAndPath("sexmod", "manglelie/manglelie"),
-      ResourceLocation.fromNamespaceAndPath("sexmod", "cat/cat")
+      ResourceLocation.fromNamespaceAndPath("sexmod", "cat/cat"),
+      ResourceLocation.fromNamespaceAndPath("sexmod", "hikari/hikari"),
+      ResourceLocation.fromNamespaceAndPath("sexmod", "sora/sora")
    };
    private static final ResourceLocation GOBLIN_TEXTURE = ResourceLocation.fromNamespaceAndPath("sexmod", "textures/entity/goblin/goblin.png");
    private static final ResourceLocation GOBLIN_ARMORED_TEXTURE = ResourceLocation.fromNamespaceAndPath("sexmod", "textures/entity/goblin/goblinbk.png");
@@ -86,7 +91,9 @@ public final class GirlGeoModel extends GeoModel<SceneGirlEntity> {
    /** Never out of range: every policy is handed the slot count and the base one clamps. */
    private int resolveSlot(SceneGirlEntity animatable) {
       int variant = animatable.trackedModelVariant();
-      if (variant != 0 && variant != 1) variant = animatable.coreState().currentModel();
+      if (variant != 0 && variant != 1) {
+         variant = animatable.coreState().currentModel();
+      }
       int slot = this.slotPolicy.resolve(animatable, variant, this.modelSlots.length);
       return slot >= 0 && slot < this.modelSlots.length ? slot : 0;
    }
@@ -101,18 +108,16 @@ public final class GirlGeoModel extends GeoModel<SceneGirlEntity> {
       return this.animationFallbacks;
    }
 
-   /** Set by the owning renderer so the post-animation rig pass runs right after tickAnimation. */
+   /** Set by the owning renderer so the post-animation rig pass can reach its camera-anchor state. */
    public void setRigListener(GirlEntityRenderer renderer) {
       this.rigListener = renderer;
    }
 
    @Override
-   public void setCustomAnimations(
-      SceneGirlEntity animatable, long instanceId, software.bernie.geckolib.animation.AnimationState<SceneGirlEntity> animationState
-   ) {
-      super.setCustomAnimations(animatable, instanceId, animationState);
+   public void setCustomAnimations(SceneGirlEntity animatable, long instanceId, AnimationState<SceneGirlEntity> animationState) {
       if (this.rigListener != null) {
-         this.rigListener.applyRigPass(this.getBakedModel(this.getModelResource(animatable)), animatable, animationState);
+         BakedGeoModel model = this.getBakedModel(this.getModelResource(animatable));
+         this.rigListener.applyRigPass(animatable, model, animationState);
       }
    }
 }

@@ -35,11 +35,11 @@ public final class GirlSceneTransitionFade {
    }
 
    public static float blackHoldTicks() {
-      return (float)com.nxrtweetg.sexmod.config.SexmodConfig.getFadeLeadTicks();
+      return Math.max(24.0F, (float)com.nxrtweetg.sexmod.config.SexmodConfig.getFadeLeadTicks() + 4.0F);
    }
 
    public static float fadeInTicks() {
-      return (float)com.nxrtweetg.sexmod.config.SexmodConfig.getFadeDurationTicks();
+      return Math.max(24.0F, (float)com.nxrtweetg.sexmod.config.SexmodConfig.getFadeDurationTicks() * 2.4F);
    }
 
    /** Текущий тик анимации, 0 = неактивна. */

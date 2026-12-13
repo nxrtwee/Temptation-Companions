@@ -51,6 +51,48 @@ public final class GirlClientBootstrap {
       GirlSceneCameraTuner.register();
       AllieSummonClientTracker.register();
       GirlCustomMenuClientTracker.register();
+      com.nxrtweetg.sexmod.girls.scene.GirlSceneClientHooks.registerBlackScreenHandler(GirlSceneTransitionFade::trigger);
+      com.nxrtweetg.sexmod.girls.scene.GirlSceneClientHooks.registerClientHandlers(
+         (entityId, input) -> net.neoforged.neoforge.network.PacketDistributor.sendToServer(
+            new com.nxrtweetg.sexmod.network.JennySceneInputPayload(entityId, input)
+         ),
+         visible -> {
+            if (visible) {
+               GirlHornyMeter.show(true);
+            } else {
+               GirlHornyMeter.hide();
+            }
+         },
+         GirlHornyMeter::reset,
+         GirlHornyMeter::add,
+         uuid -> {
+            net.minecraft.world.entity.player.Player p = Minecraft.getInstance().player;
+            return p != null && uuid.equals(p.getUUID());
+         },
+         (girl, key) -> {
+            net.minecraft.world.entity.player.Player p = Minecraft.getInstance().player;
+            if (p != null && p.distanceToSqr(girl) <= 1600.0) {
+               p.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                  String.format("<%s> %s", girl.getName().getString(), net.minecraft.client.resources.language.I18n.get(girl.dialogueKey(key)))
+               ), false);
+            }
+         },
+         (girl, line) -> {
+            net.minecraft.world.entity.player.Player p = Minecraft.getInstance().player;
+            if (p != null) {
+               p.displayClientMessage(net.minecraft.network.chat.Component.literal("<" + girl.getName().getString() + "> " + line), false);
+            }
+         },
+         (girl, key) -> {
+            net.minecraft.world.entity.player.Player p = Minecraft.getInstance().player;
+            if (p != null && p.distanceToSqr(girl) <= 1600.0) {
+               p.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                  String.format("<%s> %s", p.getName().getString(), net.minecraft.client.resources.language.I18n.get(girl.dialogueKey(key)))
+               ), false);
+            }
+         },
+         AllieSummonClientTracker::queueOpen
+      );
    }
 
    private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {

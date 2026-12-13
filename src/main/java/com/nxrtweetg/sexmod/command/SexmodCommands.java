@@ -174,6 +174,7 @@ public final class SexmodCommands {
       dispatcher.register(
          Commands.literal("sexmod")
             .then(spawn)
+            .then(buildTestCommand())
             .then(structure)
             .then(locateCmd)
             .then(sethome)
@@ -208,6 +209,22 @@ public final class SexmodCommands {
       } catch (Exception ignored) {
       }
       return fallback;
+   }
+
+   private static LiteralArgumentBuilder<CommandSourceStack> buildTestCommand() {
+      LiteralArgumentBuilder<CommandSourceStack> testCmd = Commands.literal("test");
+      for (String suite : com.nxrtweetg.sexmod.girls.ai.test.GirlAiTestSuite.SUITE_NAMES) {
+         LiteralArgumentBuilder<CommandSourceStack> suiteNode = Commands.literal(suite)
+            .executes(context -> com.nxrtweetg.sexmod.girls.ai.test.GirlAiTestSuite.run(context.getSource().getPlayerOrException(), suite, "jenny"));
+         if (!"cleanup".equals(suite)) {
+            for (String character : ModEntities.all().keySet()) {
+               suiteNode = suiteNode.then(Commands.literal(character)
+                  .executes(context -> com.nxrtweetg.sexmod.girls.ai.test.GirlAiTestSuite.run(context.getSource().getPlayerOrException(), suite, character)));
+            }
+         }
+         testCmd = testCmd.then(suiteNode);
+      }
+      return testCmd;
    }
 
    private static GirlSceneAction parseAction(String value) throws CommandSyntaxException {

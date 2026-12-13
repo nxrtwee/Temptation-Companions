@@ -9,7 +9,6 @@ import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.renderer.GeoItemRenderer;
 import software.bernie.geckolib.util.GeckoLibUtil;
-import com.nxrtweetg.sexmod.SexmodClientHooks;
 import com.nxrtweetg.sexmod.girls.ModEntities;
 import com.nxrtweetg.sexmod.girls.allie.AllieEntity;
 import java.util.function.Consumer;
@@ -81,11 +80,14 @@ public final class AllieLampItem extends Item implements GeoItem {
          double targetY = pos.getY();
          AllieEntity allie = ModEntities.ALLIE.get().create((net.minecraft.server.level.ServerLevel)level, null, pos.immutable(), MobSpawnType.COMMAND, false, false);
          if (allie != null) {
-            float yaw = player.getYRot() + 180.0F;
+            float yaw = net.minecraft.util.Mth.wrapDegrees(player.getYRot() + 180.0F);
             allie.moveTo(targetX, targetY, targetZ, yaw, 0.0F);
             allie.setYRot(yaw);
+            allie.yRotO = yaw;
             allie.setYHeadRot(yaw);
+            allie.yHeadRotO = yaw;
             allie.setYBodyRot(yaw);
+            allie.yBodyRotO = yaw;
             while (!level.noCollision(allie) && allie.getY() < player.getY() + 3.0) {
                allie.setPos(allie.getX(), allie.getY() + 0.5, allie.getZ());
             }
@@ -94,7 +96,7 @@ public final class AllieLampItem extends Item implements GeoItem {
             level.addFreshEntity(allie);
          }
       } else {
-         SexmodClientHooks.queueAllieAutoOpen();
+         com.nxrtweetg.sexmod.girls.scene.GirlSceneClientHooks.queueAllieAutoOpen();
       }
 
       return net.minecraft.world.InteractionResultHolder.success(stack);

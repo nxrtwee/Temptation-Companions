@@ -35,6 +35,7 @@ public final class KoboldEntity extends SceneGirlEntity {
       "sleep", "walk"
    );
    private static final Map<GirlAnimationRole, String> ALIASES = Map.ofEntries(
+      Map.entry(GirlAnimationRole.PAYMENT, "paymentBackpack"),
       Map.entry(GirlAnimationRole.KOBOLD_BLOWJOB_INTRO, "blowjobStart"),
       Map.entry(GirlAnimationRole.KOBOLD_BLOWJOB_SLOW, "blowjobSlowL"),
       Map.entry(GirlAnimationRole.KOBOLD_BLOWJOB_SLOW_R, "blowjobSlowR"),
@@ -111,17 +112,15 @@ public final class KoboldEntity extends SceneGirlEntity {
    }
 
    @Override
-   public void addAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
-      TagValueOutput output = TagValueOutput.wrap(tag, this.registryAccess());
-      super.addAdditionalSaveData(tag);
+   protected void addAdditionalSaveData(TagValueOutput output) {
+      super.addAdditionalSaveData(output);
       output.putInt("tribeColor", this.tribeColorIndex());
       output.putInt("eyeColor", this.eyeColorArgb());
    }
 
    @Override
-   public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
-      TagValueInput input = TagValueInput.wrap(tag, this.registryAccess());
-      super.readAdditionalSaveData(tag);
+   protected void readAdditionalSaveData(TagValueInput input) {
+      super.readAdditionalSaveData(input);
       this.setTribeColorIndex(input.getIntOr("tribeColor", this.tribeColorIndex()));
       this.setEyeColorArgb(input.getIntOr("eyeColor", this.eyeColorArgb()));
    }

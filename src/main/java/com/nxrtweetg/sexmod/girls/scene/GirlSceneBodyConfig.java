@@ -89,15 +89,7 @@ public final class GirlSceneBodyConfig {
 
    /** The proportions as measured in-game; a scene left at Jenny's value is simply absent. */
    private static void seedMeasuredScales() {
-      seed("bia", GirlSceneAction.MISSIONARY, 1.15, 0.55);
-      seed("bia", GirlSceneAction.TOUCH_BOOBS, 1.2, 1.0);
-      seed("ellie", GirlSceneAction.TOUCH_BOOBS, 1.0, 1.0);
-      seed("jenny", GirlSceneAction.REVERSE_COWGIRL, 1.0, 1.1);
-      seed("jenny", GirlSceneAction.SITTING, 1.0, 1.15);
-      seed("jenny", GirlSceneAction.TOUCH_BOOBS, 1.1, 1.0);
-      seed("luna", GirlSceneAction.BOOBJOB, 1.6, 1.0);
-      seed("luna", GirlSceneAction.MISSIONARY, 1.15, 1.0);
-      seed("luna", GirlSceneAction.TOUCH_BOOBS, 1.2, 1.0);
+      // Clean 1.0 default body scales.
    }
 
    private static void seed(String character, GirlSceneAction action, double breasts, double booty) {
