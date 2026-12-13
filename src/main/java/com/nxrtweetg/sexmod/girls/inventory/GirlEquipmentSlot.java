@@ -3,10 +3,15 @@ package com.nxrtweetg.sexmod.girls.inventory;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.Container;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-/** One equipment slot of the girl inventory, with the original's per-slot item filter. */
+/**
+ * One equipment slot of the girl inventory.
+ * Mainhand accepts melee weapons, all mining/utility tools, bows, shields, totems, and blocks.
+ * Offhand accepts totems, shields, bows/crossbows, and blocks.
+ */
 public final class GirlEquipmentSlot extends Slot {
    private final GirlEquipmentSlot.Kind kind;
 
@@ -22,10 +27,9 @@ public final class GirlEquipmentSlot extends Slot {
 
    @Override
    public int getMaxStackSize() {
-      return 1;
+      return this.kind == Kind.WEAPON || this.kind == Kind.BOW ? 64 : 1;
    }
 
-   /** 26.2 dropped SwordItem/DiggerItem, so weapons and tools are matched by tag instead. */
    public static boolean accepts(GirlEquipmentSlot.Kind kind, ItemStack itemStack) {
       if (itemStack.isEmpty()) {
          return true;
@@ -36,8 +40,17 @@ public final class GirlEquipmentSlot extends Slot {
             || itemStack.is(ItemTags.AXES)
             || itemStack.is(ItemTags.PICKAXES)
             || itemStack.is(ItemTags.SHOVELS)
-            || itemStack.is(ItemTags.HOES);
-         case BOW -> itemStack.is(Items.BOW) || itemStack.is(Items.CROSSBOW);
+            || itemStack.is(ItemTags.HOES)
+            || itemStack.is(Items.BOW)
+            || itemStack.is(Items.CROSSBOW)
+            || itemStack.is(Items.SHIELD)
+            || itemStack.is(Items.TOTEM_OF_UNDYING)
+            || itemStack.getItem() instanceof BlockItem;
+         case BOW -> itemStack.is(Items.TOTEM_OF_UNDYING)
+            || itemStack.is(Items.SHIELD)
+            || itemStack.is(Items.BOW)
+            || itemStack.is(Items.CROSSBOW)
+            || itemStack.getItem() instanceof BlockItem;
          case HELMET -> itemStack.is(ItemTags.HEAD_ARMOR);
          case CHESTPLATE -> itemStack.is(ItemTags.CHEST_ARMOR);
          case LEGGINGS -> itemStack.is(ItemTags.LEG_ARMOR);

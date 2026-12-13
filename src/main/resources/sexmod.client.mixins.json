@@ -4,11 +4,10 @@
   "compatibilityLevel": "JAVA_25",
   "client": [
     "CameraMixin",
-    "EntityTurnMixin",
+    "EntityRenderDispatcherMixin",
     "ItemInHandRendererMixin",
     "KeyboardInputMixin",
     "MinecraftMixin",
-    "OptionsMixin",
     "RenderPassMixin",
     "RenderTypeInvoker"
   ],

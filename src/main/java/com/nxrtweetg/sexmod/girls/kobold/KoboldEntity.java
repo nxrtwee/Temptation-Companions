@@ -35,6 +35,7 @@ public final class KoboldEntity extends SceneGirlEntity {
       "sleep", "walk"
    );
    private static final Map<GirlAnimationRole, String> ALIASES = Map.ofEntries(
+      Map.entry(GirlAnimationRole.PAYMENT, "paymentBackpack"),
       Map.entry(GirlAnimationRole.KOBOLD_BLOWJOB_INTRO, "blowjobStart"),
       Map.entry(GirlAnimationRole.KOBOLD_BLOWJOB_SLOW, "blowjobSlowL"),
       Map.entry(GirlAnimationRole.KOBOLD_BLOWJOB_SLOW_R, "blowjobSlowR"),
