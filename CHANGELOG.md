@@ -4,6 +4,38 @@ All notable changes to **Temptation Companions** are documented in this file.
 
 ---
 
+## [1.3] - 2026-12-13 - Temptation Companions 1.3
+
+### New Companions
+* **Added Hikari & Sora** (bringing the full roster to **13** companions):
+  * Complete 3D GeckoLib rigs (`nude` & `dressed` variants), animations, custom voice packs (`hikari` and `sora`), spawn eggs, creative tab entries, and English/Russian localization across all 10 release branches.
+  * Resolved dressed chest z-fighting / missing shading on `1.21.11` and polygon/shading alignment on older builds.
+
+### Modular Smart Companion AI & Survival
+* **Replaced Legacy Goal Scripts with Modular `GirlAiBrain`**:
+  * **Smart A\* Pathfinding & Locomotion**: Added `SmartPathfinder`, `RouteExecutor`, `WorldQueryCache`, `BlockActionExecutor`, and `BunnyHopPolicy` for obstacle navigation, step/gap jumping, bridging, swimming, and human-like gaze/head tracking (`GirlHumanLookControl`, `GirlGazeDirector`).
+  * **Autonomous Survival & Utility Tasks**: Added `GirlSurvivalTask`, `EatAndCareTask`, `CraftUtilityTask` (`CraftingPlanner`), `FurnaceCookingTask`, `ChestDepositTask`, `GatherCheapBlocksTask`, `GirlPickupItemTask`, and `GirlHomeKeepTask` (including home bed break protection).
+  * **Expanded Companion Inventory & Combat**: Added a `27`-slot backpack alongside the `6` equipment slots (`GirlInventoryMenu`, `GirlInventoryScreen`, `GirlInventoryManager`) with auto-equipping, shield blocking, Totem of Undying lethal saves, jump-crit melee hits, and creeper hit-and-backoff logic (`GirlCombatTask`, `ThreatAssessor`).
+  * **Companion Stats HUD (`V`)**: Added `GirlCompanionStatsHud` to display nearby companion HP and hunger bars on demand.
+
+### Scene, Camera & Art Overhauls
+* **Simplified Scene & Camera Architecture**:
+  * Consolidated scene/camera metadata into `GirlSceneStateSpec`, `GirlSceneClientHooks`, and clean `default-camera.json` defaults, removing legacy `GirlSceneFreeLook`, `GirlSceneFreecam`, `EntityTurnMixin`, `OptionsMixin`, and old client hooks.
+  * Fixed thrust animation stuttering / timer jitter during active scenes, restored natural native camera perspective & first-person anchoring (`CameraMixin`, `EntityRenderDispatcherMixin`), and cleanly separated custom interactions from scripted sex scenes.
+* **Unified `32x32` Pixel-Art Spawn Egg Icons**:
+  * Replaced all 13 `*_spawn_egg.png` icons (including Hikari & Sora placeholders and old mismatched `64x64` icons) with a unified, crisp `32x32` RGBA true pixel-art chibi egg set (strict binary `[0, 255]` alpha, zero mixels).
+
+### Full 10-Version Release Lineup & Cross-Version Fixes
+* **Added Minecraft `26.4` (Fabric)** (`GeckoLib 5.6-alpha-1`, Fabric Loader `>= 0.20.1`, Java `25`).
+* **Completed Clean Feature-Complete Fabric Ports**: **Minecraft `1.21.8`**, **`1.21.7`**, **`1.21.4`**, and **`1.21.1`** (alongside **`26.3`**, **`26.2`**, **`26.1.2`**, **`1.21.11`**, and **`1.21.1` NeoForge**).
+* **1.21.11 Shading Port**: Added flat-lit/shader-safe polygon shading parity on Minecraft `1.21.11`.
+* **1.21.8 / 1.21.7 GeckoLib 5.2 Fixes**: Fixed `MathParser` compatibility (`booby` / `booty` idle wobble, inverted `boobjob` physics, clockwise body spin on thrust, `cock`/`ball` hiding, crooked held items, persistent payment items, thrust timer stutter, and global detail scaling).
+* **1.21.4 / 1.21.1 GeckoLib 4.8.5 & 4.9.3 Fixes**:
+  * Added `applyRenderLayers` `modelRenderTranslations` restoration so scene partners, held items (`mainHandFor`, `offhand`/`customHandL`), and payment items align with the rotated entity pose.
+  * Fixed `applyHeadRotation` to use relative `netHeadYaw` (`yHeadRot` vs `yBodyRot`) instead of world yaw, added `BoneColorVertexConsumer.unwrap(...)` + `setColor(int)` + 11-arg `addVertex(...)` to stop Kobold/Goblin palette bleeding into eyes, fixed `1.21.4` `WidgetSprites` buttons and `TooltipRenderUtil` tooltip `z`-depth, elevated `GirlSceneHud` transition fade above chat (`z = 4000.0F` + `flush()`), and ensured `LegacyGeckoLibResourceCompat` + `MathParserMixin` load all legacy rigs/animations cleanly.
+
+---
+
 ## [1.2] - 2026-12-05 - Temptation Companions 1.2
 
 ### New Platform & Version Support
