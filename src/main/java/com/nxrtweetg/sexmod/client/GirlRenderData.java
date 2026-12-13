@@ -37,6 +37,9 @@ public final class GirlRenderData {
    public static final DataTicket<ItemStackRenderState> WEAPON_STACK_STATE = DataTicket.create(
       "jenny_weapon_stack_state", new TypeToken<ItemStackRenderState>() {}
    );
+   public static final DataTicket<ItemStackRenderState> OFFHAND_STACK_STATE = DataTicket.create(
+      "jenny_offhand_stack_state", new TypeToken<ItemStackRenderState>() {}
+   );
    /** Index into GirlArmorMaterial, or -1 when that slot is empty. */
    public static final DataTicket<Integer> HELMET_MATERIAL = DataTicket.create("jenny_helmet_material", new TypeToken<Integer>() {});
    public static final DataTicket<Integer> CHESTPLATE_MATERIAL = DataTicket.create("jenny_chestplate_material", new TypeToken<Integer>() {});
@@ -58,6 +61,9 @@ public final class GirlRenderData {
    public static final DataTicket<Integer> GOBLIN_HAIR_STYLE = DataTicket.create("girl_goblin_hair_style", new TypeToken<Integer>() {});
    public static final DataTicket<Integer> GOBLIN_CROWN = DataTicket.create("girl_goblin_crown", new TypeToken<Integer>() {});
    public static final DataTicket<Float> ALLIE_DISMISS_SCALE = DataTicket.create("girl_allie_dismiss_scale", new TypeToken<Float>() {});
+   public static final DataTicket<Integer> ENTITY_ID = DataTicket.create("girl_entity_id", new TypeToken<Integer>() {});
+   public static final DataTicket<Boolean> USE_BOY_CAM = DataTicket.create("girl_use_boy_cam", new TypeToken<Boolean>() {});
+   public static final DataTicket<Boolean> IS_LOCAL_SCENE_PARTNER = DataTicket.create("girl_is_local_scene_partner", new TypeToken<Boolean>() {});
 
    private GirlRenderData() {
    }

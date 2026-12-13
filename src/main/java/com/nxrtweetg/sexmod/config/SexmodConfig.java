@@ -49,7 +49,7 @@ public final class SexmodConfig {
    private static boolean boneCamDynamic = false;
    private static boolean flatLitRendering = true;
    private static int fadeDurationTicks = 10;
-   private static int fadeLeadTicks = 16;
+   private static int fadeLeadTicks = 24;
 
    private static final Map<String, Float> BREAST_SCALES = new HashMap<>();
    private static final Map<String, Float> BOOTY_SCALES = new HashMap<>();
@@ -84,7 +84,7 @@ public final class SexmodConfig {
          boneCamDynamic = Boolean.parseBoolean(props.getProperty("boneCamDynamic", "false"));
          flatLitRendering = Boolean.parseBoolean(props.getProperty("flatLitRendering", "true"));
          fadeDurationTicks = clampFadeDuration(Integer.parseInt(props.getProperty("fadeDurationTicks", "10")));
-         fadeLeadTicks = clampFadeLead(Integer.parseInt(props.getProperty("fadeLeadTicks", "16")));
+         fadeLeadTicks = clampFadeLead(Integer.parseInt(props.getProperty("fadeLeadTicks", "24")));
 
          for (String charId : ALL_CHARACTERS) {
             String bKey = "scale." + charId + ".breasts";
@@ -177,7 +177,7 @@ public final class SexmodConfig {
    }
 
    public static int clampFadeLead(int val) {
-      return Math.max(6, Math.min(26, val));
+      return Math.max(18, Math.min(40, val));
    }
 
    public static boolean isAllScenesEnabled() {
