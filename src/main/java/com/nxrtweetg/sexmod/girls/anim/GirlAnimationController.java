@@ -31,18 +31,43 @@ public class GirlAnimationController<T extends GeoAnimatable> extends AnimationC
       super(name, transitionTicks, handler);
    }
 
+   public boolean hasTransitionSource() {
+      return this.animationPoint != null || this.transitionFromPoint != null;
+   }
+
+   /**
+    * Restarts the timeline from frame 0 while preserving the currently rendered pose as
+    * {@code transitionFromPoint}, avoiding the 1-frame bind-pose drop and harsh snap of {@link #reset()}.
+    */
+   public void rewindPreservingPose() {
+      if (this.animationPoint != null) {
+         this.transitionFromPoint = this.animationPoint;
+      }
+      this.animationPoint = null;
+      this.timeline = null;
+      this.currentRawAnimation = null;
+      this.timelineTime = 0.0;
+      this.triggeredAnimTime = -1.0;
+   }
+
    @Override
    public void setAnimation(RawAnimation animation) {
       RawAnimation previous = this.currentRawAnimation;
-      AnimationPoint onScreen = this.animationPoint;
+      AnimationPoint preserved = this.animationPoint != null ? this.animationPoint : this.transitionFromPoint;
       super.setAnimation(animation);
-      if (this.currentRawAnimation != previous && this.transitionFromPoint == null && onScreen != null) {
-         this.transitionFromPoint = onScreen;
+      if (this.currentRawAnimation != previous && this.transitionFromPoint == null && preserved != null) {
+         this.transitionFromPoint = preserved;
       }
    }
 
    @Override
-   protected void initializeNewAnimation(T animatable, software.bernie.geckolib.renderer.base.GeoRenderState renderState, software.bernie.geckolib.model.GeoModel<T> model, double animTime, int transitionTicks) {
+   protected void initializeNewAnimation(
+      T animatable,
+      software.bernie.geckolib.renderer.base.GeoRenderState renderState,
+      software.bernie.geckolib.model.GeoModel<T> model,
+      double animTime,
+      int transitionTicks
+   ) {
       try {
          super.initializeNewAnimation(animatable, renderState, model, animTime, transitionTicks);
       } catch (Exception e) {

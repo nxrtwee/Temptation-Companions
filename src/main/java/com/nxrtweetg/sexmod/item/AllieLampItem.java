@@ -84,11 +84,14 @@ public final class AllieLampItem extends Item implements GeoItem {
                pos.move(0, 1, 0);
             }
             double targetY = pos.getY();
-            float yaw = player.getYRot() + 180.0F;
+            float yaw = net.minecraft.util.Mth.wrapDegrees(player.getYRot() + 180.0F);
             allie.snapTo(targetX, targetY, targetZ, yaw, 0.0F);
             allie.setYRot(yaw);
+            allie.yRotO = yaw;
             allie.setYHeadRot(yaw);
+            allie.yHeadRotO = yaw;
             allie.setYBodyRot(yaw);
+            allie.yBodyRotO = yaw;
             while (!level.noCollision(allie) && allie.getY() < player.getY() + 3.0) {
                allie.setPos(allie.getX(), allie.getY() + 0.5, allie.getZ());
             }
@@ -97,14 +100,9 @@ public final class AllieLampItem extends Item implements GeoItem {
             level.addFreshEntity(allie);
          }
       } else {
-         queueAutoOpen();
+         com.nxrtweetg.sexmod.girls.scene.GirlSceneClientHooks.queueAllieAutoOpen();
       }
 
       return InteractionResult.SUCCESS;
-   }
-
-   @Environment(EnvType.CLIENT)
-   private static void queueAutoOpen() {
-      AllieSummonClientTracker.queueOpen();
    }
 }

@@ -32,20 +32,8 @@ public final class GirlSceneInputController {
    private static final KeyMapping SETTINGS_KEY = KeyBindingHelper.registerKeyBinding(
       new KeyMapping("key.sexmod.settings", Type.KEYSYM, GLFW.GLFW_KEY_Z, CATEGORY)
    );
-   private static final KeyMapping FREECAM_TOGGLE_KEY = KeyBindingHelper.registerKeyBinding(
-      new KeyMapping("key.sexmod.freecam_toggle", Type.KEYSYM, GLFW.GLFW_KEY_G, CATEGORY)
-   );
-   private static final KeyMapping FREECAM_XZ_DOWN_KEY = KeyBindingHelper.registerKeyBinding(
-      new KeyMapping("key.sexmod.freecam_speed_xz_down", Type.KEYSYM, GLFW.GLFW_KEY_LEFT_BRACKET, CATEGORY)
-   );
-   private static final KeyMapping FREECAM_XZ_UP_KEY = KeyBindingHelper.registerKeyBinding(
-      new KeyMapping("key.sexmod.freecam_speed_xz_up", Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_BRACKET, CATEGORY)
-   );
-   private static final KeyMapping FREECAM_Y_DOWN_KEY = KeyBindingHelper.registerKeyBinding(
-      new KeyMapping("key.sexmod.freecam_speed_y_down", Type.KEYSYM, GLFW.GLFW_KEY_SEMICOLON, CATEGORY)
-   );
-   private static final KeyMapping FREECAM_Y_UP_KEY = KeyBindingHelper.registerKeyBinding(
-      new KeyMapping("key.sexmod.freecam_speed_y_up", Type.KEYSYM, GLFW.GLFW_KEY_APOSTROPHE, CATEGORY)
+   private static final KeyMapping STATS_HUD_KEY = KeyBindingHelper.registerKeyBinding(
+      new KeyMapping("key.sexmod.companion_stats", Type.KEYSYM, GLFW.GLFW_KEY_V, CATEGORY)
    );
    // Fade editor: KP4/KP6 = fadeOut-/+, KP2/KP8 = blackHold-/+, KP1/KP3 = fadeIn-/+, KP5 = preview
    private static final KeyMapping FADE_OUT_DOWN  = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.sexmod.fade_out_down",   Type.KEYSYM, GLFW.GLFW_KEY_KP_4, CATEGORY));
@@ -57,7 +45,6 @@ public final class GirlSceneInputController {
    private static final KeyMapping FADE_PREVIEW   = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.sexmod.fade_preview",    Type.KEYSYM, GLFW.GLFW_KEY_KP_5, CATEGORY));
    private static boolean thrustHeld;
    private static boolean climaxHeld;
-   private static int proneDoggyShiftTicks;
 
    private GirlSceneInputController() {
    }
@@ -82,26 +69,9 @@ public final class GirlSceneInputController {
                   }
                }
 
-               while (FREECAM_TOGGLE_KEY.consumeClick()) {
-                  if (client.player != null && client.level != null && findOwnedGirl(client.player).isPresent()) {
-                     GirlSceneFreecam.toggle(client);
-                  }
-               }
-
-               while (FREECAM_XZ_DOWN_KEY.consumeClick()) {
-                  GirlSceneFreecam.adjustHorizontalSpeed(-GirlSceneFreecam.speedStep());
-               }
-
-               while (FREECAM_XZ_UP_KEY.consumeClick()) {
-                  GirlSceneFreecam.adjustHorizontalSpeed(GirlSceneFreecam.speedStep());
-               }
-
-               while (FREECAM_Y_DOWN_KEY.consumeClick()) {
-                  GirlSceneFreecam.adjustVerticalSpeed(-GirlSceneFreecam.speedStep());
-               }
-
-               while (FREECAM_Y_UP_KEY.consumeClick()) {
-                  GirlSceneFreecam.adjustVerticalSpeed(GirlSceneFreecam.speedStep());
+               GirlCompanionStatsHud.tick();
+               while (STATS_HUD_KEY.consumeClick()) {
+                  GirlCompanionStatsHud.trigger(client);
                }
 
                // Fade editor — KP4/6 fadeOut, KP2/8 blackHold, KP1/3 fadeIn, KP5 preview
@@ -122,7 +92,6 @@ public final class GirlSceneInputController {
                   if (optional.isEmpty()) {
                      thrustHeld = false;
                      climaxHeld = false;
-                     proneDoggyShiftTicks = 0;
                   } else {
                      SceneGirlEntity girl = optional.get();
                      int i = girl.getId();
@@ -132,7 +101,6 @@ public final class GirlSceneInputController {
                      if (!girl.customActionId().isEmpty()) {
                         thrustHeld = false;
                         climaxHeld = false;
-                        proneDoggyShiftTicks = 0;
 
                         while (RESET_KEY.consumeClick()) {
                            ClientPlayNetworking.send(new JennySceneInputPayload(i, "reset"));
@@ -148,7 +116,6 @@ public final class GirlSceneInputController {
                         // Jenny is walking over / heading to the bed; vanilla keys stay vanilla
                         thrustHeld = false;
                         climaxHeld = false;
-                        proneDoggyShiftTicks = 0;
 
                         while (RESET_KEY.consumeClick()) {
                            ClientPlayNetworking.send(new JennySceneInputPayload(i, "reset"));
@@ -156,39 +123,15 @@ public final class GirlSceneInputController {
                         return;
                      }
 
-                     if (GirlSceneFreecam.isActive()) {
+                     GirlScenePhase phase = girl.trackedScenePhase();
+                     GirlSceneAction action = girl.trackedActiveAction().orElse(null);
+                     boolean canAcceptThrust = phase == GirlScenePhase.ACTIVE
+                        || (phase == GirlScenePhase.INTRO && (action == GirlSceneAction.PRONE_DOGGY || action == GirlSceneAction.SITTING_ALT));
+                     if (!canAcceptThrust) {
                         thrustHeld = false;
-                        climaxHeld = false;
-                        proneDoggyShiftTicks = 0;
-                        return;
-                     }
-
-                     // vanilla keys drive the scene, as in the original (d3_class161 on InputUpdateEvent)
-                     boolean flag = client.options.keyShift.isDown();
-                     boolean isProneDoggy = girl.trackedActiveAction().filter(a -> a == GirlSceneAction.PRONE_DOGGY).isPresent();
-                     if (isProneDoggy) {
-                        if (flag) {
-                           if (proneDoggyShiftTicks == 0) {
-                              ClientPlayNetworking.send(new JennySceneInputPayload(i, "thrust"));
-                              thrustHeld = true;
-                           } else if (proneDoggyShiftTicks == 1) {
-                              ClientPlayNetworking.send(new JennySceneInputPayload(i, "thrust_release"));
-                              thrustHeld = false;
-                           }
-                           proneDoggyShiftTicks++;
-                           if (proneDoggyShiftTicks >= 20) {
-                              proneDoggyShiftTicks = 0;
-                           }
-                        } else {
-                           if (proneDoggyShiftTicks > 0) {
-                              if (thrustHeld) {
-                                 ClientPlayNetworking.send(new JennySceneInputPayload(i, "thrust_release"));
-                              }
-                              thrustHeld = false;
-                              proneDoggyShiftTicks = 0;
-                           }
-                        }
                      } else {
+                        // vanilla keys drive the scene, as in the original (d3_class161 on InputUpdateEvent)
+                        boolean flag = client.options.keyShift.isDown();
                         if (flag && !thrustHeld) {
                            ClientPlayNetworking.send(new JennySceneInputPayload(i, "thrust"));
                         } else if (!flag && thrustHeld) {
@@ -215,7 +158,6 @@ public final class GirlSceneInputController {
                } else {
                   thrustHeld = false;
                   climaxHeld = false;
-                  proneDoggyShiftTicks = 0;
                }
             }
          );
@@ -231,57 +173,17 @@ public final class GirlSceneInputController {
          return false;
       }
 
-      if (GirlSceneFreecam.isActive()) {
-         return false;
-      }
-
-      // APPROACH keeps the view free but pins the feet, so movement is still swallowed there
       return findOwnedGirl(minecraft.player)
-         .map(
-            jenny -> jenny.trackedScenePhase() != GirlScenePhase.WAITING
-               && jenny.trackedScenePhase() != GirlScenePhase.WALKING
-               && !(jenny.trackedScenePhase() == GirlScenePhase.POSITIONING && jenny.waitsForPlayerApproachTracked())
-         )
+         .map(girl -> girl.trackedScenePhase() == GirlScenePhase.APPROACH || GirlSceneCameraController.girlHasEmbeddedPlayer(girl))
          .orElse(false);
    }
 
    public static boolean shouldBlockGameplayInput() {
-      Minecraft minecraft = Minecraft.getInstance();
-      if (minecraft.player == null || minecraft.level == null) {
-         return false;
-      }
-      return findOwnedGirl(minecraft.player)
-         .map(girl -> {
-            GirlScenePhase phase = girl.trackedScenePhase();
-            if (phase == GirlScenePhase.WAITING
-               || phase == GirlScenePhase.WALKING
-               || (phase == GirlScenePhase.POSITIONING && girl.waitsForPlayerApproachTracked())) {
-               return false;
-            }
-            return true;
-         })
-         .orElse(false);
+      return shouldSwallowMovementInput();
    }
 
    public static boolean shouldHideFirstPersonHands() {
-      Minecraft minecraft = Minecraft.getInstance();
-      if (minecraft.player == null || minecraft.level == null) {
-         return false;
-      }
-
-      // A partner-less custom interaction (Bia's talk) keeps the vanilla first-person view, so the
-      // hands belong on screen. Every scene phase, and anything that draws him, still hides them.
-      return findOwnedGirl(minecraft.player)
-         .map(girl -> {
-            GirlScenePhase phase = girl.trackedScenePhase();
-            if (phase == GirlScenePhase.WAITING
-               || phase == GirlScenePhase.WALKING
-               || (phase == GirlScenePhase.POSITIONING && girl.waitsForPlayerApproachTracked())) {
-               return false;
-            }
-            return phase != GirlScenePhase.IDLE || girl.shouldRenderPlayerTracked();
-         })
-         .orElse(false);
+      return GirlSceneCameraController.shouldHidePlayer();
    }
 
    static Optional<SceneGirlEntity> findOwnedGirl(Player player) {

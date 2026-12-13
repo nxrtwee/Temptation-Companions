@@ -383,6 +383,7 @@ public final class GirlSceneAnimations {
       nelson.put(GirlScenePhase.ACTIVE, new Entry(GirlAnimationRole.NELSON_SLOW, GirlAnimationRole.NELSON_FAST));
       nelson.put(GirlScenePhase.CLIMAX, new Entry(GirlAnimationRole.NELSON_CUM, null));
       nelson.put(GirlScenePhase.IDLE, new Entry(GirlAnimationRole.NULL, null));
+      table.put(GirlSceneAction.NELSON, nelson);
       Map<GirlScenePhase, Entry> threesome = new EnumMap<>(GirlScenePhase.class);
       threesome.put(GirlScenePhase.APPROACH, new Entry(GirlAnimationRole.NULL, null));
       threesome.put(GirlScenePhase.WALKING, new Entry(GirlAnimationRole.NULL, null));

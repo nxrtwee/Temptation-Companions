@@ -127,6 +127,7 @@
   "key.sexmod.reset": "Завершить сцену",
   "key.sexmod.scene_controls": "Панель подгонки сцены",
   "key.sexmod.settings": "Настройки мода",
+  "key.sexmod.companion_stats": "Показать HP и сытость компаньона",
   "settings.sexmod.title": "Настройки SexMod",
   "settings.sexmod.blackout": "Затемнение: %s",
   "settings.sexmod.shading": "Тени: %s",

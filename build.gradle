@@ -48,3 +48,14 @@ processResources {
     // working backups of edited rigs live next to the real assets; they must not ship
     exclude "**/*.bak"
 }
+
+tasks.withType(JavaExec).configureEach {
+    def autotest = System.getProperty("sexmod.autotest")
+    if (autotest != null) {
+        systemProperty "sexmod.autotest", autotest
+    }
+    def audit = System.getProperty("sexmod.audit")
+    if (audit != null) {
+        systemProperty "sexmod.audit", audit
+    }
+}

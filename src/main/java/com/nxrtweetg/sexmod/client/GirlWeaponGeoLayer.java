@@ -7,6 +7,8 @@ import software.bernie.geckolib.renderer.base.RenderPassInfo;
 import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.nxrtweetg.sexmod.girls.SceneGirlEntity;
+import com.nxrtweetg.sexmod.girls.scene.GirlScenePhase;
+import com.nxrtweetg.sexmod.girls.state.GirlActivity;
 import java.util.function.BiConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -20,13 +22,14 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Draws the equipped sword or bow on the {@code weapon} bone. As in the original the weapon only
- * appears while she is actually fighting ({@code GirlRenderer.a}, gated on the {@code Fighter.M}
- * data parameter), so an equipped sword stays out of sight until she swings it.
+ * Draws the companion's held right-hand item/tool/block on {@code weapon} and offhand item
+ * (totem, shield, bow, or building block) on {@code offhand} / {@code customHandL}.
  */
 @Environment(EnvType.CLIENT)
 public final class GirlWeaponGeoLayer extends GeoRenderLayer<SceneGirlEntity, Void, LivingEntityRenderState> {
-   private static final String BONE = "weapon";
+   private static final String RIGHT_BONE = "weapon";
+   private static final String OFFHAND_BONE = "offhand";
+   private static final String OFFHAND_FALLBACK_BONE = "customHandL";
 
    private final ItemModelResolver itemModelResolver;
 
@@ -37,15 +40,25 @@ public final class GirlWeaponGeoLayer extends GeoRenderLayer<SceneGirlEntity, Vo
 
    @Override
    public void addRenderData(SceneGirlEntity animatable, Void relatedObject, LivingEntityRenderState renderState, float partialTick) {
-      ItemStack weapon = weaponFor(animatable);
-      if (weapon.isEmpty()) {
+      if (animatable.trackedScenePhase() != GirlScenePhase.IDLE) {
          return;
       }
 
-      ItemStackRenderState stackState = new ItemStackRenderState();
-      this.itemModelResolver
-         .updateForTopItem(stackState, weapon, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, animatable.level(), animatable, 0);
-      renderState.addGeckolibData(GirlRenderData.WEAPON_STACK_STATE, stackState);
+      ItemStack main = mainHandFor(animatable);
+      if (!main.isEmpty()) {
+         ItemStackRenderState stackState = new ItemStackRenderState();
+         this.itemModelResolver
+            .updateForTopItem(stackState, main, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, animatable.level(), animatable, 0);
+         renderState.addGeckolibData(GirlRenderData.WEAPON_STACK_STATE, stackState);
+      }
+
+      ItemStack offhand = animatable.getItemBySlot(EquipmentSlot.OFFHAND);
+      if (!offhand.isEmpty()) {
+         ItemStackRenderState offhandState = new ItemStackRenderState();
+         this.itemModelResolver
+            .updateForTopItem(offhandState, offhand, ItemDisplayContext.THIRD_PERSON_LEFT_HAND, animatable.level(), animatable, 0);
+         renderState.addGeckolibData(GirlRenderData.OFFHAND_STACK_STATE, offhandState);
+      }
    }
 
    @Override
@@ -55,26 +68,43 @@ public final class GirlWeaponGeoLayer extends GeoRenderLayer<SceneGirlEntity, Vo
       }
 
       LivingEntityRenderState renderState = renderPassInfo.renderState();
-      ItemStackRenderState stackState = renderState.getGeckolibData(GirlRenderData.WEAPON_STACK_STATE);
-      if (stackState == null) {
-         return;
+      ItemStackRenderState mainState = renderState.getGeckolibData(GirlRenderData.WEAPON_STACK_STATE);
+      if (mainState != null) {
+         renderPassInfo.model()
+            .getBone(RIGHT_BONE)
+            .ifPresent(bone -> consumer.accept(bone, (pass, renderedBone, renderTasks) -> {
+               PoseStack poseStack = pass.poseStack();
+               poseStack.pushPose();
+               mainState.submit(poseStack, renderTasks, pass.packedLight(), OverlayTexture.NO_OVERLAY, renderState.outlineColor);
+               poseStack.popPose();
+            }));
       }
 
-      renderPassInfo.model()
-         .getBone(BONE)
-         .ifPresent(bone -> consumer.accept(bone, (pass, renderedBone, renderTasks) -> {
+      ItemStackRenderState offState = renderState.getGeckolibData(GirlRenderData.OFFHAND_STACK_STATE);
+      if (offState != null) {
+         var offBone = renderPassInfo.model().getBone(OFFHAND_BONE);
+         if (offBone.isEmpty()) {
+            offBone = renderPassInfo.model().getBone(OFFHAND_FALLBACK_BONE);
+         }
+         offBone.ifPresent(bone -> consumer.accept(bone, (pass, renderedBone, renderTasks) -> {
             PoseStack poseStack = pass.poseStack();
             poseStack.pushPose();
-            stackState.submit(poseStack, renderTasks, pass.packedLight(), OverlayTexture.NO_OVERLAY, renderState.outlineColor);
+            offState.submit(poseStack, renderTasks, pass.packedLight(), OverlayTexture.NO_OVERLAY, renderState.outlineColor);
             poseStack.popPose();
          }));
+      }
    }
 
-   private static ItemStack weaponFor(SceneGirlEntity jenny) {
-      return switch (jenny.resolvedActivity()) {
-         case COMBAT_MELEE -> jenny.getItemBySlot(EquipmentSlot.MAINHAND);
-         case COMBAT_BOW -> jenny.getItemBySlot(EquipmentSlot.OFFHAND);
-         default -> ItemStack.EMPTY;
-      };
+   private static ItemStack mainHandFor(SceneGirlEntity girl) {
+      if (girl.resolvedActivity() == GirlActivity.WORKING) {
+         ItemStack work = girl.trackedWorkItem();
+         if (!work.isEmpty()) {
+            return work;
+         }
+      }
+      if (girl.resolvedActivity() == GirlActivity.COMBAT_BOW) {
+         return ItemStack.EMPTY;
+      }
+      return girl.getItemBySlot(EquipmentSlot.MAINHAND);
    }
 }

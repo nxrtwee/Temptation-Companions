@@ -171,9 +171,23 @@ public final class SexmodCommands {
                }
             }));
 
+      LiteralArgumentBuilder<CommandSourceStack> testCmd = Commands.literal("test");
+      for (String suite : com.nxrtweetg.sexmod.girls.ai.test.GirlAiTestSuite.SUITE_NAMES) {
+         LiteralArgumentBuilder<CommandSourceStack> suiteNode = Commands.literal(suite)
+            .executes(context -> com.nxrtweetg.sexmod.girls.ai.test.GirlAiTestSuite.run(context.getSource().getPlayerOrException(), suite, "jenny"));
+         if (!"cleanup".equals(suite)) {
+            for (String character : ModEntities.all().keySet()) {
+               suiteNode = suiteNode.then(Commands.literal(character)
+                  .executes(context -> com.nxrtweetg.sexmod.girls.ai.test.GirlAiTestSuite.run(context.getSource().getPlayerOrException(), suite, character)));
+            }
+         }
+         testCmd = testCmd.then(suiteNode);
+      }
+
       dispatcher.register(
          Commands.literal("sexmod")
             .then(spawn)
+            .then(testCmd)
             .then(structure)
             .then(locateCmd)
             .then(sethome)
