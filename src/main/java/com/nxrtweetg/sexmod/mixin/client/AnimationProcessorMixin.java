@@ -18,7 +18,7 @@ import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.model.GeoModel;
 
 /**
- * Restores the clean-slate-per-frame contract in GeckoLib 4.9.3: resets every bone to its model
+ * Restores the clean-slate-per-frame contract in GeckoLib 4.8.5: resets every bone to its model
  * pose before tickAnimation writes the animated values (preventing exponential accumulation of
  * head rotation / scale across frames) and clamps negative transition blend progress at zero.
  */
@@ -30,8 +30,13 @@ public abstract class AnimationProcessorMixin {
 
    @Inject(method = "tickAnimation", at = @At("HEAD"), remap = false)
    private void sexmod$resetBonesToModelPose(
-      GeoAnimatable animatable, GeoModel<?> model, AnimatableManager<?> animatableManager,
-      double animTime, AnimationState<?> event, boolean crashWhenMissed, CallbackInfo ci
+      GeoAnimatable animatable,
+      GeoModel<?> model,
+      AnimatableManager<?> animatableManager,
+      double animTime,
+      AnimationState<?> event,
+      boolean crashWhenMissed,
+      CallbackInfo ci
    ) {
       for (GeoBone bone : this.bones.values()) {
          BoneSnapshot initial = bone.getInitialSnapshot();

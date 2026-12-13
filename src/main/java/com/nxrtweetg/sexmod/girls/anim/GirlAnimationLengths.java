@@ -22,7 +22,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
  *
  * <p>Durations the scene machine needs on the server, so this reads the jar through the classpath
  * rather than the {@code ResourceManager}: a dedicated server never loads {@code assets/}, but the
- * files are in the jar either way. Resource packs are deliberately not consulted — a pack that
+ * files are in the jar either way. Resource packs are deliberately not consulted вЂ” a pack that
  * retimes an animation would desync the server's phase clock from what it is showing.
  */
 public final class GirlAnimationLengths {

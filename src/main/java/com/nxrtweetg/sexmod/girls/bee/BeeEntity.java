@@ -12,9 +12,9 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -151,11 +151,10 @@ public final class BeeEntity extends SceneGirlEntity {
     */
    @Override
    protected void registerGoals() {
-      this.goalSelector.addGoal(0, new com.nxrtweetg.sexmod.girls.GirlFollowMasterGoal(this));
+      this.goalSelector.addGoal(0, new com.nxrtweetg.sexmod.girls.ai.behavior.GirlFlyingFollowGoal(this));
       this.goalSelector.addGoal(1, new com.nxrtweetg.sexmod.girls.GirlGoHomeGoal(this));
       this.goalSelector.addGoal(1, new PanicGoal(this, 1.25));
       this.goalSelector.addGoal(1, new FloatGoal(this));
-      this.goalSelector.addGoal(2, new LookAtPlayerGoal(this, Player.class, 3.0F, 1.0F));
       this.goalSelector.addGoal(3, new WaterAvoidingRandomFlyingGoal(this, 1.0));
    }
 
@@ -225,6 +224,9 @@ public final class BeeEntity extends SceneGirlEntity {
 
    @Override
    public InteractionResult mobInteract(Player player, InteractionHand hand) {
+      if (player.isShiftKeyDown()) {
+         return super.mobInteract(player, hand);
+      }
       ItemStack held = player.getItemInHand(hand);
       if (this.isTamed() && !this.hasChest() && held.is(Items.CHEST)) {
          this.setHasChest(true);
@@ -283,9 +285,8 @@ public final class BeeEntity extends SceneGirlEntity {
    }
 
    @Override
-   public void addAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
-      TagValueOutput output = TagValueOutput.wrap(tag, this.registryAccess());
-      super.addAdditionalSaveData(tag);
+   protected void addAdditionalSaveData(TagValueOutput output) {
+      super.addAdditionalSaveData(output);
       output.putBoolean("isTamed", this.isTamed());
       output.putBoolean("hasChest", this.hasChest());
       output.putFloat("arousal", this.arousal);
@@ -301,9 +302,8 @@ public final class BeeEntity extends SceneGirlEntity {
    }
 
    @Override
-   public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
-      TagValueInput input = TagValueInput.wrap(tag, this.registryAccess());
-      super.readAdditionalSaveData(tag);
+   protected void readAdditionalSaveData(TagValueInput input) {
+      super.readAdditionalSaveData(input);
       this.setTamed(input.getBooleanOr("isTamed", false));
       this.setHasChest(input.getBooleanOr("hasChest", false));
       this.arousal = input.getFloatOr("arousal", AROUSAL_START);
@@ -496,8 +496,8 @@ public final class BeeEntity extends SceneGirlEntity {
       switch (keyframe) {
          case "resetCumPercentage":
             // Her intro take has no openSexUI cue, so this is where the meter appears as well as resets.
-            com.nxrtweetg.sexmod.SexmodClientHooks.showHornyMeter(true);
-            com.nxrtweetg.sexmod.SexmodClientHooks.resetHornyMeter();
+            com.nxrtweetg.sexmod.girls.scene.GirlSceneClientHooks.showHornyMeter(true);
+            com.nxrtweetg.sexmod.girls.scene.GirlSceneClientHooks.resetHornyMeter();
             return true;
          case "sex_startMSG1":
             this.playSoundVariant("misc.pounding.pounding", 36, 1.0F);
@@ -519,7 +519,7 @@ public final class BeeEntity extends SceneGirlEntity {
    /** Only the client whose scene this is may fill the meter; a bystander watching must not. */
    private void addMeter(double amount) {
       if (this.isSceneOwnedByLocalPlayer()) {
-         com.nxrtweetg.sexmod.SexmodClientHooks.addHornyMeter(amount);
+         com.nxrtweetg.sexmod.girls.scene.GirlSceneClientHooks.addHornyMeter(amount);
       }
    }
 }

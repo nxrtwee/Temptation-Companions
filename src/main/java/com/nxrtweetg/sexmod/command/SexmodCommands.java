@@ -12,6 +12,8 @@ import com.nxrtweetg.sexmod.girls.scene.GirlSceneAction;
 import com.nxrtweetg.sexmod.home.GirlHomeRegion;
 import com.nxrtweetg.sexmod.home.SexmodHomeData;
 import com.nxrtweetg.sexmod.network.SexmodNetworking;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
@@ -19,9 +21,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.EntityType;
-import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 
 public final class SexmodCommands {
    private static final SimpleCommandExceptionType INVALID_ACTION = new SimpleCommandExceptionType(
@@ -34,7 +34,7 @@ public final class SexmodCommands {
    }
 
    public static void register() {
-      CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> register(dispatcher));
+      CommandRegistrationCallback.EVENT.register((CommandRegistrationCallback)(dispatcher, registryAccess, environment) -> register(dispatcher));
    }
 
    private static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
@@ -170,9 +170,23 @@ public final class SexmodCommands {
                }
             }));
 
+      LiteralArgumentBuilder<CommandSourceStack> testCmd = Commands.literal("test");
+      for (String suite : com.nxrtweetg.sexmod.girls.ai.test.GirlAiTestSuite.SUITE_NAMES) {
+         LiteralArgumentBuilder<CommandSourceStack> suiteNode = Commands.literal(suite)
+            .executes(context -> com.nxrtweetg.sexmod.girls.ai.test.GirlAiTestSuite.run(context.getSource().getPlayerOrException(), suite, "jenny"));
+         if (!"cleanup".equals(suite)) {
+            for (String character : ModEntities.all().keySet()) {
+               suiteNode = suiteNode.then(Commands.literal(character)
+                  .executes(context -> com.nxrtweetg.sexmod.girls.ai.test.GirlAiTestSuite.run(context.getSource().getPlayerOrException(), suite, character)));
+            }
+         }
+         testCmd = testCmd.then(suiteNode);
+      }
+
       dispatcher.register(
          Commands.literal("sexmod")
             .then(spawn)
+            .then(testCmd)
             .then(structure)
             .then(locateCmd)
             .then(sethome)
@@ -218,7 +232,7 @@ public final class SexmodCommands {
       ServerPlayer player = source.getPlayerOrException();
       ServerLevel level = player.serverLevel();
       EntityType<? extends SceneGirlEntity> type = ModEntities.all().get(character);
-      SceneGirlEntity girl = type.create(level, null, player.blockPosition(), MobSpawnType.COMMAND, false, false);
+      SceneGirlEntity girl = type.create(level);
       if (girl == null) {
          return 0;
       }

@@ -102,7 +102,7 @@ public final class ManglelieEntity extends SceneGirlEntity {
    }
 
    @Override
-   public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+   public boolean hurt(DamageSource source, float amount) {
       return super.hurt(source, amount);
    }
 

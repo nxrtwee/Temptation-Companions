@@ -121,9 +121,8 @@ public final class GoblinEntity extends SceneGirlEntity {
    }
 
    @Override
-   public void addAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
-      TagValueOutput output = TagValueOutput.wrap(tag, this.registryAccess());
-      super.addAdditionalSaveData(tag);
+   protected void addAdditionalSaveData(TagValueOutput output) {
+      super.addAdditionalSaveData(output);
       output.putInt("skinColor", this.skinColorIndex());
       output.putInt("hairColor", this.hairColorIndex());
       output.putInt("eyeColor", this.eyeColorIndex());
@@ -132,9 +131,8 @@ public final class GoblinEntity extends SceneGirlEntity {
    }
 
    @Override
-   public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
-      TagValueInput input = TagValueInput.wrap(tag, this.registryAccess());
-      super.readAdditionalSaveData(tag);
+   protected void readAdditionalSaveData(TagValueInput input) {
+      super.readAdditionalSaveData(input);
       this.setSkinColorIndex(input.getIntOr("skinColor", this.skinColorIndex()));
       this.setHairColorIndex(input.getIntOr("hairColor", this.hairColorIndex()));
       this.setEyeColorIndex(input.getIntOr("eyeColor", this.eyeColorIndex()));

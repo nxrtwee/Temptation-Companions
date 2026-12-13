@@ -5,13 +5,12 @@
   "client": [
     "AnimationProcessorMixin",
     "CameraMixin",
-    "EntityTurnMixin",
+    "EntityRenderDispatcherMixin",
     "GeckoLibCacheMixin",
     "ItemInHandRendererMixin",
     "KeyboardInputMixin",
     "MathParserMixin",
-    "MinecraftMixin",
-    "OptionsMixin"
+    "MinecraftMixin"
   ],
   "injectors": {
     "defaultRequire": 1

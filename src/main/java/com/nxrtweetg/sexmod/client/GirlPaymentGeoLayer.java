@@ -40,7 +40,14 @@ public final class GirlPaymentGeoLayer extends GeoRenderLayer<SceneGirlEntity> {
       float partialTick, int packedLight, int packedOverlay
    ) {
       int amount = animatable.trackedPaymentAmount();
-      if (amount <= 0 || animatable.trackedScenePhase() != GirlScenePhase.PAYMENT) {
+      if (amount <= 0) {
+         return;
+      }
+
+      // The tracked amount stays positive until the whole scene resets, but the offer is only on
+      // the table during the payment phase - afterwards the item would keep floating at the bone's
+      // parked position for the rest of the scene.
+      if (animatable.trackedScenePhase() != GirlScenePhase.PAYMENT) {
          return;
       }
 
@@ -50,10 +57,9 @@ public final class GirlPaymentGeoLayer extends GeoRenderLayer<SceneGirlEntity> {
          return;
       }
 
+      ItemStack stack = new ItemStack(payment.item());
       poseStack.pushPose();
       GirlEntityRenderer.prepMatrixToBone(poseStack, bone);
-      // prepMatrixForBone cancels out the bone's pivot; translate to pivot so the item sits on
-      // the animated hand position instead of 11+ blocks away in cube space.
       RenderUtil.translateToPivotPoint(poseStack, bone);
       for (int i = 0; i < amount; i++) {
          poseStack.pushPose();
@@ -62,7 +68,7 @@ public final class GirlPaymentGeoLayer extends GeoRenderLayer<SceneGirlEntity> {
          poseStack.mulPose(com.mojang.math.Axis.ZP.rotationDegrees((i - (amount - 1) / 2.0F) * -15.0F));
          poseStack.scale(SCALE, SCALE, SCALE);
          Minecraft.getInstance().getItemRenderer().renderStatic(
-            animatable, new ItemStack(payment.item()), ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, false,
+            animatable, stack, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, false,
             poseStack, bufferSource, animatable.level(), packedLight, OverlayTexture.NO_OVERLAY, 0
          );
          poseStack.popPose();

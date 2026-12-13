@@ -41,6 +41,14 @@ final class BoneColorVertexConsumer implements VertexConsumer {
    }
 
    @Override
+   public void addVertex(
+      float x, float y, float z, int argb, float u, float v, int packedOverlay, int packedLight,
+      float normalX, float normalY, float normalZ
+   ) {
+      this.delegate.addVertex(x, y, z, this.color, u, v, packedOverlay, packedLight, normalX, normalY, normalZ);
+   }
+
+   @Override
    public VertexConsumer setUv(float u, float v) {
       return this.delegate.setUv(u, v);
    }

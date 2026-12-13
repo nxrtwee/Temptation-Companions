@@ -11,8 +11,10 @@ import com.nxrtweetg.sexmod.girls.scene.GirlBedTable;
 import com.nxrtweetg.sexmod.girls.scene.GirlCustomPhase;
 import com.nxrtweetg.sexmod.girls.scene.GirlEdgeApproach;
 import com.nxrtweetg.sexmod.girls.scene.GirlSceneAction;
+import com.nxrtweetg.sexmod.girls.scene.GirlSceneClientHooks;
 import com.nxrtweetg.sexmod.girls.scene.GirlSceneKeyframe;
 import com.nxrtweetg.sexmod.girls.scene.GirlSceneStarter;
+import com.nxrtweetg.sexmod.girls.scene.GirlSceneStateSpec;
 import com.nxrtweetg.sexmod.girls.scene.GirlScenePhase;
 import com.nxrtweetg.sexmod.girls.state.GirlActivity;
 import com.nxrtweetg.sexmod.girls.state.GirlAnimationParameter;
@@ -26,7 +28,6 @@ import java.util.UUID;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
-import com.nxrtweetg.sexmod.SexmodClientHooks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.locale.Language;
@@ -48,38 +49,37 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Entity.RemovalReason;
+import net.minecraft.world.entity.RelativeMovement;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager.ControllerRegistrar;
 import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.animation.AnimatableManager.ControllerRegistrar;
 import software.bernie.geckolib.animation.keyframe.event.SoundKeyframeEvent;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
    private static final int PAYMENT_AUTO_FINISH_TICKS = 184;
    /** The original glides her to the player over this many ticks rather than pathfinding to him. */
-   private static final int APPROACH_GLIDE_TICKS = 40;
+   private static final int APPROACH_GLIDE_TICKS = 60;
    /** How far forward the original walks the player when an approach starts (the {@code dc} handler). */
    private static final double APPROACH_PLAYER_NUDGE = 0.35;
-   /**
-    * How many ticks before a camera cut the server fires the fade signal.
-    *
-    * <p>Only the two cuts where the scene camera switches on or off get a fade now. The original has no
-    * blackout at all: it teleports the player once and the camera never moves again, so every fade we
-    * used to run mid-scene was covering a teleport of our own. Those teleports are gone - the layout is
-    * built off the same stored origin she walked to - so the fades that hid them were the only thing
-    * left to see.
-    */
    private int fadeLeadTicks() {
       return com.nxrtweetg.sexmod.config.SexmodConfig.getFadeLeadTicks();
    }
+
+   private int fadeBlackoutHoldTicks() {
+      return Math.min(this.fadeLeadTicks(), Math.max(12, com.nxrtweetg.sexmod.config.SexmodConfig.getFadeDurationTicks() + 8));
+   }
+
    /**
     * The original's hardcoded sit-down length ({@code el.q(): al = 109}), used only if a character's
     * own take carries no {@code animation_length}.
@@ -115,7 +115,7 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
     * touches navigation in between.
     */
    private static final int[] WALK_REPATH_TICKS = {30, 60, 90, 120};
-   private static final double WALK_TO_BED_SPEED = 0.35;
+   private static final double WALK_TO_BED_SPEED = 0.48;
    /** Prefix the owning client sends a structural keyframe under, on the shared scene-input channel. */
    public static final String KEYFRAME_INPUT_PREFIX = "kf:";
    private static final EntityDataAccessor<String> TRACKED_ACTIVE_ACTION = SynchedEntityData.defineId(SceneGirlEntity.class, EntityDataSerializers.STRING);
@@ -136,7 +136,7 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
    private static final EntityDataAccessor<Integer> TRACKED_SCENE_TUNE_VERTICAL = SynchedEntityData.defineId(SceneGirlEntity.class, EntityDataSerializers.INT);
    private static final EntityDataAccessor<Boolean> TRACKED_SCENE_FROZEN = SynchedEntityData.defineId(SceneGirlEntity.class, EntityDataSerializers.BOOLEAN);
    /** Monotonically incrementing counter. Each increment signals the client to trigger a
-    *  fade overlay. The client compares against its last seen value — if it changed, fade.
+    *  fade overlay. The client compares against its last seen value вЂ” if it changed, fade.
     *  Using an INT instead of a boolean so a set/sync/clear in one tick is never lost
     *  (SynchedEntityData sends the final value per tick, so a boolean would always arrive as false). */
    private static final EntityDataAccessor<Integer> TRACKED_FADE_SIGNAL = SynchedEntityData.defineId(SceneGirlEntity.class, EntityDataSerializers.INT);
@@ -154,6 +154,8 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
    /** Which custom (non-{@link GirlSceneAction}) interaction owns her, or "" for none. */
    private static final EntityDataAccessor<String> TRACKED_CUSTOM_ACTION = SynchedEntityData.defineId(SceneGirlEntity.class, EntityDataSerializers.STRING);
    private static final EntityDataAccessor<String> TRACKED_CUSTOM_PHASE = SynchedEntityData.defineId(SceneGirlEntity.class, EntityDataSerializers.STRING);
+   private static final EntityDataAccessor<Boolean> TRACKED_CAMERA_CUE = SynchedEntityData.defineId(SceneGirlEntity.class, EntityDataSerializers.BOOLEAN);
+   private static final EntityDataAccessor<Boolean> TRACKED_HAS_BED_ANCHOR = SynchedEntityData.defineId(SceneGirlEntity.class, EntityDataSerializers.BOOLEAN);
    protected GirlSceneAction activeAction;
    protected GirlScenePhase scenePhase = GirlScenePhase.IDLE;
    protected int climaxTicks;
@@ -195,8 +197,15 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
    private double sceneTuneSide;
    private double sceneTuneVertical;
    private boolean sceneFrozen;
-   /** Incremented by server to signal an imminent snapTo transition; client triggers fade on change. */
+   /** Incremented by server before phase cuts and on blackScreen cues; client triggers fade on change. */
    private int fadeSignalCounter;
+   private boolean approachFadeFired;
+   private boolean paymentFadeFired;
+   private boolean waitingFadeFired;
+   private boolean introFadeFired;
+   private boolean climaxFadeFired;
+   private int approachFadeTicks;
+   private int waitingFadeTicks;
    /** Incremented whenever the beat has to restart from frame 0 on the viewers. */
    private int beatResetCounter;
    /**
@@ -205,19 +214,19 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
     * releasing it lets the current beat play out instead of cutting it off mid-motion.
     */
    protected boolean paceHeld;
-   private boolean approachFadeFired;
-   private boolean paymentFadeFired;
-   private boolean waitingFadeFired;
-   private boolean introFadeFired;
-   private boolean climaxFadeFired;
-   private boolean customApproachFadeFired;
-   /**
-    * Ticks since that fade started. The original bound the player and then waited a fixed 20 ticks
-    * before it moved anybody ({@code t(): af = 20} -> {@code u(): U()}), which is what keeps the screen
-    * black over the teleport; a distance ring alone lets a player who is already at the bed see her
-    * jump into the pose.
-    */
-   private int waitingFadeTicks;
+   /** Standing-scene origin captured once on entry so phase switches never re-anchor off a moved player. */
+   private Vec3 sceneOriginPos;
+   /** Whether a keyframe-triggered camera cut (e.g. {@code boobjob_camera}) has activated in this scene. */
+   private boolean cameraCueActive;
+   /** Client-side immediate latch for {@code boobjob_camera} before the server sync tick arrives. */
+   private boolean clientCameraCueOverride;
+   /** True once initial partner yaw/pitch was applied; avoids snapping look again across phases. */
+   private boolean partnerCameraLookInitialized;
+   private int clientWaitingTicks;
+
+   protected int clientWaitingTicks() {
+      return this.clientWaitingTicks;
+   }
    /** Client-side only: the last {@link #TRACKED_BEAT_RESET} value the action controller acted on. */
    private int lastSeenBeatReset;
    /** Server-side counter for the custom-interaction machine, in the same role as {@code sceneTicks}. */
@@ -286,6 +295,8 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
       builder.define(TRACKED_BEAT_RESET, 0);
       builder.define(TRACKED_CUSTOM_ACTION, "");
       builder.define(TRACKED_CUSTOM_PHASE, GirlCustomPhase.IDLE.id());
+      builder.define(TRACKED_CAMERA_CUE, false);
+      builder.define(TRACKED_HAS_BED_ANCHOR, false);
    }
 
    public void beginInteraction(ServerPlayer player, GirlSceneAction action) {
@@ -293,6 +304,10 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
       this.climaxTicks = 0;
       this.sceneTicks = 0;
       this.thrustTicks = 0;
+      this.sceneOriginPos = null;
+      this.cameraCueActive = false;
+      this.clientCameraCueOverride = false;
+      this.partnerCameraLookInitialized = false;
       this.paceHeld = false;
       this.sceneFrozen = false;
       this.approachFadeFired = false;
@@ -300,10 +315,9 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
       this.waitingFadeFired = false;
       this.introFadeFired = false;
       this.climaxFadeFired = false;
-      this.customApproachFadeFired = false;
+      this.approachFadeTicks = 0;
       this.waitingFadeTicks = 0;
       this.queuedActionAfterStrip = null;
-      this.loadSceneTune(action);
       this.coreState().setShouldGetDamage(false);
       this.stripTargetModel = action == GirlSceneAction.STRIP ? (this.coreState().currentModel() == 0 ? 1 : 0) : this.coreState().currentModel();
       GirlSceneStarter.beginOffer(this, player, action);
@@ -312,12 +326,20 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
          this.scenePhase = GirlScenePhase.WALKING;
          this.sceneApproachTarget = null;
          this.repathToBed(this.requireSceneBedStandPos(), true);
+      } else if (this.skipsApproachPhase(action)) {
+         this.fadeSignalCounter++;
+         this.approachFadeFired = true;
+         this.coreState().setTargetYaw(Mth.wrapDegrees(player.getYRot() + 180.0F));
+         this.holdSceneYaw();
+         this.finishPaymentPhase(player);
+         return;
       } else {
          this.scenePhase = GirlScenePhase.APPROACH;
          this.sceneApproachTarget = player.position().add(horizontalForward(player.getYRot()));
          this.startApproachFacing(player);
       }
 
+      this.loadSceneTune(action);
       this.applyActionAnimationFlags(action, this.scenePhase);
       this.syncTrackedState();
    }
@@ -329,6 +351,10 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
     * For bed scenes, if the character has no payment phase or if the scene is an "all scenes" extension,
     * walking up to the player just to immediately turn around and walk to the bed is redundant.
     */
+   protected boolean skipsApproachPhase(GirlSceneAction action) {
+      return false;
+   }
+
    public boolean shouldSkipApproachToBed(GirlSceneAction action) {
       if (!this.requiresBed(action)) {
          return false;
@@ -386,6 +412,21 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
       return this.sceneBedFootPos != null || this.sceneFloorCenter != null;
    }
 
+   /** Whether breaking {@code pos}/{@code state} would destroy the bed currently used by this girl's scene. */
+   public boolean isProtectingBedAt(BlockPos pos, BlockState state) {
+      if (!this.hasBuiltInScene() || (this.sceneBedPos == null && this.sceneBedFootPos == null)) {
+         return false;
+      }
+      if (pos.equals(this.sceneBedPos) || pos.equals(this.sceneBedFootPos)) {
+         return true;
+      }
+      if (state.getBlock() instanceof BedBlock) {
+         BlockPos connected = pos.relative(BedBlock.getConnectedDirection(state));
+         return connected.equals(this.sceneBedPos) || connected.equals(this.sceneBedFootPos);
+      }
+      return false;
+   }
+
    /**
     * Whether right-clicking her opens the interaction menu at all. The girls who sell scenes do; one who
     * starts her own has no menu in the original either - {@code fn} implements neither
@@ -438,9 +479,17 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
       this.thrustTicks = 0;
       this.paceHeld = false;
       this.sceneFrozen = false;
+      this.sceneOriginPos = null;
+      this.cameraCueActive = false;
+      this.clientCameraCueOverride = false;
+      this.partnerCameraLookInitialized = false;
+      this.approachFadeFired = false;
+      this.paymentFadeFired = false;
       this.waitingFadeFired = false;
-      this.waitingFadeTicks = 0;
+      this.introFadeFired = false;
       this.climaxFadeFired = false;
+      this.approachFadeTicks = 0;
+      this.waitingFadeTicks = 0;
       this.queuedActionAfterStrip = null;
       this.sceneApproachTarget = null;
       this.loadSceneTune(action);
@@ -451,17 +500,24 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
       // WAITING poses her and leaves him to close the distance himself, and so does the positioning take
       // that leads into it - the original's STARTDOGGY goes down on the spot with nobody bound yet. Every
       // other phase has them both in place from the first tick.
-      if (phase != GirlScenePhase.WAITING && !(phase == GirlScenePhase.POSITIONING && this.waitsForPlayerApproach(action))) {
+      if (phase != GirlScenePhase.WAITING
+         && !(phase == GirlScenePhase.POSITIONING && this.waitsForPlayerApproach(action))
+         && GirlSceneStateSpec.meta(action, phase, this.coreState().playerIsThrusting()).hasPlayer()) {
          this.alignSceneParticipants(player);
       }
 
-      // she teleports onto her own layout, and the client should not see the jump
-      this.fadeSignalCounter++;
       this.applyActionAnimationFlags(action, phase);
       this.syncTrackedState();
    }
 
    public InteractionResult mobInteract(Player player, InteractionHand hand) {
+      if (player.isShiftKeyDown()) {
+         if (player instanceof ServerPlayer serverPlayer && hand == InteractionHand.MAIN_HAND) {
+            this.openEquipmentScreen(serverPlayer);
+         }
+         return InteractionResult.SUCCESS;
+      }
+
       ItemStack held = player.getItemInHand(hand);
       if (this.defersInteractionToServer(held)) {
          return InteractionResult.PASS;
@@ -567,6 +623,41 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
       return (Float)this.getEntityData().get(TRACKED_SCENE_YAW);
    }
 
+   public boolean trackedCameraCueActive() {
+      return this.clientCameraCueOverride || (Boolean)this.getEntityData().get(TRACKED_CAMERA_CUE);
+   }
+
+   public boolean trackedHasBedAnchor() {
+      return (Boolean)this.getEntityData().get(TRACKED_HAS_BED_ANCHOR);
+   }
+
+   /** Exact 1.12.2 first-person camera eye world position for scenes not mounted on {@code boyCam}. */
+   public Optional<Vec3> firstPersonSceneCameraPos(float partialTick, double playerEyeHeight) {
+      return this.firstPersonSceneCameraAnchor(partialTick, playerEyeHeight).map(GirlSceneStateSpec.PlayerAnchor::position);
+   }
+
+   /** Exact 1.12.2 first-person camera eye anchor (position, yaw, pitch) for the active scene. */
+   public Optional<GirlSceneStateSpec.PlayerAnchor> firstPersonSceneCameraAnchor(float partialTick, double playerEyeHeight) {
+      GirlSceneAction action = this.resolvedActiveAction();
+      GirlScenePhase phase = this.resolvedScenePhase();
+      if (action == null || phase == GirlScenePhase.IDLE) {
+         return Optional.empty();
+      }
+      boolean hasBed = this.level().isClientSide() ? this.trackedHasBedAnchor() : this.hasSceneAnchor();
+      float yaw = this.level().isClientSide() ? this.trackedSceneYaw() : this.coreState().targetYaw();
+      return GirlSceneStateSpec.firstPersonCameraAnchor(
+         this.characterId(),
+         action,
+         phase,
+         this.resolvedThrusting(),
+         this.trackedCameraCueActive(),
+         hasBed,
+         this.getPosition(partialTick),
+         yaw,
+         playerEyeHeight
+      );
+   }
+
    @Override
    public void resetScene() {
       // before the super call, which forgets who she was busy with - the partner's gravity is restored
@@ -579,12 +670,16 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
       this.climaxTicks = 0;
       this.sceneTicks = 0;
       this.thrustTicks = 0;
+      this.sceneOriginPos = null;
+      this.cameraCueActive = false;
+      this.clientCameraCueOverride = false;
+      this.partnerCameraLookInitialized = false;
       this.approachFadeFired = false;
       this.paymentFadeFired = false;
       this.waitingFadeFired = false;
       this.introFadeFired = false;
       this.climaxFadeFired = false;
-      this.customApproachFadeFired = false;
+      this.approachFadeTicks = 0;
       this.waitingFadeTicks = 0;
       this.queuedActionAfterStrip = null;
       this.clearSceneBedAnchor();
@@ -620,7 +715,8 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
       // she walks to the bed on her own feet, so AI and navigation must survive that phase; the
       // APPROACH glide moves her by setPos and needs AI off but its position left alone
       boolean walking = builtInScene && this.isWalkingSceneParticipant() || customScene && this.isCustomWalkingParticipant();
-      boolean gliding = builtInScene && this.scenePhase == GirlScenePhase.APPROACH;
+      boolean gliding = (builtInScene && this.resolvedScenePhase() == GirlScenePhase.APPROACH)
+         || (!this.customActionId().isEmpty() && this.customPhase() == GirlCustomPhase.APPROACH);
       this.setNoAi(flag && !walking);
       super.tick();
       if (!this.spawnStateInitialized) {
@@ -632,6 +728,32 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
          this.setDeltaMovement(0.0, 0.0, 0.0);
          this.setZza(0.0F);
          this.setXxa(0.0F);
+      }
+
+      if (this.level().isClientSide()) {
+         GirlScenePhase clientPhase = this.resolvedScenePhase();
+         this.clientWaitingTicks = clientPhase == GirlScenePhase.WAITING ? this.clientWaitingTicks + 1 : 0;
+         if (!builtInScene || (clientPhase != GirlScenePhase.INTRO && clientPhase != GirlScenePhase.ACTIVE)) {
+            this.clientCameraCueOverride = false;
+         }
+         if (flag && !walking) {
+            float sceneYaw = this.trackedSceneYaw();
+            if (gliding) {
+               this.yBodyRotO = this.yBodyRot;
+               this.yRotO = this.getYRot();
+               this.yHeadRotO = this.yHeadRot;
+               this.xRotO = this.getXRot();
+            } else {
+               this.yBodyRotO = sceneYaw;
+               this.yRotO = sceneYaw;
+               this.yHeadRotO = sceneYaw;
+               this.xRotO = 0.0F;
+            }
+            this.yBodyRot = sceneYaw;
+            this.setYRot(sceneYaw);
+            this.yHeadRot = sceneYaw;
+            this.setXRot(0.0F);
+         }
       }
 
       // Scene phases switch gravity off to pin her on the bed, and vanilla persists NoGravity to NBT.
@@ -663,7 +785,11 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
 
    /** Phases in which Jenny moves under her own navigation instead of being pinned by the scene. */
    private boolean isWalkingSceneParticipant() {
-      return this.scenePhase == GirlScenePhase.WALKING;
+      return this.resolvedScenePhase() == GirlScenePhase.WALKING;
+   }
+
+   public boolean isWalkingScenePhase() {
+      return this.isWalkingSceneParticipant();
    }
 
    /**
@@ -683,9 +809,8 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
    }
 
    @Override
-   public void addAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
-      TagValueOutput output = TagValueOutput.wrap(tag, this.registryAccess());
-      super.addAdditionalSaveData(tag);
+   protected void addAdditionalSaveData(TagValueOutput output) {
+      super.addAdditionalSaveData(output);
       output.putString("JennyTrackedActiveAction", this.activeAction == null ? "" : this.activeAction.legacyId());
       output.putString("JennyScenePhase", this.scenePhase.id());
       output.putBoolean("JennySceneFrozen", this.sceneFrozen);
@@ -719,9 +844,8 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
    }
 
    @Override
-   public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
-      TagValueInput input = TagValueInput.wrap(tag, this.registryAccess());
-      super.readAdditionalSaveData(tag);
+   protected void readAdditionalSaveData(TagValueInput input) {
+      super.readAdditionalSaveData(input);
       input.getString("JennyTrackedActiveAction")
          .ifPresent(s -> this.activeAction = s.isEmpty() ? null : GirlSceneAction.fromLegacyId(s).orElse(null));
       input.getString("JennyScenePhase").ifPresent(s -> this.scenePhase = GirlScenePhase.fromId(s));
@@ -782,7 +906,15 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
          // the client only sends this on a full arousal meter, matching the original's jump-to-finish
          this.scenePhase = GirlScenePhase.CLIMAX;
          this.climaxTicks = this.climaxWatchdogTicks();
+         this.climaxFadeFired = false;
+         this.fadeSignalCounter++;
          this.coreState().setPlayerIsCumming(true);
+         this.prepareSceneLayout(player, this.activeAction);
+         if (this.activeAction == GirlSceneAction.BLOWJOB || this.activeAction == GirlSceneAction.BOOBJOB) {
+            this.alignSceneParticipants(player);
+         } else {
+            this.ensureInitialSceneLook(player);
+         }
          this.applyActionAnimationFlags(this.activeAction, GirlScenePhase.CLIMAX);
          this.syncTrackedState();
       } else if (this.scenePhase != GirlScenePhase.CLIMAX) {
@@ -814,12 +946,14 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
                this.thrustTicks = this.scenePhase == GirlScenePhase.INTRO ? this.introAnimationTicks() : this.thrustDurationTicks();
                if (this.scenePhase == GirlScenePhase.INTRO) {
                   this.sceneTicks = 0;
-                  this.introFadeFired = false;
                }
                this.beatResetCounter++;
             }
             if (this.activeAction == GirlSceneAction.STRIP) {
                this.coreState().setCurrentModel(0);
+            }
+            if (startsNewBeat && this.activeAction == GirlSceneAction.BOOBJOB) {
+               this.alignSceneParticipants(player);
             }
 
             this.applyActionAnimationFlags(this.activeAction, this.scenePhase);
@@ -840,7 +974,6 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
 
    public void forceResetFromOwner(ServerPlayer player) {
       if (this.coreState().activePlayerId() != null && this.coreState().activePlayerId().equals(player.getUUID())) {
-         this.fadeSignalCounter++;
          this.resetScene();
          player.displayClientMessage(Component.literal("Jenny scene reset."), false);
       } else {
@@ -936,7 +1069,7 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
       );
       controllers.add(
          new GirlAnimationController<SceneGirlEntity>(this, "movement", 5, state -> {
-            boolean moving = state.isMoving();
+            boolean moving = Math.abs(this.xo - this.getX()) + Math.abs(this.zo - this.getZ()) > 0.005;
             if (moving) {
                double dx = this.getX() - this.xo;
                double dz = this.getZ() - this.zo;
@@ -959,9 +1092,18 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
             boolean flag = this.consumeBeatReset(state.getController());
             RawAnimation rawanimation = this.selectActionAnimation();
             this.applyTakeTransition(state.getController(), rawanimation, flag);
-            state.getController().setAnimationSpeed(
-               (this.activeAction == GirlSceneAction.PRONE_DOGGY && this.resolvedThrusting()) ? 1.35 : 1.0
-            );
+            double actionSpeed = 1.0;
+            if (this.resolvedScenePhase() == GirlScenePhase.APPROACH
+               && this.customActionId().isEmpty()
+               && rawanimation == this.animation(GirlAnimationRole.WALK)) {
+               double dx = this.getX() - this.xo;
+               double dz = this.getZ() - this.zo;
+               double disp = Math.sqrt(dx * dx + dz * dz);
+               if (disp > 0.01) {
+                  actionSpeed = Math.clamp(disp / 0.11, 0.75, 1.35);
+               }
+            }
+            state.getController().setAnimationSpeed(actionSpeed);
             return state.setAndContinue(rawanimation);
          })
             .setSoundKeyframeHandler(this::handleSoundKeyframe)
@@ -973,27 +1115,43 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
     * {@code transitionLengthTicks} from the scene state every frame. A flat value made the intros and
     * climaxes ease in when they are meant to snap, and cut the long loops over too fast.
     *
-    * @param restarted whether the beat reset just dropped the controller. A blend needs a pose to blend
-    *     out of, and a dropped controller has none: GeckoLib then eases out of the model's bind pose
-    *     instead ({@code AnimationProcessor.findResetPointValue}), which showed up as her snapping
-    *     upright for two or three frames on every single thrust. A restarted beat is meant to be
-    *     instant anyway, so it gets no blend at all.
+    * @param restarted whether the beat reset just rewound the controller from the live pose.
     */
    private void applyTakeTransition(AnimationController<SceneGirlEntity> controller, RawAnimation animation, boolean restarted) {
       if (animation == null || animation.getAnimationStages().isEmpty()) {
          return;
       }
 
-      int ticks = restarted ? 0 : GirlAnimationRole.transitionTicksFor(animation.getAnimationStages().getFirst().animationName());
-      controller.transitionLength(ticks);
+      String animName = animation.getAnimationStages().getFirst().animationName();
+      int ticks;
+      if (restarted) {
+         boolean hasSource = controller instanceof GirlAnimationController<?> girlController && girlController.hasTransitionSource();
+         ticks = hasSource ? 2 : 0;
+         if (controller instanceof GirlAnimationController<?> girlController) {
+            girlController.latchBeatTransition(ticks > 0 ? animName : null);
+         }
+      } else if (controller instanceof GirlAnimationController<?> girlController && girlController.isBeatTransitionActive(animName)) {
+         // Keep the 2-tick beat rewind blend intact until TRANSITIONING completes; otherwise
+         // overwriting transitionTicks on frame 2 either cuts the blend to 0 or stretches it.
+         return;
+      } else if (this.customActionId().isEmpty() && this.resolvedActiveAction() != null) {
+         ticks = GirlSceneStateSpec.meta(this.resolvedActiveAction(), this.resolvedScenePhase(), this.resolvedThrusting()).transitionTicks();
+      } else {
+         ticks = GirlAnimationRole.transitionTicksFor(animName);
+      }
+      if (controller instanceof GirlAnimationController<?> girlController) {
+         if (girlController.getTransitionTicks() != ticks) {
+            girlController.setTransitionTicks(ticks);
+         }
+      } else {
+         controller.transitionLength(ticks);
+      }
    }
 
    /**
-    * The viewer side of the original's {@code N()}/ResetController pair. Dropping the controller makes
-    * the next {@code setAndContinue} treat the take as brand new, so it starts on frame 0 even when it
-    * is the same animation that was already playing.
-    *
-    * @return whether the controller was dropped this frame, so the caller can suppress its blend.
+    * The viewer side of the original's {@code N()}/ResetController pair. Rewinding preserves the
+    * currently rendered pose as {@code transitionFromPoint}, so frame 0 restarts smoothly without a
+    * bind-pose snap.
     */
    private boolean consumeBeatReset(AnimationController<SceneGirlEntity> controller) {
       int signal = this.getEntityData().get(TRACKED_BEAT_RESET);
@@ -1001,7 +1159,11 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
          return false;
       } else {
          this.lastSeenBeatReset = signal;
-         controller.forceAnimationReset();
+         if (controller instanceof GirlAnimationController<?> girlController) {
+            girlController.rewindPreservingPose();
+         } else {
+            controller.forceAnimationReset();
+         }
          return true;
       }
    }
@@ -1025,7 +1187,9 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
          if (serverplayer == null || !serverplayer.isAlive()) {
             this.resetScene();
          } else if (this.sceneFrozen) {
-            this.alignSceneParticipants(serverplayer);
+            if (GirlSceneStateSpec.meta(this.activeAction, this.scenePhase, this.coreState().playerIsThrusting()).hasPlayer()) {
+               this.pinScenePlayerPosition(serverplayer);
+            }
             this.applyActionAnimationFlags(this.activeAction, this.scenePhase);
             this.syncTrackedState();
          } else if (this.scenePhase == GirlScenePhase.APPROACH) {
@@ -1041,32 +1205,67 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
             double dx = this.getX() - meetingPoint.x;
             double dz = this.getZ() - meetingPoint.z;
             double dist2 = dx * dx + dz * dz;
-            if (!this.approachFadeFired && this.sceneTicks >= APPROACH_GLIDE_TICKS - this.fadeLeadTicks()) {
+
+            int fadeHoldTicks = com.nxrtweetg.sexmod.config.SexmodConfig.isSceneFadeEnabled() ? this.fadeBlackoutHoldTicks() : 0;
+            int fadeStartTick = Math.max(3, APPROACH_GLIDE_TICKS - Math.max(this.fadeLeadTicks(), fadeHoldTicks));
+            if (com.nxrtweetg.sexmod.config.SexmodConfig.isSceneFadeEnabled()
+               && !this.approachFadeFired
+               && this.sceneTicks >= 3
+               && (this.sceneTicks >= fadeStartTick || dist2 <= 0.64)) {
                this.approachFadeFired = true;
+               this.approachFadeTicks = 0;
                this.fadeSignalCounter++;
-               this.syncTrackedState();
+            }
+            if (this.approachFadeFired) {
+               this.approachFadeTicks++;
             }
 
-            boolean arriving = dist2 <= 0.01 || this.sceneTicks >= APPROACH_GLIDE_TICKS;
-            if (arriving) {
+            float playerFacingYaw = Mth.wrapDegrees(playerYaw + 180.0F);
+            boolean closeSettled = dist2 <= 0.49 && (this.approachFadeFired || this.sceneTicks <= 3);
+            boolean arriving = dist2 <= 0.04 || closeSettled || this.sceneTicks >= APPROACH_GLIDE_TICKS;
+            if (arriving && (!com.nxrtweetg.sexmod.config.SexmodConfig.isSceneFadeEnabled() || this.approachFadeTicks >= fadeHoldTicks)) {
                this.getNavigation().stop();
                this.setNoGravity(false);
+               this.setPos(meetingPoint.x, meetingPoint.y, meetingPoint.z);
                this.sceneApproachTarget = null;
-               this.coreState().setTargetYaw(Mth.wrapDegrees(playerYaw + 180.0F));
+               this.paymentFadeFired = false;
+               this.introFadeFired = false;
+               this.coreState().setTargetYaw(playerFacingYaw);
                this.holdSceneYaw();
                if (!this.hasPaymentPhase(this.activeAction)) {
                   this.finishPaymentPhase(serverplayer);
                } else {
                   this.scenePhase = GirlScenePhase.PAYMENT;
                   this.sceneTicks = 0;
+                  this.sceneOriginPos = this.requiresBed(this.activeAction) ? null : this.position();
+                  this.ensureInitialSceneLook(serverplayer);
                }
+            } else if (arriving) {
+               this.getNavigation().stop();
+               this.setDeltaMovement(Vec3.ZERO);
+               float smoothYaw = Mth.rotLerp(0.24F, this.getYRot(), playerFacingYaw);
+               this.coreState().setTargetYaw(smoothYaw);
+               this.setYRot(smoothYaw);
+               this.setYBodyRot(smoothYaw);
+               this.setYHeadRot(smoothYaw);
+               this.setXRot(0.0F);
             } else {
-               int remaining = APPROACH_GLIDE_TICKS - this.sceneTicks;
-               Vec3 step = remaining <= 0 ? meetingPoint : this.position().add(meetingPoint.subtract(this.position()).scale(1.0 / remaining));
-               float travelYaw = (float)(Mth.atan2(meetingPoint.z - this.getZ(), meetingPoint.x - this.getX()) * 180.0 / Math.PI) - 90.0F;
-               this.setYRot(travelYaw);
-               this.setYBodyRot(travelYaw);
-               this.setYHeadRot(travelYaw);
+               double dist = Math.sqrt(dist2);
+               int remaining = Math.max(1, APPROACH_GLIDE_TICKS - this.sceneTicks);
+               double naturalStep = Math.min(dist, Math.max(0.105, Math.min(0.135, dist / remaining)));
+               Vec3 step = dist > 1.0E-4 ? this.position().add(meetingPoint.subtract(this.position()).scale(naturalStep / dist)) : meetingPoint;
+               double adx = meetingPoint.x - this.getX();
+               double adz = meetingPoint.z - this.getZ();
+               float travelYaw = (adx * adx + adz * adz > 0.01)
+                  ? (float)(Mth.atan2(adz, adx) * 180.0 / Math.PI) - 90.0F
+                  : playerFacingYaw;
+               float desiredYaw = dist <= 0.65 ? playerFacingYaw : travelYaw;
+               float smoothYaw = Mth.rotLerp(0.28F, this.getYRot(), desiredYaw);
+               this.coreState().setTargetYaw(smoothYaw);
+               this.setYRot(smoothYaw);
+               this.setYBodyRot(smoothYaw);
+               this.setYHeadRot(smoothYaw);
+               this.setXRot(0.0F);
                this.setPos(step.x, step.y, step.z);
                this.setDeltaMovement(Vec3.ZERO);
             }
@@ -1075,25 +1274,35 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
             this.syncTrackedState();
          } else if (this.scenePhase == GirlScenePhase.PAYMENT) {
             this.sceneTicks++;
+            this.pinScenePlayerPosition(serverplayer);
             int payTotal = this.paymentTicks();
-            if (!this.paymentFadeFired && this.sceneTicks >= payTotal - this.fadeLeadTicks()) {
+            String paymentSuffix = "kobold".equals(this.characterId()) ? "paymentBackpack" : GirlAnimationRole.PAYMENT.suffix();
+            int payDoneTick = GirlAnimationLengths.keyframeTicks(
+               this.animations().namespace(), paymentSuffix, "paymentDone", payTotal
+            );
+            int payTargetTick = Math.min(payTotal, payDoneTick);
+            if (com.nxrtweetg.sexmod.config.SexmodConfig.isSceneFadeEnabled()
+               && !this.paymentFadeFired
+               && this.sceneTicks >= Math.max(0, payTargetTick - this.fadeLeadTicks())) {
                this.paymentFadeFired = true;
                this.fadeSignalCounter++;
-               this.syncTrackedState();
             }
             if (this.sceneTicks >= payTotal) {
                this.finishPaymentPhase(serverplayer);
+            } else {
+               this.syncTrackedState();
             }
          } else if (this.scenePhase == GirlScenePhase.CLIMAX) {
-            if (!this.climaxFadeFired && this.climaxTicks <= this.fadeLeadTicks()) {
+            if (com.nxrtweetg.sexmod.config.SexmodConfig.isSceneFadeEnabled()
+               && !this.climaxFadeFired
+               && this.climaxTicks <= this.fadeLeadTicks()) {
                this.climaxFadeFired = true;
                this.fadeSignalCounter++;
-               this.syncTrackedState();
             }
             if (--this.climaxTicks <= 0) {
                this.finishScene(serverplayer);
             } else {
-               this.alignSceneParticipants(serverplayer);
+               this.pinScenePlayerPosition(serverplayer);
                this.syncTrackedState();
             }
          } else if (this.scenePhase == GirlScenePhase.WAITING) {
@@ -1108,25 +1317,34 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
             double px = serverplayer.getX() - approachTarget.x;
             double pz = serverplayer.getZ() - approachTarget.z;
             double playerDist2 = px * px + pz * pz;
-            if (!this.waitingFadeFired && playerDist2 <= 6.25) {
-               this.waitingFadeFired = true;
-               this.waitingFadeTicks = 0;
-               this.fadeSignalCounter++;
-               serverplayer.setDeltaMovement(Vec3.ZERO);
-               this.syncTrackedState();
-            } else if (this.waitingFadeFired) {
-               this.waitingFadeTicks++;
-               serverplayer.setDeltaMovement(Vec3.ZERO);
-               if (this.waitingFadeTicks >= this.fadeLeadTicks()) {
-                  this.scenePhase = this.requiresIntroPhase() ? GirlScenePhase.INTRO : GirlScenePhase.ACTIVE;
-                  this.sceneTicks = 0;
-                  this.thrustTicks = 0;
-                  this.introFadeFired = false;
-                  this.loadSceneTune(this.activeAction);
-                  this.prepareSceneLayout(serverplayer, this.activeAction);
-                  this.alignSceneParticipants(serverplayer);
-                  this.applyActionAnimationFlags(this.activeAction, this.scenePhase);
+            boolean fadeEnabled = com.nxrtweetg.sexmod.config.SexmodConfig.isSceneFadeEnabled();
+            if (fadeEnabled) {
+               if (!this.waitingFadeFired && playerDist2 <= 6.25) {
+                  this.waitingFadeFired = true;
+                  this.waitingFadeTicks = 0;
+                  this.fadeSignalCounter++;
+               } else if (this.waitingFadeFired) {
+                  this.waitingFadeTicks++;
+                  if (this.waitingFadeTicks >= this.fadeBlackoutHoldTicks()) {
+                     this.introFadeFired = false;
+                     this.scenePhase = this.requiresIntroPhase() ? GirlScenePhase.INTRO : GirlScenePhase.ACTIVE;
+                     this.sceneTicks = 0;
+                     this.thrustTicks = 0;
+                     this.loadSceneTune(this.activeAction);
+                     this.prepareSceneLayout(serverplayer, this.activeAction);
+                     this.ensureInitialSceneLook(serverplayer);
+                     this.applyActionAnimationFlags(this.activeAction, this.scenePhase);
+                  }
                }
+            } else if (playerDist2 <= 6.25) {
+               this.introFadeFired = false;
+               this.scenePhase = this.requiresIntroPhase() ? GirlScenePhase.INTRO : GirlScenePhase.ACTIVE;
+               this.sceneTicks = 0;
+               this.thrustTicks = 0;
+               this.loadSceneTune(this.activeAction);
+               this.prepareSceneLayout(serverplayer, this.activeAction);
+               this.ensureInitialSceneLook(serverplayer);
+               this.applyActionAnimationFlags(this.activeAction, this.scenePhase);
             }
 
             this.syncTrackedState();
@@ -1161,8 +1379,37 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
                }
                this.loadSceneTune(this.activeAction);
             } else {
-               this.getLookControl().setLookAt(bedTarget.x, this.getEyeY(), bedTarget.z);
                this.repathToBed(bedTarget, false);
+               double vx = this.getX() - this.xo;
+               double vz = this.getZ() - this.zo;
+               double v2 = vx * vx + vz * vz;
+               double lookX = bedTarget.x;
+               double lookZ = bedTarget.z;
+               if (dx * dx + dz * dz > 1.0) {
+                  if (v2 > 4.0E-4) {
+                     lookX = this.getX() + vx * 8.0;
+                     lookZ = this.getZ() + vz * 8.0;
+                  } else {
+                     net.minecraft.world.level.pathfinder.Path path = this.getNavigation().getPath();
+                     if (path != null && !path.isDone()) {
+                        Vec3 nextNode = path.getNextEntityPos(this);
+                        lookX = nextNode.x;
+                        lookZ = nextNode.z;
+                     }
+                  }
+               }
+               double ldx = lookX - this.getX();
+               double ldz = lookZ - this.getZ();
+               if (ldx * ldx + ldz * ldz > 1.0E-4) {
+                  float moveYaw = (float)(Mth.atan2(ldz, ldx) * 180.0 / Math.PI) - 90.0F;
+                  this.yBodyRot = Mth.rotLerp(0.32F, this.yBodyRot, moveYaw);
+                  this.setYHeadRot(Mth.rotLerp(0.38F, this.yHeadRot, moveYaw));
+                  this.setXRot(0.0F);
+               }
+               this.getLookControl().setLookAt(lookX, this.getEyeY(), lookZ);
+               if (this.getLookControl() instanceof com.nxrtweetg.sexmod.girls.ai.look.GirlHumanLookControl humanLook) {
+                  humanLook.syncFromEntity();
+               }
             }
 
             this.applyActionAnimationFlags(this.activeAction, this.scenePhase);
@@ -1183,7 +1430,9 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
             this.applyActionAnimationFlags(this.activeAction, this.scenePhase);
             this.syncTrackedState();
          } else {
-            this.alignSceneParticipants(serverplayer);
+            if (GirlSceneStateSpec.meta(this.activeAction, this.scenePhase, this.coreState().playerIsThrusting()).hasPlayer()) {
+               this.pinScenePlayerPosition(serverplayer);
+            }
             if (this.scenePhase == GirlScenePhase.POSITIONING) {
                this.sceneTicks++;
                if (this.sceneTicks >= this.positioningWatchdogTicks()) {
@@ -1198,12 +1447,13 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
 
                this.sceneTicks++;
                int introTotal = this.introAnimationTicks();
-               if (!this.introFadeFired && (introTotal <= this.fadeLeadTicks() || this.sceneTicks >= introTotal - this.fadeLeadTicks())) {
+               if (com.nxrtweetg.sexmod.config.SexmodConfig.isSceneFadeEnabled()
+                  && !this.introFadeFired
+                  && !this.introWaitsForThrust()
+                  && (introTotal <= this.fadeLeadTicks() || this.sceneTicks >= introTotal - this.fadeLeadTicks())) {
                   this.introFadeFired = true;
                   this.fadeSignalCounter++;
-                  this.syncTrackedState();
                }
-
                if (this.sceneTicks >= introTotal) {
                   this.finishIntroPhase(serverplayer);
                }
@@ -1223,16 +1473,16 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
                }
 
                if (this.coreState().playerIsThrusting() && this.thrustTicks <= 0) {
-                  // A beat take that names a re-entry or an end keyframe is paced by that keyframe. One
-                  // that names neither ends here, on the countdown, and has to do the chaining itself:
-                  // otherwise a held key drops her back to the slow loop until the client's next repeat
-                  // arrives, so every thrust is separated by a few frames of the wrong take.
-                  if (this.scenePhase == GirlScenePhase.ACTIVE && this.paceHeld && !this.beatEndsOnKeyframe()) {
+                  if (this.scenePhase == GirlScenePhase.ACTIVE && this.paceHeld) {
                      this.rollHardVariant(true);
                      this.thrustTicks = this.thrustDurationTicks();
                      this.beatResetCounter++;
                   } else {
+                     boolean wasThrusting = this.coreState().playerIsThrusting();
                      this.coreState().setPlayerIsThrusting(false);
+                     if (wasThrusting && this.activeAction == GirlSceneAction.BOOBJOB) {
+                        this.alignSceneParticipants(serverplayer);
+                     }
                   }
                }
 
@@ -1242,7 +1492,6 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
                }
             }
          }
-         // no cleanup needed here — fadeSignalCounter is monotonic, waitingFadeFired reset at scene start
       }
    }
 
@@ -1270,7 +1519,9 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
       }
 
       if (shouldRepath) {
-         this.getNavigation().moveTo(bedTarget.x, bedTarget.y, bedTarget.z, WALK_TO_BED_SPEED);
+         double attrSpeed = Math.max(0.1, this.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED));
+         double normalizedSpeed = Math.clamp(0.22 / attrSpeed, WALK_TO_BED_SPEED, 1.15);
+         this.getNavigation().moveTo(bedTarget.x, bedTarget.y, bedTarget.z, normalizedSpeed);
       }
    }
 
@@ -1279,9 +1530,14 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
       this.scenePhase = this.nextScenePhaseAfterPayment();
       this.loadSceneTune(this.activeAction);
       if (this.scenePhase == GirlScenePhase.WALKING) {
+         this.sceneOriginPos = null;
          this.repathToBed(this.requireSceneBedStandPos(), true);
       } else {
          this.prepareSceneLayout(player, this.activeAction);
+         if (this.scenePhase != GirlScenePhase.WAITING
+            && GirlSceneStateSpec.meta(this.activeAction, this.scenePhase, this.coreState().playerIsThrusting()).hasPlayer()) {
+            this.ensureInitialSceneLook(player);
+         }
       }
 
       this.applyActionAnimationFlags(this.activeAction, this.scenePhase);
@@ -1300,8 +1556,9 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
          this.prepareSceneLayout(player, this.activeAction);
       }
 
-      if (this.scenePhase != GirlScenePhase.WAITING) {
-         this.alignSceneParticipants(player);
+      if (this.scenePhase != GirlScenePhase.WAITING
+         && GirlSceneStateSpec.meta(this.activeAction, this.scenePhase, this.coreState().playerIsThrusting()).hasPlayer()) {
+         this.ensureInitialSceneLook(player);
       }
 
       this.applyActionAnimationFlags(this.activeAction, this.scenePhase);
@@ -1314,8 +1571,20 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
       this.thrustTicks = 0;
       this.coreState().setPlayerIsThrusting(false);
       this.loadSceneTune(this.activeAction);
+      boolean cutCamera = !this.cameraCueActive
+         && (this.activeAction == GirlSceneAction.BLOWJOB || this.activeAction == GirlSceneAction.BOOBJOB);
+      if (cutCamera) {
+         this.cameraCueActive = true;
+      } else if (this.activeAction == GirlSceneAction.KOBOLD_BLOWJOB) {
+         this.cameraCueActive = false;
+         this.clientCameraCueOverride = false;
+      }
       this.prepareSceneLayout(player, this.activeAction);
-      this.alignSceneParticipants(player);
+      if (cutCamera) {
+         this.alignSceneParticipants(player);
+      } else {
+         this.ensureInitialSceneLook(player);
+      }
       this.applyActionAnimationFlags(this.activeAction, this.scenePhase);
       this.syncTrackedState();
    }
@@ -1326,13 +1595,20 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
       } else {
          this.activeAction = this.queuedActionAfterStrip;
          this.queuedActionAfterStrip = null;
+         this.sceneOriginPos = null;
+         this.cameraCueActive = false;
+         this.clientCameraCueOverride = false;
+         this.partnerCameraLookInitialized = false;
          this.scenePhase = this.requiredPositioningTicks() <= 0
             ? (this.requiresIntroPhase() ? GirlScenePhase.INTRO : GirlScenePhase.ACTIVE)
             : GirlScenePhase.POSITIONING;
          this.sceneTicks = 0;
          this.loadSceneTune(this.activeAction);
          this.prepareSceneLayout(player, this.activeAction);
-         this.alignSceneParticipants(player);
+         if (this.scenePhase != GirlScenePhase.WAITING
+            && GirlSceneStateSpec.meta(this.activeAction, this.scenePhase, this.coreState().playerIsThrusting()).hasPlayer()) {
+            this.ensureInitialSceneLook(player);
+         }
          this.applyActionAnimationFlags(this.activeAction, this.scenePhase);
          this.syncTrackedState();
       }
@@ -1408,15 +1684,10 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
    private int thrustDurationTicks() {
       GirlAnimationRole role = GirlSceneAnimations.role(this.activeAction, this.scenePhase, true, this.hardVariant);
       int ticks = GirlAnimationLengths.ticks(this.animations().namespace(), role, this.fallbackThrustDurationTicks());
-      if (this.activeAction == GirlSceneAction.PRONE_DOGGY) {
-         return 20;
-      }
-      // A beat whose take names no keyframe ends on this countdown alone, so it carries the take's blend
-      // for the same reason the phase watchdogs do (see watchdogGraceTicks): the blend is a stage in
-      // front of the animation, so the take is still that many ticks from its last frame when a clock
-      // measured from the bare length runs out. A keyframe-paced beat needs none - its cue lands well
-      // inside the take, and a re-entered take is given no blend at all (applyTakeTransition).
-      return this.endsOnBeatKeyframe(role) ? ticks : ticks + this.blendTicks(role);
+      boolean endsOnBeatEnd = role != null
+         && role != GirlAnimationRole.NULL
+         && GirlAnimationLengths.endsOnKeyframe(this.animations().namespace(), role, GirlSceneKeyframe.BEAT_END);
+      return ticks + this.blendTicks(role) + (endsOnBeatEnd ? 6 : 0);
    }
 
    /** Whether a beat take carries either of the two cues that pace it, so the countdown is only a watchdog. */
@@ -1578,8 +1849,8 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
 
    /**
     * Picks a new take for the beat about to play, never the one that just played (original
-    * BiaEntity.ag()). Scenes ship a different number of takes — three for prone doggy, four for
-    * facefuck — so the count comes from the table rather than a constant.
+    * BiaEntity.ag()). Scenes ship a different number of takes вЂ” three for prone doggy, four for
+    * facefuck вЂ” so the count comes from the table rather than a constant.
     */
    /**
     * Picks the take for the next beat, never the one that just played.
@@ -1661,7 +1932,7 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
     * strict full-block one, so this cannot be read off the bed variant.
     */
    private boolean sitsDownToWait(GirlSceneAction action) {
-      if (this.edgeApproach() == null) {
+      if (!this.requiresBed(action) || this.edgeApproach() == null) {
          return false;
       } else if (action == GirlSceneAction.PRONE_DOGGY || action == GirlSceneAction.SITTING_ALT) {
          return true;
@@ -1710,7 +1981,7 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
       return GirlAnimationLengths.ticks(preferredOwner, approach.sitDown(), SIT_DOWN_FALLBACK_TICKS);
    }
 
-   private RawAnimation resolveEdgeApproachAnimation(GirlSceneAction action, GirlAnimationRole role) {
+   protected RawAnimation resolveEdgeApproachAnimation(GirlSceneAction action, GirlAnimationRole role) {
       if (this.animations().hasOwn(role)) {
          return this.animation(role);
       }
@@ -1919,9 +2190,6 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
             break;
       }
 
-      // original Action.hasPlayer (GirlModel.java:199): the partner only exists once the scene proper
-      // is running. Before that she is still walking over or being paid, so the "steve" bone must stay
-      // hidden regardless of which action was picked - the cases above hardcode true for the non-bed ones.
       if (phase == GirlScenePhase.APPROACH || phase == GirlScenePhase.WALKING || phase == GirlScenePhase.WAITING) {
          this.coreState().animationState().set(GirlAnimationParameter.PLAYER_SHOULD_BE_RENDERED, false);
       }
@@ -1990,9 +2258,12 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
       boolean approaching = this.customApproachesPlayer(actionId);
       this.setCustomPhase(approaching ? GirlCustomPhase.APPROACH : GirlCustomPhase.ACTIVE);
       if (approaching) {
-         this.startApproachFacing(player);
+         if (this.customShowsPartner(actionId) || this.customPartnerDistance(actionId) > 0.0) {
+            this.startApproachFacing(player);
+         } else {
+            this.coreState().setTargetYaw(Mth.wrapDegrees(player.getYRot() + 180.0F));
+         }
       } else {
-         this.fadeSignalCounter++;
          this.setRenderPlayer(this.customShowsPartner(actionId));
          this.bindCustomPartner(player, actionId);
          this.onCustomPhaseEntered(actionId, GirlCustomPhase.ACTIVE, player);
@@ -2002,9 +2273,6 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
    }
 
    protected final void stopCustomInteraction() {
-      if (this.customShowsPartner(this.customActionId())) {
-         this.fadeSignalCounter++;
-      }
       this.releaseCustomPartner();
       this.getEntityData().set(TRACKED_CUSTOM_ACTION, "");
       this.setCustomPhase(GirlCustomPhase.IDLE);
@@ -2022,9 +2290,6 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
       this.setCustomPhase(phase);
       this.setRenderPlayer(phase != GirlCustomPhase.IDLE && this.customShowsPartner(actionId));
       if (phase == GirlCustomPhase.ACTIVE) {
-         if (!this.customApproachFadeFired) {
-            this.fadeSignalCounter++;
-         }
          this.bindCustomPartner(player, actionId);
       }
       this.onCustomPhaseEntered(actionId, phase, player);
@@ -2055,6 +2320,11 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
 
    /** Whether the partner model is drawn while this interaction runs. */
    protected boolean customShowsPartner(String actionId) {
+      return false;
+   }
+
+   /** Whether the active custom interaction mounts first-person camera on {@code boyCam}. */
+   public boolean customUsesBoyCam() {
       return false;
    }
 
@@ -2248,32 +2518,42 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
       Vec3 meetingPoint = this.customApproachTarget;
       double dx = this.getX() - meetingPoint.x;
       double dz = this.getZ() - meetingPoint.z;
+      double dist2 = dx * dx + dz * dz;
+      boolean closeSettled = dist2 <= 0.49 && this.customTicks <= 3;
 
-      if (!this.customApproachFadeFired && this.customShowsPartner(this.customActionId()) && this.customTicks >= APPROACH_GLIDE_TICKS - this.fadeLeadTicks()) {
-         this.customApproachFadeFired = true;
-         this.fadeSignalCounter++;
-         this.syncTrackedState();
-      }
-
-      if (dx * dx + dz * dz <= 0.01 || this.customTicks >= APPROACH_GLIDE_TICKS) {
+      if (dist2 <= 0.04 || closeSettled || this.customTicks >= APPROACH_GLIDE_TICKS) {
          this.getNavigation().stop();
          this.setNoGravity(false);
          this.customApproachTarget = null;
-         float facing = Mth.wrapDegrees(playerYaw + 180.0F);
-         this.setYRot(facing);
-         this.setYBodyRot(facing);
-         this.setYHeadRot(facing);
+         double pdx = player.getX() - this.getX();
+         double pdz = player.getZ() - this.getZ();
+         float facing = (pdx * pdx + pdz * pdz > 1.0E-4)
+            ? (float)(Mth.atan2(pdz, pdx) * 180.0 / Math.PI) - 90.0F
+            : Mth.wrapDegrees(playerYaw + 180.0F);
          this.coreState().setTargetYaw(facing);
+         this.holdSceneYaw();
          this.advanceCustomPhase(player, GirlCustomPhase.ACTIVE);
       } else {
-         int remaining = APPROACH_GLIDE_TICKS - this.customTicks;
-         Vec3 step = remaining <= 0 ? meetingPoint : this.position().add(meetingPoint.subtract(this.position()).scale(1.0 / remaining));
-         float travelYaw = (float)(Mth.atan2(meetingPoint.z - this.getZ(), meetingPoint.x - this.getX()) * 180.0 / Math.PI) - 90.0F;
-         this.setYRot(travelYaw);
-         this.setYBodyRot(travelYaw);
-         this.setYHeadRot(travelYaw);
+         double dist = Math.sqrt(dist2);
+         int remaining = Math.max(1, APPROACH_GLIDE_TICKS - this.customTicks);
+         double naturalStep = Math.min(dist, Math.max(0.105, Math.min(0.135, dist / remaining)));
+         Vec3 step = dist > 1.0E-4 ? this.position().add(meetingPoint.subtract(this.position()).scale(naturalStep / dist)) : meetingPoint;
+         float playerFacingYaw = Mth.wrapDegrees(playerYaw + 180.0F);
+         double adx = meetingPoint.x - this.getX();
+         double adz = meetingPoint.z - this.getZ();
+         float travelYaw = (adx * adx + adz * adz > 0.01)
+            ? (float)(Mth.atan2(adz, adx) * 180.0 / Math.PI) - 90.0F
+            : playerFacingYaw;
+         float desiredYaw = dist <= 0.65 ? playerFacingYaw : travelYaw;
+         float smoothYaw = Mth.rotLerp(0.28F, this.getYRot(), desiredYaw);
+         this.coreState().setTargetYaw(smoothYaw);
+         this.setYRot(smoothYaw);
+         this.setYBodyRot(smoothYaw);
+         this.setYHeadRot(smoothYaw);
+         this.setXRot(0.0F);
          this.setPos(step.x, step.y, step.z);
          this.setDeltaMovement(Vec3.ZERO);
+         this.syncTrackedState();
       }
    }
 
@@ -2495,6 +2775,7 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
       return switch (this.resolvedActivity()) {
          case COMBAT_MELEE -> this.animation(ATTACK_ROLES[Math.floorMod(this.attackVariant(), ATTACK_ROLES.length)]);
          case COMBAT_BOW -> this.animation(GirlAnimationRole.BOW);
+         case WORKING -> this.animations().getLooping(GirlAnimationRole.ATTACK0);
          case PEARL -> this.animation(GirlAnimationRole.THROW_PEARL);
          case DOWNED -> this.animation(GirlAnimationRole.DOWNED);
          case NONE -> this.animation(GirlAnimationRole.NULL);
@@ -2579,6 +2860,13 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
 
       // scenes that ship several takes of the same beat rotate through them instead of looping one
       GirlAnimationRole variant = GirlSceneAnimations.role(girlsceneaction, girlscenephase, flag, this.resolvedHardVariant());
+      if (girlscenephase == GirlScenePhase.APPROACH && variant == GirlAnimationRole.WALK) {
+         double dx = this.getX() - this.xo;
+         double dz = this.getZ() - this.zo;
+         if (dx * dx + dz * dz <= 4.0E-4) {
+            return this.animation(GirlAnimationRole.IDLE);
+         }
+      }
       return this.animation(variant);
    }
 
@@ -2594,9 +2882,7 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
       if (signal == null) {
          // not part of the shared scene vocabulary; a custom interaction may still own it
          if (this.isCustomStructuralKeyframe(keyframe) && this.isSceneOwnedByLocalPlayer()) {
-            net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(
-               new com.nxrtweetg.sexmod.network.JennySceneInputPayload(this.getId(), KEYFRAME_INPUT_PREFIX + keyframe)
-            );
+            GirlSceneClientHooks.sendSceneInput(this.getId(), KEYFRAME_INPUT_PREFIX + keyframe);
          }
 
          return;
@@ -2608,9 +2894,10 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
       }
 
       if (this.isSceneOwnedByLocalPlayer()) {
-         net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(
-            new com.nxrtweetg.sexmod.network.JennySceneInputPayload(this.getId(), KEYFRAME_INPUT_PREFIX + keyframe)
-         );
+         if (signal == GirlSceneKeyframe.PLAYER_ANCHOR) {
+            this.handleClientKeyframe(keyframe);
+         }
+         GirlSceneClientHooks.sendSceneInput(this.getId(), KEYFRAME_INPUT_PREFIX + keyframe);
       }
    }
 
@@ -2619,14 +2906,29 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
       switch (keyframe) {
          // the original showed the arousal meter from a keyframe rather than on scene entry, so it
          // appears with the first beat instead of during the walk-up
-         case "openSexUI", "openSexUi", "sexUI", "sexUiOn" -> SexmodClientHooks.showHornyMeter(true);
+         case "openSexUI", "openSexUi", "sexUI", "sexUiOn", "sexui" -> GirlSceneClientHooks.showHornyMeter(true);
+         case "bjiMSG10", "boobjob_camera", "paizruiCam", "paizuri_cumStart", "blowjobStartMSG2" -> {
+            if (this.isSceneOwnedByLocalPlayer()) {
+               this.clientCameraCueOverride = true;
+            }
+         }
+         case "blowjobStartMSG1" -> {
+            if (this.isSceneOwnedByLocalPlayer()) {
+               this.clientCameraCueOverride = false;
+            }
+         }
+         case "bjcBlackScreen", "blackScreen", "blackscreen", "anal_cumBlackScreen" -> {
+            if (this.isSceneOwnedByLocalPlayer()) {
+               GirlSceneClientHooks.triggerBlackScreen();
+            }
+         }
          default -> {
          }
       }
    }
 
    protected boolean isSceneOwnedByLocalPlayer() {
-      return this.trackedActivePlayer().filter(SexmodClientHooks::isLocalPlayerUuid).isPresent();
+      return this.trackedActivePlayer().filter(GirlSceneClientHooks::isLocalPlayer).isPresent();
    }
 
    /**
@@ -2700,12 +3002,14 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
             // back down in between still starts the next take from here, rather than waiting for the
             // watchdog.
             if (this.scenePhase == GirlScenePhase.ACTIVE) {
+               boolean releasedThrust = false;
                if (this.paceHeld) {
                   // The next take is picked before it is measured, so a scene whose takes differ in
                   // length gets the budget of the one that is about to play rather than the last one's.
                   this.rollHardVariant(true);
                   this.thrustTicks = this.thrustDurationTicks();
                } else {
+                  releasedThrust = this.coreState().playerIsThrusting();
                   this.thrustTicks = 0;
                   this.coreState().setPlayerIsThrusting(false);
                }
@@ -2713,6 +3017,9 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
                this.beatResetCounter++;
                this.applyActionAnimationFlags(this.activeAction, this.scenePhase);
                this.syncTrackedState();
+               if (releasedThrust && this.activeAction == GirlSceneAction.BOOBJOB) {
+                  this.alignSceneParticipants(player);
+               }
             }
          }
          case STRIP_REVEAL -> {
@@ -2728,14 +3035,24 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
          }
          case CLIMAX_END -> {
             if (this.scenePhase == GirlScenePhase.CLIMAX) {
-               if (!this.climaxFadeFired) {
-                  this.climaxFadeFired = true;
-                  this.fadeSignalCounter++;
-                  this.climaxTicks = this.fadeLeadTicks();
-                  this.syncTrackedState();
-               } else if (this.climaxTicks <= 0) {
-                  this.finishScene(player);
-               }
+               this.finishScene(player);
+            }
+         }
+         case PLAYER_ANCHOR -> {
+            if ("bjiMSG10".equals(keyframe)
+               || "boobjob_camera".equals(keyframe)
+               || "paizruiCam".equals(keyframe)
+               || "paizuri_cumStart".equals(keyframe)
+               || "blowjobStartMSG2".equals(keyframe)) {
+               this.cameraCueActive = true;
+               this.syncTrackedState();
+            } else if ("blowjobStartMSG1".equals(keyframe)) {
+               this.cameraCueActive = false;
+               this.syncTrackedState();
+            }
+            if (!("sitting_fastTp".equals(keyframe) && "luna".equals(this.characterId()))
+               && GirlSceneStateSpec.meta(this.activeAction, this.scenePhase, this.coreState().playerIsThrusting()).hasPlayer()) {
+               this.alignSceneParticipants(player);
             }
          }
          default -> {
@@ -2808,7 +3125,7 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
                break;
             case "bjiMSG11":
                this.playSoundVariant(this.sounds().voice("lipsound", 10), 1.0F);
-               SexmodClientHooks.addHornyMeter(0.02);
+               GirlSceneClientHooks.addHornyMeter(0.02);
                break;
             case "bjiMSG12":
                if (this.random.nextInt(5) == 0) {
@@ -2816,16 +3133,16 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
                }
 
                this.playSoundVariant(this.sounds().voice("lipsound", 10), 1.0F);
-               SexmodClientHooks.addHornyMeter(0.02);
+               GirlSceneClientHooks.addHornyMeter(0.02);
                break;
             case "bjtMSG1":
                this.playSoundVariant(this.sounds().voice("mmm", 9), 1.0F);
                this.playSoundVariant(this.sounds().voice("lipsound", 10), 1.0F);
-               SexmodClientHooks.addHornyMeter(0.04);
+               GirlSceneClientHooks.addHornyMeter(0.04);
                break;
             case "paizuriSlowMSG1":
                this.playSoundVariant(this.sounds().voice("mmm", 9), 1.0F);
-               SexmodClientHooks.addHornyMeter(0.04);
+               GirlSceneClientHooks.addHornyMeter(0.04);
                break;
             case "blowjobStartMSG1":
             case "blowjobStartMSG2":
@@ -2842,7 +3159,7 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
                break;
             case "paizuriFastMSG1":
                this.playSoundVariant(this.sounds().voice("ahh", 10), 1.0F);
-               SexmodClientHooks.addHornyMeter(0.04);
+               GirlSceneClientHooks.addHornyMeter(0.04);
                break;
             case "paizuri_cumStart":
                this.playSoundVariant("misc.cuminflation.cuminflation", 1, 2.0F);
@@ -2910,7 +3227,7 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
             case "doggyfastMSG1":
                this.playSoundVariant("misc.pounding.pounding", 36, s.equals("doggyfastMSG1") ? 0.75F : 0.33F);
                this.playSoundVariant(this.sounds().voice("moan", 8), 1.0F);
-               SexmodClientHooks.addHornyMeter(s.equals("doggyfastMSG1") ? 0.02 : 0.00666);
+               GirlSceneClientHooks.addHornyMeter(s.equals("doggyfastMSG1") ? 0.02 : 0.00666);
                break;
             case "analSoft":
                this.playSoundVariant("misc.pounding.pounding", 36, 0.33F);
@@ -2939,8 +3256,17 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
             case "cumMsg":
                this.playSoundVariant(this.sounds().voice("heavybreathing", 8), 1.0F);
                break;
+            case "smallPound":
+               this.playSoundVariant("misc.pounding.pounding", 36, 0.25F);
+               if (this.resolvedActiveAction() == GirlSceneAction.BOOBJOB) {
+                  GirlSceneClientHooks.addHornyMeter(0.02);
+               }
+               break;
             case "pound":
                this.playSoundVariant("misc.pounding.pounding", 36, 0.5F);
+               if (this.resolvedActiveAction() == GirlSceneAction.BOOBJOB) {
+                  GirlSceneClientHooks.addHornyMeter(0.04);
+               }
                break;
             case "moanMating":
                this.playSoundVariant(this.sounds().voice("moan", 8), 1.0F);
@@ -3063,10 +3389,12 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
             case "addCumSlow":
                this.playSoundVariant("misc.touch.touch", 2, 0.75F);
                this.playSoundVariant(this.sounds().voice("lightbreathing", 12), 0.75F);
+               GirlSceneClientHooks.addHornyMeter(0.02);
                break;
             case "addCumFast":
                this.playSoundVariant("misc.touch.touch", 2, 1.0F);
                this.playSoundVariant(this.sounds().voice("moan", 8), 1.0F);
+               GirlSceneClientHooks.addHornyMeter(0.04);
                break;
             case "cowgirlStartMSG0":
                this.playSoundVariant("misc.bedrustle.bedrustle", 2, 1.0F);
@@ -3094,30 +3422,31 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
                this.playSoundVariant("misc.slap.slap", 2, 1.0F);
                break;
             default:
-               // Structural keyframes: phase transitions, pace holds, cameras, fades. The table says
-               // which of them the server has to hear about; anything unlisted is a dialogue or sound
-               // cue already handled above and stays a no-op here.
-               this.reportStructuralKeyframe(s);
                break;
          }
+
+         // Structural keyframes: phase transitions, pace holds, cameras, fades. Run after the
+         // sound switch because keyframes like doggySwitch, doggyReset, fastSwitch, bjiMSG10,
+         // paizuri_cumStart and anal_cumBlackScreen trigger audio/arousal AND drive scene state.
+         this.reportStructuralKeyframe(s);
       }
    }
 
    /** Prints a Jenny line as "&lt;Jenny&gt; text", matching the original chat format. */
    protected void sayDialogue(String key) {
-      SexmodClientHooks.displayDialogueNear(this, this.getName().getString(), this.dialogueKey(key));
+      GirlSceneClientHooks.sayDialogue(this, key);
    }
 
    /** Prints a literal line client-side, used where the original spoke a non-i18n string. */
    protected void sayClientLine(String line) {
       if (this.level().isClientSide()) {
-         SexmodClientHooks.displayLocalMessage("<" + this.getName().getString() + "> " + line);
+         GirlSceneClientHooks.sayClientLine(this, line);
       }
    }
 
    /** Prints a line attributed to the player, used where the original voiced the request. */
    private void sayPlayerLine(String key) {
-      SexmodClientHooks.displayPlayerDialogueNear(this, this.dialogueKey(key));
+      GirlSceneClientHooks.sayPlayerLine(this, key);
    }
 
    /** The player asking for the currently queued action. */
@@ -3185,6 +3514,9 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
 
    private void ensureNeutralSpawnState() {
       this.spawnStateInitialized = true;
+      if (this.level().isClientSide()) {
+         return;
+      }
       if (this.activeAction == null && this.scenePhase == GirlScenePhase.IDLE && this.coreState().activePlayerId() == null) {
             this.climaxTicks = 0;
          this.sceneTicks = 0;
@@ -3222,9 +3554,27 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
       this.climaxTicks = 0;
       this.sceneTicks = 0;
       this.thrustTicks = 0;
+      this.sceneOriginPos = null;
+      this.cameraCueActive = false;
+      this.clientCameraCueOverride = false;
+      this.partnerCameraLookInitialized = false;
       this.paceHeld = false;
       this.sceneFrozen = false;
+      this.approachFadeFired = false;
+      this.paymentFadeFired = false;
+      this.waitingFadeFired = false;
+      this.introFadeFired = false;
+      this.climaxFadeFired = false;
+      this.approachFadeTicks = 0;
+      this.waitingFadeTicks = 0;
       this.stripTargetModel = 1;
+      this.approachFadeFired = false;
+      this.paymentFadeFired = false;
+      this.waitingFadeFired = false;
+      this.introFadeFired = false;
+      this.climaxFadeFired = false;
+      this.approachFadeTicks = 0;
+      this.waitingFadeTicks = 0;
       this.queuedActionAfterStrip = null;
       this.sceneApproachTarget = null;
       this.getEntityData().set(TRACKED_CUSTOM_ACTION, "");
@@ -3260,6 +3610,8 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
       this.getEntityData().set(TRACKED_SCENE_YAW, this.coreState().targetYaw());
       this.getEntityData().set(TRACKED_HARD_VARIANT, this.hardVariant);
       this.getEntityData().set(TRACKED_BEAT_RESET, this.beatResetCounter);
+      this.getEntityData().set(TRACKED_CAMERA_CUE, this.cameraCueActive);
+      this.getEntityData().set(TRACKED_HAS_BED_ANCHOR, this.hasSceneAnchor());
    }
 
    private void loadSceneTune(GirlSceneAction action) {
@@ -3286,12 +3638,18 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
 
    private void prepareSceneLayout(ServerPlayer player, GirlSceneAction action) {
       if (!this.requiresBed(action)) {
+         if (this.sceneOriginPos != null) {
+            this.moveTo(this.sceneOriginPos.x, this.sceneOriginPos.y, this.sceneOriginPos.z, this.coreState().targetYaw(), 0.0F);
+            return;
+         }
+
          if (action == GirlSceneAction.KOBOLD_ANAL) {
             float f1 = player.getYRot();
             Vec3 vec317 = player.position().add(horizontalForward(f1).scale(0.42));
             this.moveTo(vec317.x, player.getY(), vec317.z, f1, 0.0F);
             this.coreState().setTargetYaw(f1);
             this.coreState().setPlayerYaw(f1);
+            this.sceneOriginPos = this.position();
             return;
          }
 
@@ -3300,6 +3658,7 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
             this.moveTo(player.getX(), player.getY(), player.getZ(), f, 0.0F);
             this.coreState().setTargetYaw(f);
             this.coreState().setPlayerYaw(f);
+            this.sceneOriginPos = this.position();
             return;
          }
 
@@ -3309,6 +3668,7 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
             this.moveTo(player.getX(), player.getY(), player.getZ(), fYaw, 0.0F);
             this.coreState().setTargetYaw(fYaw);
             this.coreState().setPlayerYaw(f);
+            this.sceneOriginPos = this.position();
             return;
          }
 
@@ -3335,6 +3695,7 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
          this.moveTo(vec33.x, player.getY() + tuneVertical, vec33.z, f10, 0.0F);
          this.coreState().setTargetYaw(f10);
          this.coreState().setPlayerYaw(f2);
+         this.sceneOriginPos = this.position();
          return;
       }
 
@@ -3351,6 +3712,12 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
    private void placeBedPose(GirlSceneAction action) {
       Vec3 origin = this.requireSceneBedOrigin();
       float yaw = this.requireSceneBedYaw();
+      if (action == GirlSceneAction.PRONE_DOGGY
+         && this.hasSceneAnchor()
+         && this.scenePhase != GirlScenePhase.POSITIONING
+         && this.scenePhase != GirlScenePhase.WAITING) {
+         origin = origin.add(horizontalForward(yaw));
+      }
       // Scene tuning shifts the body bone on the client, so the server entity stays at the canonical origin
       this.moveTo(origin.x, origin.y, origin.z, yaw, 0.0F);
       this.coreState().setTargetYaw(yaw);
@@ -3365,22 +3732,8 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
       };
    }
 
-   /**
-    * Where the partner goes for a bed scene. The original moves him exactly once, measured off her
-    * stored origin and her stored yaw ({@code em.a(side, up, forward, yawOffset, pitch)}): doggy and its
-    * neighbours use {@code a(0, 0, 0.4, 0, 60)}, which is 0.4 blocks along her own facing so he ends up
-    * just behind the body the take has carried onto the mattress, and the sit-on-the-edge scenes use
-    * Luna's {@code a(0, -0.075, -0.7109375, 0, 0)} against a yaw flipped to face her, which lands him
-    * 0.71 in front of her instead.
-    */
-   private Vec3 bedPartnerSpot(float yaw) {
-      boolean acrossBed = facesGirlAcrossBed(this.activeAction);
-      Vec3 spot = this.requireSceneBedOrigin().add(horizontalForward(yaw).scale(acrossBed ? 0.7109375 : 0.4));
-      return new Vec3(spot.x, this.sceneSurfaceY() + (acrossBed ? -0.075 : 0.0), spot.z);
-   }
-
    /** Pins Jenny to the yaw the scene chose, overriding the vanilla look controller. */
-   private void holdSceneYaw() {
+   protected void holdSceneYaw() {
       float yaw = this.coreState().targetYaw();
       this.setYRot(yaw);
       this.setYBodyRot(yaw);
@@ -3388,7 +3741,12 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
       this.yRotO = yaw;
       this.yBodyRotO = yaw;
       this.yHeadRotO = yaw;
+      this.setXRot(0.0F);
+      this.xRotO = 0.0F;
       this.getLookControl().setLookAt(this.getX() + horizontalForward(yaw).x, this.getEyeY(), this.getZ() + horizontalForward(yaw).z);
+      if (this.getLookControl() instanceof com.nxrtweetg.sexmod.girls.ai.look.GirlHumanLookControl humanLook) {
+         humanLook.syncFromEntity();
+      }
    }
 
    /**
@@ -3405,64 +3763,70 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
       this.holdSceneYaw();
    }
 
+   protected void ensureInitialSceneLook(ServerPlayer player) {
+      if (!this.partnerCameraLookInitialized) {
+         this.alignSceneParticipants(player, true);
+      } else {
+         this.alignSceneParticipants(player, false);
+      }
+   }
+
    protected void alignSceneParticipants(ServerPlayer player) {
+      this.alignSceneParticipants(player, true);
+   }
+
+   private void pinScenePlayerPosition(ServerPlayer player) {
+      this.alignSceneParticipants(player, false);
+   }
+
+   private void alignSceneParticipants(ServerPlayer player, boolean snapLook) {
       float f = this.coreState().targetYaw();
       this.setYRot(f);
       this.setYBodyRot(f);
       this.setYHeadRot(f);
 
-      Vec3 vec3 = switch (this.activeAction) {
-         case BLOWJOB -> this.position().add(horizontalForward(f).scale(0.92));
-         case KOBOLD_BLOWJOB -> this.position().add(horizontalForward(f).scale(0.92));
-         case DEEPTHROAT -> this.position().add(horizontalForward(f).scale(0.92));
-         case FACEFUCK -> this.position().add(horizontalForward(f).scale(0.48));
-         case BOOBJOB -> this.position().add(horizontalForward(f).scale(0.72));
-         case TOUCH_BOOBS -> this.position().add(horizontalForward(f).scale(0.72));
-         // The original nudges the player 0.2 forward along his own yaw while she stands a block ahead
-         // of him, so the pair end up 0.8 apart - measured back from her, that is 0.8 along her facing.
-         case BEE_SEX -> this.position().add(horizontalForward(f).scale(0.8));
-         case NELSON -> this.position().add(horizontalForward(f).scale(0.8));
-         case DOGGY -> this.requiresBed(this.activeAction) ? this.bedPartnerSpot(f) : this.position().add(horizontalForward(f).scale(0.8));
-         case PRONE_DOGGY -> this.requiresBed(this.activeAction) ? this.bedPartnerSpot(f) : this.position().add(horizontalForward(f).scale(0.8));
-         case SITTING_ALT -> this.requiresBed(this.activeAction) ? this.bedPartnerSpot(f) : this.position().add(horizontalForward(f).scale(0.8));
-         case ANAL -> this.requiresBed(this.activeAction) ? this.bedPartnerSpot(f) : this.position().add(horizontalForward(f).scale(0.8));
-         case ANAL_ALT -> this.requiresBed(this.activeAction) ? this.bedPartnerSpot(f) : this.position().add(horizontalForward(f).scale(0.8));
-         case KOBOLD_ANAL -> this.position().add(horizontalForward(f).scale(-0.1));
-         case SITTING -> this.requiresBed(this.activeAction) ? this.bedPartnerSpot(f) : this.position().add(horizontalForward(f).scale(0.8));
-         case MISSIONARY -> this.requiresBed(this.activeAction) ? this.bedPartnerSpot(f) : this.position().add(horizontalForward(f).scale(0.8));
-         case MATING_PRESS -> this.position().add(horizontalForward(f).scale(0.8));
-         case REVERSE_COWGIRL -> this.requiresBed(this.activeAction) ? this.bedPartnerSpot(f) : this.position().add(horizontalForward(f).scale(0.8));
-         case COWGIRL -> this.requiresBed(this.activeAction) ? this.bedPartnerSpot(f) : this.position();
-         case THREESOME -> this.position();
-         case STRIP, HEAD_PAT -> null;
-      };
-      if (vec3 != null) {
-         float f1 = switch (this.activeAction) {
-            case BLOWJOB -> Mth.wrapDegrees(f + 180.0F);
-            case KOBOLD_BLOWJOB -> Mth.wrapDegrees(f + 180.0F);
-            case DEEPTHROAT -> Mth.wrapDegrees(f + 180.0F);
-            case FACEFUCK -> Mth.wrapDegrees(f + 180.0F);
-            case BOOBJOB -> Mth.wrapDegrees(f + 180.0F);
-            case TOUCH_BOOBS -> Mth.wrapDegrees(f + 180.0F);
-            case BEE_SEX -> Mth.wrapDegrees(f + 180.0F);
-            case MATING_PRESS -> Mth.wrapDegrees(f + 180.0F);
-            case NELSON -> Mth.wrapDegrees(f + 180.0F);
-            // He keeps her yaw behind her and takes the flipped one when the scene sits him in front of
-            // her, exactly the two cases the original's `a(..., yawOffset, ...)` covers.
-            case DOGGY, PRONE_DOGGY, ANAL, ANAL_ALT, SITTING_ALT -> f;
-            case KOBOLD_ANAL -> f;
-            case SITTING, MISSIONARY, REVERSE_COWGIRL, COWGIRL -> Mth.wrapDegrees(f + 180.0F);
-            case THREESOME -> f;
-            case STRIP, HEAD_PAT -> player.getYRot();
-         };
-         player.teleportTo(vec3.x, vec3.y, vec3.z);
-         player.setYRot(f1);
-         player.setYBodyRot(f1);
-         player.setYHeadRot(f1);
-         player.setXRot(0.0F);
-         player.setDeltaMovement(0.0, 0.0, 0.0);
-         this.coreState().setPlayerYaw(f1);
+      GirlSceneStateSpec.PlayerAnchor anchor = GirlSceneStateSpec.playerAnchor(
+         this.characterId(),
+         this.activeAction,
+         this.scenePhase,
+         this.coreState().playerIsThrusting(),
+         this.cameraCueActive,
+         this.hasSceneAnchor(),
+         this.position(),
+         f,
+         player.getEyeHeight()
+      ).orElse(null);
+
+      if (anchor == null) {
+         return;
+      }
+
+      player.setDeltaMovement(Vec3.ZERO);
+      if (snapLook) {
+         this.partnerCameraLookInitialized = true;
+         player.teleportTo(
+            (ServerLevel)player.level(),
+            anchor.position().x,
+            anchor.position().y,
+            anchor.position().z,
+            Set.of(),
+            anchor.yaw(),
+            anchor.pitch()
+         );
+         player.setYBodyRot(anchor.yaw());
+         player.setYHeadRot(anchor.yaw());
+         this.coreState().setPlayerYaw(anchor.yaw());
          this.coreState().setPlayerIsInPosition(true);
+      } else if (player.position().distanceToSqr(anchor.position()) > 0.01) {
+         player.teleportTo(
+            (ServerLevel)player.level(),
+            anchor.position().x,
+            anchor.position().y,
+            anchor.position().z,
+            Set.of(RelativeMovement.X_ROT, RelativeMovement.Y_ROT),
+            0.0F,
+            0.0F
+         );
       }
    }
 
@@ -3650,7 +4014,14 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
    }
 
    private boolean hasBuiltInScene() {
-      return this.activeAction != null || this.scenePhase != GirlScenePhase.IDLE || this.coreState().activePlayerId() != null && !this.hasCustomSceneLock();
+      if (this.level().isClientSide()) {
+         return !this.hasCustomSceneLock()
+            && (this.trackedActiveAction().isPresent()
+               || this.trackedScenePhase() != GirlScenePhase.IDLE
+               || this.trackedActivePlayer().isPresent());
+      }
+      return !this.hasCustomSceneLock()
+         && (this.activeAction != null || this.scenePhase != GirlScenePhase.IDLE || this.coreState().activePlayerId() != null);
    }
 
    public record InteractionOption(String actionId, String labelKey, ItemStack price) {
