@@ -26,6 +26,7 @@ public final class GatherCheapBlocksTask implements GirlAiTask {
    private BlockPos targetBlock;
    private int gatheredCount;
    private int goalAmount;
+   private int targetInventoryTotal;
    private int repathCooldown;
    private int taskTicks;
    private int pickupWaitTicks;
@@ -60,14 +61,7 @@ public final class GatherCheapBlocksTask implements GirlAiTask {
       long time = level.getGameTime();
       int requested = this.context.pendingCheapBlocksNeeded(time);
       int cheapHave = this.inventory.countCheapBuildingBlocks();
-      boolean hasOtherBlocks = this.inventory.hasNonDirtCheapBuildingBlocks();
-      if (hasOtherBlocks && requested <= cheapHave) {
-         return false;
-      }
-      if (requested <= 0 && cheapHave >= 10) {
-         return false;
-      }
-      if (requested <= 0 && this.girl.getRandom().nextInt(60) != 0) {
+      if (requested <= 0 || cheapHave >= requested) {
          return false;
       }
       Player master = this.girl.master();
@@ -87,15 +81,20 @@ public final class GatherCheapBlocksTask implements GirlAiTask {
       if (master != null && this.girl.distanceToSqr(master) > 28.0 * 28.0) {
          return false;
       }
+      long time = level.getGameTime();
+      int requested = this.context.pendingCheapBlocksNeeded(time);
+      int cheapHave = this.inventory.countCheapBuildingBlocks();
+      if (this.pickupWaitTicks <= 0 && (requested <= 0 || cheapHave >= this.targetInventoryTotal)) {
+         return false;
+      }
       if (this.inventory.hasNonDirtCheapBuildingBlocks()
-         && this.context.pendingCheapBlocksNeeded(level.getGameTime()) <= this.inventory.countCheapBuildingBlocks()
+         && requested <= cheapHave
          && this.targetBlock != null
          && BlockValuePolicy.isDirtVariantState(level.getBlockState(this.targetBlock))) {
          return false;
       }
       return this.taskTicks < 360
-         && this.gatheredCount < this.goalAmount
-         && this.inventory.countCheapBuildingBlocks() < 24
+         && (this.gatheredCount < this.goalAmount || this.pickupWaitTicks > 0)
          && this.inventory.freeSlots() > 0;
    }
 
@@ -107,7 +106,9 @@ public final class GatherCheapBlocksTask implements GirlAiTask {
       this.pickupWaitTicks = 0;
       long time = this.girl.level().getGameTime();
       int requested = this.context.pendingCheapBlocksNeeded(time);
-      this.goalAmount = Math.max(10, Math.min(16, requested));
+      int cheapHave = this.inventory.countCheapBuildingBlocks();
+      this.targetInventoryTotal = Math.max(10, Math.min(16, requested));
+      this.goalAmount = Math.max(1, this.targetInventoryTotal - cheapHave);
       this.routeExecutor.clearRoute();
    }
 
@@ -121,7 +122,7 @@ public final class GatherCheapBlocksTask implements GirlAiTask {
       if (this.pickupWaitTicks > 0) {
          this.pickupWaitTicks--;
          this.inventory.pickupNearbyDrops(level);
-         if (this.inventory.countCheapBuildingBlocks() >= 10) {
+         if (this.inventory.countCheapBuildingBlocks() >= this.targetInventoryTotal) {
             this.context.clearCheapBlockRequest();
          }
          return;
@@ -193,8 +194,13 @@ public final class GatherCheapBlocksTask implements GirlAiTask {
       this.routeExecutor.clearRoute();
       this.context.setActiveWorldTarget(null);
       this.targetBlock = null;
-      if (this.girl.level() instanceof ServerLevel level && this.context.pendingCheapBlocksNeeded(level.getGameTime()) <= 0) {
-         this.context.setGatherCooldownTicks(80);
+      if (this.girl.level() instanceof ServerLevel level) {
+         long time = level.getGameTime();
+         int requested = this.context.pendingCheapBlocksNeeded(time);
+         if (requested <= 0 || this.inventory.countCheapBuildingBlocks() >= Math.max(10, requested)) {
+            this.context.clearCheapBlockRequest();
+            this.context.setGatherCooldownTicks(80);
+         }
       }
    }
 }

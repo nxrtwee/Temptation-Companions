@@ -64,11 +64,18 @@ public final class GirlClientBootstrap {
       GirlSceneCameraTuner.register();
       AllieSummonClientTracker.register();
       GirlCustomMenuClientTracker.register();
+      com.nxrtweetg.sexmod.girls.scene.GirlSceneClientHooks.registerBlackScreenHandler(GirlSceneTransitionFade::trigger);
       com.nxrtweetg.sexmod.girls.scene.GirlSceneClientHooks.registerClientHandlers(
          (entityId, input) -> net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(
             new com.nxrtweetg.sexmod.network.JennySceneInputPayload(entityId, input)
          ),
-         GirlHornyMeter::show,
+         visible -> {
+            if (visible) {
+               GirlHornyMeter.show(true);
+            } else {
+               GirlHornyMeter.hide();
+            }
+         },
          GirlHornyMeter::reset,
          GirlHornyMeter::add,
          uuid -> {

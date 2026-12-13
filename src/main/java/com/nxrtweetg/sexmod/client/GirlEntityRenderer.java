@@ -24,6 +24,7 @@ import com.nxrtweetg.sexmod.girls.inventory.GirlArmorMaterial;
 import com.nxrtweetg.sexmod.girls.kobold.KoboldColors;
 import com.nxrtweetg.sexmod.girls.SceneGirlEntity;
 import com.nxrtweetg.sexmod.girls.scene.GirlSceneBodyConfig;
+import com.nxrtweetg.sexmod.girls.scene.GirlSceneStateSpec;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -169,6 +170,12 @@ public final class GirlEntityRenderer extends GeoEntityRenderer<SceneGirlEntity,
       renderState.addGeckolibData(GirlRenderData.BOOTS_MATERIAL, GirlArmorMaterial.indexFor(animatable.getItemBySlot(EquipmentSlot.FEET)));
       // Скин партнёра резолвится один раз за сцену в tickClient (GirlSceneCameraController),
       // а не каждый кадр — это единственный способ избежать мерцания при загрузке текстуры.
+      renderState.addGeckolibData(GirlRenderData.ENTITY_ID, animatable.getId());
+      renderState.addGeckolibData(GirlRenderData.USE_BOY_CAM, GirlSceneCameraController.usesBoyCam(animatable));
+      Minecraft mc = Minecraft.getInstance();
+      boolean isLocalPartner = mc.player != null
+         && animatable.trackedActivePlayer().map(uuid -> uuid.equals(mc.player.getUUID())).orElse(false);
+      renderState.addGeckolibData(GirlRenderData.IS_LOCAL_SCENE_PARTNER, isLocalPartner);
       Identifier partnerSkin = GirlSceneCameraController.getLockedPartnerSkin();
       if (partnerSkin != null) {
          renderState.addGeckolibData(GirlRenderData.PARTNER_SKIN, partnerSkin);
@@ -290,7 +297,6 @@ public final class GirlEntityRenderer extends GeoEntityRenderer<SceneGirlEntity,
       }
 
       applyBodySceneTune(snapshots, renderState, action);
-      applyHelperTransform(snapshots, renderState, character, action, phase);
       applyHeadRotation(snapshots, renderState, character, phase);
       applySlimeRig(snapshots, character, action);
       applyBeeRig(snapshots, renderState, character);
@@ -298,9 +304,7 @@ public final class GirlEntityRenderer extends GeoEntityRenderer<SceneGirlEntity,
       applyGalathRig(snapshots, renderState, character, action);
       applyManglelieRig(snapshots, renderState, character, action);
 
-      if (renderPlayer && action != null) {
-         registerCameraAnchor(renderPassInfo, snapshots, renderState, character, action, phase);
-      }
+      registerSceneCameraHooks(renderPassInfo, renderState);
    }
 
    /**
@@ -384,9 +388,9 @@ public final class GirlEntityRenderer extends GeoEntityRenderer<SceneGirlEntity,
    private static void applyHeadRotation(
       BoneSnapshots snapshots, LivingEntityRenderState renderState, String character, GirlScenePhase phase
    ) {
-      if (phase == GirlScenePhase.IDLE || phase == GirlScenePhase.WALKING || phase == GirlScenePhase.WAITING) {
-         float headPitch = (float) Math.toRadians(Mth.clamp(-renderState.xRot, -85.0F, 85.0F));
-         float headYaw = (float) Math.toRadians(Mth.clamp(-renderState.yRot, -85.0F, 85.0F));
+      if (phase == GirlScenePhase.IDLE || phase == GirlScenePhase.WALKING) {
+         float headPitch = (float) Math.toRadians(Math.clamp(-renderState.xRot, -85.0F, 85.0F));
+         float headYaw = (float) Math.toRadians(Math.clamp(-renderState.yRot, -85.0F, 85.0F));
          snapshots.ifPresent("head", bone -> {
             bone.setRotX(bone.getRotX() + headPitch);
             bone.setRotY(bone.getRotY() + headYaw);
@@ -715,9 +719,7 @@ public final class GirlEntityRenderer extends GeoEntityRenderer<SceneGirlEntity,
     * into whatever the animation set, since nearly every animation drives this bone.
     */
    private static void applyGirlScale(BoneSnapshots snapshots, String character, GirlSceneAction action, GirlScenePhase phase) {
-      float globalScale = com.nxrtweetg.sexmod.config.SexmodConfig.getGirlScale(character);
-      float sceneScale = (action != null) ? (float)GirlSceneCameraConfig.girlScale(character, action, cameraConfigPhase(phase)) : 1.0F;
-      float scale = globalScale * sceneScale;
+      float scale = com.nxrtweetg.sexmod.config.SexmodConfig.getGirlScale(character);
       if (scale != 1.0F) {
          bodyRoot(snapshots).ifPresent(bone -> bone.setScale(bone.getScaleX() * scale, bone.getScaleY() * scale, bone.getScaleZ() * scale));
          // `items` is a root bone (not under `body`), so body-scale doesn't propagate to it.
@@ -762,185 +764,36 @@ public final class GirlEntityRenderer extends GeoEntityRenderer<SceneGirlEntity,
    }
 
    /**
-    * Places the partner. Every scene can be tuned; the two scenes that were authored with a built-in
-    * offset keep it as their starting point, so their existing tuning still lands in the same place.
-    *
-    * <p>The offsets are added to whatever the animation put on the bone rather than replacing it:
-    * doggy and friends animate {@code steve}'s own position, and overwriting it froze the partner in
-    * place.
+    * Captures the animated {@code boyCam} bone (with {@code Head2} fallback for clothed models missing
+    * {@code boyCam}) from the rendered rig for the local scene partner during {@code useBoyCam} scenes.
     */
-   private static void applyHelperTransform(
-      BoneSnapshots snapshots, LivingEntityRenderState renderState, String character, GirlSceneAction action, GirlScenePhase phase
+   private static void registerSceneCameraHooks(
+      RenderPassInfo<LivingEntityRenderState> renderPassInfo,
+      LivingEntityRenderState renderState
    ) {
-      if (action == null || (action == GirlSceneAction.MATING_PRESS && phase == GirlScenePhase.PAYMENT)) {
+      if (!renderState.getOrDefaultGeckolibData(GirlRenderData.IS_LOCAL_SCENE_PARTNER, false)) {
          return;
       }
-
-      GirlScenePhase configPhase = cameraConfigPhase(phase);
-      double baseVertical = switch (action) {
-         case FACEFUCK -> FACEFUCK_STEVE_RENDER_OFFSET_Y;
-         default -> 0.0;
-      };
-      double baseForward = 0.0;
-      float vertical = (float)(baseVertical + GirlSceneCameraConfig.helperVerticalOffset(character, action, configPhase));
-      float forward = (float)(baseForward + GirlSceneCameraConfig.helperForwardOffset(character, action, configPhase));
-      float side = (float)GirlSceneCameraConfig.helperSideOffset(character, action, configPhase);
-      float scale = (float)GirlSceneCameraConfig.helperScale(character, action, configPhase);
-
-      snapshots.ifPresent("steve", bone -> {
-         bone.setTranslation(bone.getTranslateX() + side, bone.getTranslateY() + vertical, bone.getTranslateZ() + forward)
-            .setScale(bone.getScaleX() * scale, bone.getScaleY() * scale, bone.getScaleZ() * scale);
-      });
-   }
-
-   /**
-    * Puts the scene camera somewhere. Two paths, matching the original's two:
-    *
-    * <ul>
-    *   <li>bone mode - the camera is mounted on the cam bone the animator authored, so the take moves
-    *       the view. {@code girlCam} is added to the player's own pinned spot, exactly as
-    *       {@code e_.java} does it; {@code boyCam} is read as a world position, as {@code l.java} does.
-    *   <li>legacy mode - our measured {@code Head2} framing, which the tuning in
-    *       {@code sexmod-camera.json} was built against, held still once the pose settles.
-    * </ul>
-    */
-   private static void registerCameraAnchor(
-      RenderPassInfo<LivingEntityRenderState> renderPassInfo,
-      BoneSnapshots snapshots,
-      LivingEntityRenderState renderState,
-      String character,
-      GirlSceneAction action,
-      GirlScenePhase phase
-   ) {
-      GirlScenePhase configPhase = cameraConfigPhase(phase);
-      GirlSceneCameraState.clearRig();
-      if (SexmodConfig.isBoneCamDynamic()) {
-         registerDynamicCameraAnchor(renderPassInfo, snapshots, renderState, character, action, configPhase);
-      } else {
-         registerLegacyCameraAnchor(renderPassInfo, renderState, character, action, phase, configPhase);
+      int entityId = renderState.getOrDefaultGeckolibData(GirlRenderData.ENTITY_ID, -1);
+      if (entityId == -1 || !renderState.getOrDefaultGeckolibData(GirlRenderData.USE_BOY_CAM, false)) {
+         return;
+      }
+      if (renderPassInfo.model().getBone("boyCam").isPresent()) {
+         renderPassInfo.addBonePositionListener("boyCam", (worldPos, modelPos, localPos) -> {
+            if (worldPos != null) {
+               GirlSceneCameraState.updateBoyCamPos(entityId, worldPos);
+            }
+         });
+      } else if (renderPassInfo.model().getBone("Head2").isPresent()) {
+         renderPassInfo.addBonePositionListener("Head2", (worldPos, modelPos, localPos) -> {
+            if (worldPos != null) {
+               GirlSceneCameraState.updateBoyCamPos(entityId, worldPos.add(0.0, 0.14, 0.0));
+            }
+         });
       }
    }
 
-   private static double cameraBaseDistance(GirlSceneAction action) {
-      return switch (action) {
-         case BLOWJOB, KOBOLD_BLOWJOB, DEEPTHROAT -> 0.34;
-         case FACEFUCK -> 0.3;
-         case BOOBJOB, TOUCH_BOOBS -> 0.46;
-         case KOBOLD_ANAL, SITTING, SITTING_ALT, REVERSE_COWGIRL, COWGIRL, BEE_SEX, NELSON, THREESOME -> 0.42;
-         case DOGGY, PRONE_DOGGY -> 0.52;
-         case ANAL, ANAL_ALT -> 0.46;
-         case MISSIONARY -> 0.36;
-         case MATING_PRESS -> 0.4;
-         case STRIP -> 0.28;
-         case HEAD_PAT -> 0.45;
-      };
-   }
-
-   private static double cameraBaseVertical(GirlSceneAction action) {
-      return switch (action) {
-         case BLOWJOB, KOBOLD_BLOWJOB, DEEPTHROAT -> 0.02;
-         case FACEFUCK -> 0.04;
-         case BOOBJOB, TOUCH_BOOBS, KOBOLD_ANAL, ANAL, ANAL_ALT -> 0.1;
-         case SITTING, SITTING_ALT, MATING_PRESS, REVERSE_COWGIRL, COWGIRL, BEE_SEX, NELSON, THREESOME -> 0.08;
-         case DOGGY, PRONE_DOGGY -> 0.12;
-         case MISSIONARY -> 0.06;
-         case STRIP -> 0.0;
-         case HEAD_PAT -> 0.05;
-      };
-   }
-
-   private static void registerDynamicCameraAnchor(
-      RenderPassInfo<LivingEntityRenderState> renderPassInfo,
-      BoneSnapshots snapshots,
-      LivingEntityRenderState renderState,
-      String character,
-      GirlSceneAction action,
-      GirlScenePhase configPhase
-   ) {
-      String headBone = snapshots.get("Head2").isPresent() ? "Head2" :
-                       (snapshots.get(GirlSceneCamRig.BOY_CAM).isPresent() ? GirlSceneCamRig.BOY_CAM : GirlSceneCamRig.GIRL_CAM);
-      renderPassInfo.addBonePositionListener(headBone, (worldPos, modelPos, localPos) -> {
-         if (worldPos != null) {
-            float yaw = renderState.getOrDefaultGeckolibData(GirlRenderData.CAMERA_YAW, 0.0F);
-            Vec3 forward = horizontalForward(yaw);
-            Vec3 right = horizontalRight(yaw);
-
-            double distance = cameraBaseDistance(action) * GirlSceneCameraConfig.distanceMultiplier(character, action, configPhase);
-            double vertical = cameraBaseVertical(action) + GirlSceneCameraConfig.verticalOffset(character, action, configPhase);
-            double lateral = GirlSceneCameraConfig.lateralOffset(character, action, configPhase);
-
-            Vec3 anchor = worldPos.add(forward.scale(distance)).add(right.scale(lateral)).add(0.0, vertical, 0.0);
-            GirlSceneCameraState.clearRig();
-            GirlSceneCameraState.update(anchor);
-         }
-      });
-   }
-
-   private static void registerLegacyCameraAnchor(
-      RenderPassInfo<LivingEntityRenderState> renderPassInfo,
-      LivingEntityRenderState renderState,
-      String character,
-      GirlSceneAction action,
-      GirlScenePhase phase,
-      GirlScenePhase configPhase
-   ) {
-      renderPassInfo.addBonePositionListener("Head2", (worldPos, modelPos, localPos) -> {
-         if (worldPos != null) {
-            float yaw = renderState.getOrDefaultGeckolibData(GirlRenderData.CAMERA_YAW, 0.0F);
-            Vec3 forward = horizontalForward(yaw);
-            Vec3 right = horizontalRight(yaw);
-
-            double distance = cameraBaseDistance(action) * GirlSceneCameraConfig.distanceMultiplier(character, action, configPhase);
-            double vertical = cameraBaseVertical(action) + GirlSceneCameraConfig.verticalOffset(character, action, configPhase);
-            double lateral = GirlSceneCameraConfig.lateralOffset(character, action, configPhase);
-
-            Vec3 anchor = worldPos.add(forward.scale(distance)).add(right.scale(lateral)).add(0.0, vertical, 0.0);
-            if (holdsStillPose(phase)) {
-               GirlSceneCameraState.update(List.of(String.valueOf(character), action, distance, vertical, lateral), anchor);
-            } else {
-               GirlSceneCameraState.update(anchor);
-            }
-         }
-      });
-   }
-
-   /**
-    * Which phases hold a pose that is meant to stand still.
-    *
-    * <p>The original's camera is a single teleport, so once the take is running the view must not move at
-    * all; while she is still being paid or getting into position the anchor has to keep up with her.
-    */
-   private static boolean holdsStillPose(GirlScenePhase phase) {
-      return switch (phase) {
-         case INTRO, ACTIVE, CLIMAX -> true;
-         default -> false;
-      };
-   }
-
-   private static Vec3 horizontalForward(float yaw) {
-      double radians = Math.toRadians(yaw);
-      return new Vec3(-Math.sin(radians), 0.0, Math.cos(radians));
-   }
-
-   private static Vec3 horizontalRight(float yaw) {
-      double radians = Math.toRadians(yaw);
-      return new Vec3(Math.cos(radians), 0.0, Math.sin(radians));
-   }
-
-   /**
-    * The camera anchor must be built from the scene's own orientation, not from where the player
-    * happened to be looking: the free-look offsets are applied later, on the camera alone. Using the
-    * live player yaw made every playthrough frame the scene differently, so the tuning never held.
-    */
    private static float resolveCameraYaw(SceneGirlEntity animatable) {
       return animatable.trackedSceneYaw();
-   }
-
-   private static GirlScenePhase cameraConfigPhase(GirlScenePhase phase) {
-      return switch (phase) {
-         case PAYMENT -> GirlScenePhase.PAYMENT;
-         case INTRO -> GirlScenePhase.INTRO;
-         default -> GirlScenePhase.ACTIVE;
-      };
    }
 }

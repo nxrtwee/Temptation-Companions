@@ -88,7 +88,15 @@ public final class GirlSteveGeoLayer extends GeoRenderLayer<SceneGirlEntity, Voi
                boolean partnerIsSlim = renderState.getOrDefaultGeckolibData(GirlRenderData.PARTNER_IS_SLIM, false);
                setBonesHidden(renderPassInfo, partnerIsSlim ? GirlEntityRenderer.STEVE_ARM_BONES : GirlEntityRenderer.ALEX_ARM_BONES, true);
                setBonesHidden(renderPassInfo, partnerIsSlim ? GirlEntityRenderer.ALEX_ARM_BONES : GirlEntityRenderer.STEVE_ARM_BONES, false);
+               boolean hideFirstPersonHead = renderState.getOrDefaultGeckolibData(GirlRenderData.IS_LOCAL_SCENE_PARTNER, false)
+                  && net.minecraft.client.Minecraft.getInstance().options.getCameraType().isFirstPerson();
+               if (hideFirstPersonHead) {
+                  setMeshOnly(renderPassInfo, "Head2", true);
+               }
                renderBone(renderPassInfo, steve, vc, packedLight, packedOverlay, renderColor);
+               if (hideFirstPersonHead) {
+                  setMeshOnly(renderPassInfo, "Head2", false);
+               }
                setBonesHidden(renderPassInfo, GENITAL_BONES, false);
             });
             ps.popPose();

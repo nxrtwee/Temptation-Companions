@@ -32,8 +32,8 @@ abstract class AnimationPointMixin {
          return;
       }
       int maxIndex = keyframes.length - 1;
-      int kf1Index = Mth.clamp(keyframePoint + offset, 0, maxIndex);
-      int kf2Index = Mth.clamp(keyframePoint + offset + 1, 0, maxIndex);
+      int kf1Index = Math.clamp(keyframePoint + offset, 0, maxIndex);
+      int kf2Index = Math.clamp(keyframePoint + offset + 1, 0, maxIndex);
       cir.setReturnValue(Pair.of(keyframes[kf1Index], keyframes[kf2Index]));
    }
 }
