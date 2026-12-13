@@ -31,7 +31,9 @@ public final class GirlGeoModel extends GeoModel<SceneGirlEntity> {
       ResourceLocation.fromNamespaceAndPath("sexmod", "kobold/kobold"),
       ResourceLocation.fromNamespaceAndPath("sexmod", "galath/galath"),
       ResourceLocation.fromNamespaceAndPath("sexmod", "manglelie/manglelie"),
-      ResourceLocation.fromNamespaceAndPath("sexmod", "cat/cat")
+      ResourceLocation.fromNamespaceAndPath("sexmod", "cat/cat"),
+      ResourceLocation.fromNamespaceAndPath("sexmod", "hikari/hikari"),
+      ResourceLocation.fromNamespaceAndPath("sexmod", "sora/sora")
    };
    private static final ResourceLocation GOBLIN_TEXTURE = ResourceLocation.fromNamespaceAndPath("sexmod", "textures/entity/goblin/goblin.png");
    private static final ResourceLocation GOBLIN_ARMORED_TEXTURE = ResourceLocation.fromNamespaceAndPath("sexmod", "textures/entity/goblin/goblinbk.png");

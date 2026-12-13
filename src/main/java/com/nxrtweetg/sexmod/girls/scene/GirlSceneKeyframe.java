@@ -40,7 +40,9 @@ public enum GirlSceneKeyframe {
    STRIP_REVEAL,
    /** {@code stripDone}: the strip animation finished. */
    STRIP_END,
-   /** Cameras, fades, UI toggles, held items. These never leave the client. */
+   /** Player-position/look cue inside an active animation ({@code sitting_fastTp}, {@code matingCam}, etc.). */
+   PLAYER_ANCHOR,
+   /** UI toggles, held items, and blackscreens. These stay local to the client. */
    CLIENT_ONLY;
 
    private static final Map<String, GirlSceneKeyframe> TABLE = build();
@@ -60,37 +62,40 @@ public enum GirlSceneKeyframe {
 
       put(table, INTRO_END, "bjiDone", "blowjobStartDone", "deepthroat_startDone", "paizuri_startDone",
          "touch_boobs_introDone", "doggystartDone", "anal_startDone", "analStartDone", "sitting_introDone",
-         "missionary_startDone", "mating_press_startDone", "cowgirlStartDone", "sex_startDone");
+         "missionary_startDone", "mating_press_startDone", "cowgirlStartDone", "sex_startDone", "neslon_introDone");
       // The three names below are re-entry points that do not follow the *Ready spelling, which is why
       // they used to fall through this table as "no structure at all" - and with no re-entry signal
       // those beats had nothing but their tick budget, so a thrust took a whole take to land. They sit
       // in: prone_doggy_hard1/2/3 and sitting_alt_hard1/2/3 (doggyReset), prone_doggy_soft and
       // sitting_alt_soft (doggySwitch, the entry into the beat from the slow loop), and every reverse
       // cowgirl fast take (fastSwitch, which is the only structural keyframe those takes carry).
-      put(table, BEAT_HOLD, "bjtReady", "paizuriReady", "doggyfastReady", "missionary_fastReady",
-         "mating_press_softReady", "mating_press_hardReady", "cowgirlfastReady", "sex_fastReady",
-         "doggySwitch", "fastSwitch");
+      put(table, BEAT_HOLD, "bjtReady", "paizuriReady", "paizuriFastReady", "paizuriFastContinuesReady",
+         "doggyfastReady", "missionary_fastReady", "mating_press_softReady", "mating_press_hardReady",
+         "cowgirlfastReady", "sex_fastReady", "doggySwitch", "doggyReset", "fastSwitch",
+         "neslon_fastSwitch", "neslon_fastBackSwitch");
       put(table, BEAT_END, "fastDone", "blowjobFastDone", "bjtDone", "deepthroat_fastDone", "paizuri_fastDone",
-         "touch_boobs_slowDone", "carry_slowDone", "carry_fastDone", "doggyfastDone", "anal_fastDone",
-         "sitting_fastDone", "missionary_fastDone", "mating_press_hardDone", "cowgirlfastDone",
+         "paizuriFastDone", "touch_boobs_slowDone", "carry_slowDone", "carry_fastDone", "doggyfastDone",
+         "anal_fastDone", "sitting_fastDone", "missionary_fastDone", "mating_press_hardDone", "cowgirlfastDone",
          // analDone ends kobold_anal_hard, whose whole length it sits at. It fires again a fifth of the
          // way into kobold_anal_cum, where it is a cue and not an end: reading it as the climax's end
          // cut that scene off at 27 of its 102 ticks.
-         "cowgirlfastdomDone", "sex_fastDone", "analDone");
-      put(table, CLIMAX_END, "bjcDone", "blowjobCumDone", "deepthroat_cumDone", "paizuri_cumDone", "touch_boobs_cumDone",
-         "carry_cumDone", "doggyCumDone", "doggy_cumDone", "anal_cumDone", "analCumDone",
-         "missionary_cumDone", "mating_press_cumDone", "cowgirlcumDone", "cowgirl_cumDone", "sex_cumDone");
+         "cowgirlfastdomDone", "sex_fastDone", "analDone", "nelsonFastDone");
+      put(table, CLIMAX_END, "bjcDone", "blowjobCumDone", "deepthroat_cumDone", "paizuri_cumDone",
+         "paizuriCumDone", "touch_boobs_cumDone", "carry_cumDone", "doggyCumDone", "doggy_cumDone",
+         "anal_cumDone", "analCumDone", "missionary_cumDone", "mating_press_cumDone", "cowgirlcumDone",
+         "cowgirl_cumDone", "sex_cumDone", "nelson_cumDone");
       // sitdownDone is the sit-on-the-edge positioning take's own end; without it those five scenes
       // handed over on the watchdog instead, a fifth of a second after she had finished sitting.
       put(table, POSITIONING_END, "doggyGoOnBedDone", "anal_prepareDone", "sitdownDone");
       put(table, PAYMENT_END, "paymentDone");
       put(table, STRIP_REVEAL, "becomeNude");
       put(table, STRIP_END, "stripDone");
+      put(table, PLAYER_ANCHOR, "bjiMSG10", "boobjob_camera", "paizruiCam", "paizuri_cumStart",
+         "blowjobStartMSG1", "blowjobStartMSG2", "sitting_fastTp", "analStartCam", "matingCam", "mating_cum_cam");
       put(table, CLIENT_ONLY, "switch", "endSwitch", "idle", "drawItems", "removeItems", "startStrip",
-         "renderEgg", "pearl", "attackDone", "paizuri_startStep", "sitting_fastTp", "cowgirlSlowDone",
-         "openSexUI", "openSexUi", "sexUI", "sexUiOn", "boobjob_camera", "carry_introCam", "carry_introCam2",
-         "matingCam", "mating_cum_cam", "analStartCam", "bjcBlackScreen", "blackScreen", "blackscreen",
-         "doggyReset");
+         "renderEgg", "pearl", "attackDone", "paizuri_startStep", "cowgirlSlowDone",
+         "openSexUI", "openSexUi", "sexUI", "sexUiOn", "sexui", "carry_introCam", "carry_introCam2",
+         "bjcBlackScreen", "blackScreen", "blackscreen", "anal_cumBlackScreen");
 
       return table;
    }

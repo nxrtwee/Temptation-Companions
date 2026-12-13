@@ -68,17 +68,6 @@ public final class GirlSettingsScreen extends Screen {
       this.addRenderableWidget(shadingBtn);
       y += 21;
 
-      // 1.1 Bone Cam Mode toggle: Dynamic vs Static
-      Button boneCamBtn = Button.builder(
-         Component.literal(I18n.get("settings.sexmod.bone_cam", SexmodConfig.isBoneCamDynamic() ? I18n.get("settings.sexmod.bone_cam.dynamic") : I18n.get("settings.sexmod.bone_cam.static"))),
-         b -> {
-            SexmodConfig.setBoneCamDynamic(!SexmodConfig.isBoneCamDynamic());
-            b.setMessage(Component.literal(I18n.get("settings.sexmod.bone_cam", SexmodConfig.isBoneCamDynamic() ? I18n.get("settings.sexmod.bone_cam.dynamic") : I18n.get("settings.sexmod.bone_cam.static"))));
-         }
-      ).bounds(panelLeft + PADDING, y, PANEL_WIDTH - PADDING * 2, ROW_HEIGHT).build();
-      this.addRenderableWidget(boneCamBtn);
-      y += 21;
-
       // 2. Fade Duration row
       int nudgeBtnW = 30;
       int nudgeTotalW = (nudgeBtnW + 2) * 3 + nudgeBtnW;
@@ -300,5 +289,10 @@ public final class GirlSettingsScreen extends Screen {
    @Override
    public boolean isPauseScreen() {
       return false;
+   }
+
+   /** The screen draws its own panel; the 1.21.6+ menu blur sits in renderBackground. */
+   @Override
+   public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta) {
    }
 }

@@ -127,7 +127,14 @@ public final class LunaEntity extends SceneGirlEntity {
    @Override
    protected RawAnimation selectCustomMovementAnimation(boolean moving) {
       if (!this.customActionId().isEmpty()) {
-         return this.customPhase() == GirlCustomPhase.APPROACH ? this.selectNamedAnimation("walk", true) : this.selectNamedAnimation("null", true);
+         if (this.customPhase() == GirlCustomPhase.APPROACH) {
+            double dx = this.getX() - this.xo;
+            double dz = this.getZ() - this.zo;
+            return dx * dx + dz * dz <= 4.0E-4
+               ? this.selectNamedAnimation("idle", true)
+               : this.selectNamedAnimation("walk", true);
+         }
+         return this.selectNamedAnimation("null", true);
       }
 
       if (this.level().isClientSide() && !moving && this.resolvedActivity() == GirlActivity.NONE && this.clientIdle2) {
@@ -170,24 +177,23 @@ public final class LunaEntity extends SceneGirlEntity {
    }
 
    @Override
+   protected RawAnimation resolveEdgeApproachAnimation(GirlSceneAction action, com.nxrtweetg.sexmod.girls.anim.GirlAnimationRole role) {
+      if (this.trackedScenePhase() == com.nxrtweetg.sexmod.girls.scene.GirlScenePhase.WAITING && this.clientWaitingTicks() >= 30) {
+         return this.animation(com.nxrtweetg.sexmod.girls.anim.GirlAnimationRole.IDLE);
+      }
+      return super.resolveEdgeApproachAnimation(action, role);
+   }
+
+   @Override
    protected boolean customShowsPartner(String actionId) {
       return HEAD_PAT.equals(actionId);
    }
 
-   /**
-    * The pat is an in-place bind, not a walk-up: {@code ed}'s dispatch is the two lines
-    * {@code b(fp.HEAD_PAT); b(uUID);}, and the second reaches {@code ei.b(UUID)}, which places the
-    * player itself instead of sending her the approach packet the talk-style interactions use.
-    */
    @Override
    protected boolean customApproachesPlayer(String actionId) {
-      return false;
+      return HEAD_PAT.equals(actionId);
    }
 
-   /**
-    * {@code ei.b(UUID)} puts him a block out along her axis and {@code j(UUID)} pulls him 0.35 back,
-    * which is the gap {@code animation.cat.head_pat} is posed around.
-    */
    @Override
    protected double customPartnerDistance(String actionId) {
       return HEAD_PAT.equals(actionId) ? 0.65 : 0.0;

@@ -3,11 +3,10 @@ package com.nxrtweetg.sexmod.client;
 import software.bernie.geckolib.cache.GeckoLibResources;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.loading.json.raw.Model;
-import software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter;
+import software.bernie.geckolib.loading.json.typeadapter.KeyFramesAdapter;
 import software.bernie.geckolib.loading.object.BakedAnimations;
 import software.bernie.geckolib.loading.object.BakedModelFactory;
 import software.bernie.geckolib.loading.object.GeometryTree;
-import com.google.gson.GsonBuilder;
 import com.nxrtweetg.sexmod.SexmodMod;
 import com.nxrtweetg.sexmod.girls.anim.GirlAnimationLengths;
 import java.lang.reflect.Field;
@@ -105,12 +104,7 @@ public final class LegacyGeckoLibResourceCompat {
       public void onResourceManagerReload(ResourceManager resourceManager) {
          GirlAnimationLengths.reloadFromResourceManager(resourceManager);
 
-         com.google.gson.Gson modelGson = new GsonBuilder()
-            .registerTypeAdapter(Model.class, Model.deserializer())
-            .create();
-         com.google.gson.Gson animationGson = new GsonBuilder()
-            .registerTypeAdapter(BakedAnimations.class, new BakedAnimationsAdapter())
-            .create();
+         com.google.gson.Gson geoGson = KeyFramesAdapter.GEO_GSON;
 
          Map<ResourceLocation, BakedGeoModel> models = new LinkedHashMap<>();
          Map<ResourceLocation, BakedAnimations> animations = new LinkedHashMap<>();
@@ -124,7 +118,7 @@ public final class LegacyGeckoLibResourceCompat {
             try {
                Model rawModel;
                try (java.io.Reader reader = entry.getValue().openAsReader()) {
-                  rawModel = modelGson.fromJson(reader, Model.class);
+                  rawModel = geoGson.fromJson(reader, Model.class);
                }
                BakedGeoModel model = BakedModelFactory.DEFAULT_FACTORY.constructGeoModel(GeometryTree.fromModel(rawModel));
                models.put(cacheId, model);
@@ -146,7 +140,7 @@ public final class LegacyGeckoLibResourceCompat {
             try {
                BakedAnimations bakedAnimations;
                try (java.io.Reader reader = entry.getValue().openAsReader()) {
-                  bakedAnimations = animationGson.fromJson(reader, BakedAnimations.class);
+                  bakedAnimations = geoGson.fromJson(reader, BakedAnimations.class);
                }
                animations.put(cacheId, bakedAnimations);
             } catch (Exception exception) {
