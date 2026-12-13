@@ -309,7 +309,7 @@ public final class RouteExecutor {
                      Vec3 norm = toDir.scale(1.0 / rem);
                      Vec3 cur = this.girl.getDeltaMovement();
                      double minAir = totalGap >= 2.5 ? 0.36 : 0.26;
-                     double airSpeed = Mth.clamp(0.24 + rem * 0.08, minAir, 0.41);
+                     double airSpeed = Math.clamp(0.24 + rem * 0.08, minAir, 0.41);
                      this.girl.setDeltaMovement(
                         Mth.lerp(0.55, cur.x, norm.x * airSpeed),
                         cur.y,

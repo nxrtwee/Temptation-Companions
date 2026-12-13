@@ -68,24 +68,20 @@ public final class GirlSceneControlScreen extends Screen {
       }));
 
       this.rows.add(Row.header("Camera"));
-      this.addCameraRow("Dist", GirlSceneCameraConfig.Field.DISTANCE, 0.1);
+      this.addCameraRow("Dist", GirlSceneCameraConfig.Field.DISTANCE, 0.05);
       this.addCameraRow("Height", GirlSceneCameraConfig.Field.VERTICAL, 0.05);
       this.addCameraRow("Side", GirlSceneCameraConfig.Field.LATERAL, 0.05);
-
+      this.rows.add(Row.wide("Reset camera", () -> {
+         GirlSceneCameraTuner.resetCamera(client);
+         this.rebuildWidgets();
+      }));
 
       this.rows.add(Row.header("Placement"));
       this.rows.add(Row.value("Fwd", girl::trackedSceneTuneForward, value -> this.sendPlacement("forward", value), "scene_back", "scene_forward"));
       this.rows.add(Row.value("Side", girl::trackedSceneTuneSide, value -> this.sendPlacement("side", value), "scene_left", "scene_right"));
       this.rows.add(Row.value("Height", girl::trackedSceneTuneVertical, value -> this.sendPlacement("vertical", value), "scene_down", "scene_up"));
 
-      this.rows.add(Row.header("Partner"));
-      this.addCameraRow("Height", GirlSceneCameraConfig.Field.HELPER_VERTICAL, 0.02);
-      this.addCameraRow("Fwd", GirlSceneCameraConfig.Field.HELPER_FORWARD, 0.02);
-      this.addCameraRow("Side", GirlSceneCameraConfig.Field.HELPER_SIDE, 0.02);
-
       this.rows.add(Row.header("Size"));
-      this.addCameraRow("Girl", GirlSceneCameraConfig.Field.GIRL_SCALE, 0.02);
-      this.addCameraRow("Partner", GirlSceneCameraConfig.Field.HELPER_SCALE, 0.02);
       this.rows.add(
          Row.local(
             "Breasts", () -> GirlSceneCameraTuner.breastScale(client), value -> GirlSceneCameraTuner.setBreastScale(client, value), 0.05
@@ -165,7 +161,7 @@ public final class GirlSceneControlScreen extends Screen {
          return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
       }
 
-      int updated = Mth.clamp(this.scroll - (int)(scrollY * SCROLL_STEP), 0, maxScroll);
+      int updated = Math.clamp(this.scroll - (int)(scrollY * SCROLL_STEP), 0, maxScroll);
       if (updated == this.scroll) {
          return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
       }
@@ -176,7 +172,7 @@ public final class GirlSceneControlScreen extends Screen {
    }
 
    @Override
-   public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+   public void extractRenderState(GuiGraphicsExtractor context) {
       Optional<SceneGirlEntity> owned = this.currentGirl();
       if (owned.isEmpty()) {
          this.onClose();
@@ -201,13 +197,13 @@ public final class GirlSceneControlScreen extends Screen {
       context.text(
          this.font,
          Component.literal(
-            (girl.isSceneFrozenTracked() ? "Frozen" : "Live") + "  -  " + phaseLabel(cameraConfigPhase(girl.trackedScenePhase())) + " profile  -  " + girl.characterId()
+            (girl.isSceneFrozenTracked() ? "Frozen" : "Live") + "  -  " + phaseLabel(cameraConfigPhase(girl.trackedScenePhase())) + " phase"
          ),
          textLeft,
          panelTop + 36,
          -3165574
       );
-      super.extractRenderState(context, mouseX, mouseY, delta);
+      super.extractRenderState(context);
    }
 
    @Override
@@ -216,7 +212,7 @@ public final class GirlSceneControlScreen extends Screen {
    }
 
    @Override
-   public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+   public void extractBackground(GuiGraphicsExtractor context) {
    }
 
    private Optional<SceneGirlEntity> currentGirl() {
@@ -254,18 +250,17 @@ public final class GirlSceneControlScreen extends Screen {
    }
 
    private static GirlScenePhase cameraConfigPhase(GirlScenePhase phase) {
-      return switch (phase) {
-         case PAYMENT -> GirlScenePhase.PAYMENT;
-         case INTRO -> GirlScenePhase.INTRO;
-         default -> GirlScenePhase.ACTIVE;
-      };
+      return GirlSceneCameraConfig.normalizePhase(phase);
    }
 
    private static String phaseLabel(GirlScenePhase phase) {
       return switch (phase) {
          case PAYMENT -> "Payment";
+         case POSITIONING -> "Positioning";
+         case WAITING -> "Waiting";
          case INTRO -> "Intro";
-         default -> "Main";
+         case CLIMAX -> "Climax";
+         default -> "Active";
       };
    }
 

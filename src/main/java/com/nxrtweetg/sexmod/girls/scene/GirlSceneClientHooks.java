@@ -22,6 +22,7 @@ public final class GirlSceneClientHooks {
    private static volatile BiConsumer<SceneGirlEntity, String> sayClientLine = (girl, line) -> {};
    private static volatile BiConsumer<SceneGirlEntity, String> sayPlayerLine = (girl, key) -> {};
    private static volatile Runnable queueAllieAutoOpen = () -> {};
+   private static volatile Runnable triggerBlackScreen = () -> {};
 
    private GirlSceneClientHooks() {
    }
@@ -78,6 +79,14 @@ public final class GirlSceneClientHooks {
 
    public static void sayPlayerLine(SceneGirlEntity girl, String key) {
       sayPlayerLine.accept(girl, key);
+   }
+
+   public static void registerBlackScreenHandler(Runnable fn) {
+      triggerBlackScreen = fn;
+   }
+
+   public static void triggerBlackScreen() {
+      triggerBlackScreen.run();
    }
 
    public static void queueAllieAutoOpen() {

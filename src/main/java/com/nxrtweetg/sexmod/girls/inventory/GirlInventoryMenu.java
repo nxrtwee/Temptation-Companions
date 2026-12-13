@@ -65,7 +65,7 @@ public final class GirlInventoryMenu extends AbstractContainerMenu {
       for (int row = 0; row < 3; row++) {
          for (int column = 0; column < 9; column++) {
             this.addSlot(
-               new Slot(backpack, column + row * 9, BACKPACK_X + column * 18, BACKPACK_Y + row * 18)
+               new Slot(backpack, column + row * 9, BACKPACK_X + column * 18, BACKPACK_Y + row * 18, Slot.Section.CONTAINER)
             );
          }
       }
@@ -73,13 +73,13 @@ public final class GirlInventoryMenu extends AbstractContainerMenu {
       for (int row = 0; row < 3; row++) {
          for (int column = 0; column < 9; column++) {
             this.addSlot(
-               new Slot(playerInventory, column + row * 9 + 9, PLAYER_INVENTORY_X + column * 18, PLAYER_INVENTORY_Y + row * 18)
+               new Slot(playerInventory, column + row * 9 + 9, PLAYER_INVENTORY_X + column * 18, PLAYER_INVENTORY_Y + row * 18, Slot.Section.INVENTORY)
             );
          }
       }
 
       for (int column = 0; column < 9; column++) {
-         this.addSlot(new Slot(playerInventory, column, PLAYER_INVENTORY_X + column * 18, HOTBAR_Y));
+         this.addSlot(new Slot(playerInventory, column, PLAYER_INVENTORY_X + column * 18, HOTBAR_Y, Slot.Section.HOTBAR));
       }
    }
 

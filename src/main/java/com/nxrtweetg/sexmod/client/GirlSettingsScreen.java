@@ -68,17 +68,6 @@ public final class GirlSettingsScreen extends Screen {
       this.addRenderableWidget(shadingBtn);
       y += 21;
 
-      // 1.1 Bone Cam Mode toggle: Dynamic vs Static
-      Button boneCamBtn = Button.builder(
-         Component.literal(I18n.get("settings.sexmod.bone_cam", SexmodConfig.isBoneCamDynamic() ? I18n.get("settings.sexmod.bone_cam.dynamic") : I18n.get("settings.sexmod.bone_cam.static"))),
-         b -> {
-            SexmodConfig.setBoneCamDynamic(!SexmodConfig.isBoneCamDynamic());
-            b.setMessage(Component.literal(I18n.get("settings.sexmod.bone_cam", SexmodConfig.isBoneCamDynamic() ? I18n.get("settings.sexmod.bone_cam.dynamic") : I18n.get("settings.sexmod.bone_cam.static"))));
-         }
-      ).bounds(panelLeft + PADDING, y, PANEL_WIDTH - PADDING * 2, ROW_HEIGHT).build();
-      this.addRenderableWidget(boneCamBtn);
-      y += 21;
-
       // 2. Fade Duration row
       int nudgeBtnW = 30;
       int nudgeTotalW = (nudgeBtnW + 2) * 3 + nudgeBtnW;
@@ -246,7 +235,7 @@ public final class GirlSettingsScreen extends Screen {
    }
 
    @Override
-   public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+   public void extractRenderState(GuiGraphicsExtractor context) {
       int panelLeft = Math.max(16, (this.width - PANEL_WIDTH) / 2);
       int panelTop = Math.max(6, (this.height - PANEL_HEIGHT) / 2);
 
@@ -285,7 +274,7 @@ public final class GirlSettingsScreen extends Screen {
       context.text(this.font, Component.literal(I18n.get("settings.sexmod.booty", btScale)), panelLeft + PADDING, panelTop + 194 + 5, 0xFFFFFFFF);
       context.text(this.font, Component.literal(I18n.get("settings.sexmod.size", gScale)), panelLeft + PADDING, panelTop + 215 + 5, 0xFFFFFFFF);
 
-      super.extractRenderState(context, mouseX, mouseY, delta);
+      super.extractRenderState(context);
    }
 
    @Override

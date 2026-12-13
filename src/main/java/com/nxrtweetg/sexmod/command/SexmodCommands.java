@@ -1,7 +1,6 @@
 package com.nxrtweetg.sexmod.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
@@ -16,6 +15,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestLiteralString;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -91,13 +92,13 @@ public final class SexmodCommands {
       LiteralArgumentBuilder<CommandSourceStack> sethome = Commands.literal("sethome")
          .then(Commands.argument("pos1", BlockPosArgument.blockPos())
             .then(Commands.argument("pos2", BlockPosArgument.blockPos())
-               .then(Commands.argument("name", StringArgumentType.word())
+               .then(Commands.argument("name", StringArgument.word())
                   .executes(context -> {
                      CommandSourceStack source = context.getSource();
                      ServerPlayer player = source.getPlayerOrException();
                      BlockPos pos1 = BlockPosArgument.getBlockPos(context, "pos1");
                      BlockPos pos2 = BlockPosArgument.getBlockPos(context, "pos2");
-                     String name = StringArgumentType.getString(context, "name");
+                     String name = StringArgument.getString(context, "name");
                      GirlHomeRegion region = GirlHomeRegion.create(name, player.level().dimension().identifier().toString(), pos1, pos2);
                      SexmodHomeData.get(player.level()).addHome(region);
                      SexmodNetworking.spawnHomeBoundaryParticles(player.level(), region);
@@ -105,15 +106,15 @@ public final class SexmodCommands {
                      source.sendSuccess(() -> Component.literal("Home '" + name + "' created [" + region.sizeX() + "x" + region.sizeY() + "x" + region.sizeZ() + "]"), true);
                      return 1;
                   }))))
-         .then(Commands.argument("coord1", StringArgumentType.word())
-            .then(Commands.argument("coord2", StringArgumentType.word())
-               .then(Commands.argument("name", StringArgumentType.word())
+         .then(Commands.argument("coord1", StringArgument.word())
+            .then(Commands.argument("coord2", StringArgument.word())
+               .then(Commands.argument("name", StringArgument.word())
                   .executes(context -> {
                      CommandSourceStack source = context.getSource();
                      ServerPlayer player = source.getPlayerOrException();
-                     String c1 = StringArgumentType.getString(context, "coord1");
-                     String c2 = StringArgumentType.getString(context, "coord2");
-                     String name = StringArgumentType.getString(context, "name");
+                     String c1 = StringArgument.getString(context, "coord1");
+                     String c2 = StringArgument.getString(context, "coord2");
+                     String name = StringArgument.getString(context, "name");
                      BlockPos pos1 = parseCoordString(c1, player.blockPosition());
                      BlockPos pos2 = parseCoordString(c2, player.blockPosition());
                      GirlHomeRegion region = GirlHomeRegion.create(name, player.level().dimension().identifier().toString(), pos1, pos2);
@@ -125,10 +126,10 @@ public final class SexmodCommands {
                   }))));
 
       LiteralArgumentBuilder<CommandSourceStack> delhome = Commands.literal("delhome")
-         .then(Commands.argument("name", StringArgumentType.word())
+         .then(Commands.argument("name", StringArgument.word())
             .executes(context -> {
                CommandSourceStack source = context.getSource();
-               String name = StringArgumentType.getString(context, "name");
+               String name = StringArgument.getString(context, "name");
                boolean ok = SexmodHomeData.get(source.getLevel()).removeHome(name);
                if (ok) {
                   SexmodNetworking.broadcastHomes(source.getServer());
@@ -156,10 +157,10 @@ public final class SexmodCommands {
          });
 
       LiteralArgumentBuilder<CommandSourceStack> showhome = Commands.literal("showhome")
-         .then(Commands.argument("name", StringArgumentType.word())
+         .then(Commands.argument("name", StringArgument.word())
             .executes(context -> {
                CommandSourceStack source = context.getSource();
-               String name = StringArgumentType.getString(context, "name");
+               String name = StringArgument.getString(context, "name");
                GirlHomeRegion h = SexmodHomeData.get(source.getLevel()).getHome(name);
                if (h != null) {
                   SexmodNetworking.spawnHomeBoundaryParticles(source.getLevel(), h);
@@ -194,17 +195,16 @@ public final class SexmodCommands {
             .then(delhome)
             .then(listhomes)
             .then(showhome)
-            .then(Commands.literal("scene").then(Commands.argument("action", StringArgumentType.word()).suggests((context, builder) -> {
-               for (GirlSceneAction action : GirlSceneAction.values()) {
-                  if (action.enabled()) {
-                     builder.suggest(action.legacyId());
-                  }
-               }
-
-               return builder.buildFuture();
-            }).executes(context -> {
+            .then(Commands.literal("scene").then(Commands.argument("action", StringArgument.word()).suggests(
+               SuggestLiteralString.suggestLiteral(
+                  java.util.Arrays.stream(GirlSceneAction.values())
+                     .filter(GirlSceneAction::enabled)
+                     .map(GirlSceneAction::legacyId)
+                     .toArray(String[]::new)
+               )
+            ).executes(context -> {
                CommandSourceStack source = (CommandSourceStack)context.getSource();
-               GirlSceneAction action = parseAction(StringArgumentType.getString(context, "action"));
+               GirlSceneAction action = parseAction(StringArgument.getString(context, "action"));
                return GirlInteractionService.tryBeginInteraction(source.getPlayerOrException(), action) ? 1 : 0;
             })))
       );

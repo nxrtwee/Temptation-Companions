@@ -92,7 +92,7 @@ public final class GirlGazeDirector {
          Vec3 horiz = new Vec3(delta.x, 0.0, delta.z).normalize().scale(3.0);
          lookControl.setHumanGaze(
             this.girl.getX() + horiz.x,
-            this.girl.getEyeY() + Mth.clamp(delta.y * 1.8, -0.8, 0.8),
+            this.girl.getEyeY() + Math.clamp(delta.y * 1.8, -0.8, 0.8),
             this.girl.getZ() + horiz.z,
             3.5F,
             15.0F,

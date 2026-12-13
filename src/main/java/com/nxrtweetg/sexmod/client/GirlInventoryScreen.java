@@ -4,8 +4,8 @@ import com.nxrtweetg.sexmod.girls.inventory.GirlInventoryMenu;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -24,10 +24,10 @@ public final class GirlInventoryScreen extends AbstractContainerScreen<GirlInven
    }
 
    @Override
-   public void extractContents(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+   public void extractContents(GuiGraphicsExtractor context) {
       // Top slice: equipment slots (6) + top frame
       context.blit(
-         RenderPipelines.GUI_TEXTURED,
+         GuiPipeline.TEXTURED,
          GIRL_INVENTORY,
          this.leftPos,
          this.topPos,
@@ -40,7 +40,7 @@ public final class GirlInventoryScreen extends AbstractContainerScreen<GirlInven
       );
       // Middle slice: 3x9 companion backpack grid
       context.blit(
-         RenderPipelines.GUI_TEXTURED,
+         GuiPipeline.TEXTURED,
          GIRL_INVENTORY,
          this.leftPos,
          this.topPos + 31,
@@ -53,7 +53,7 @@ public final class GirlInventoryScreen extends AbstractContainerScreen<GirlInven
       );
       // Bottom slice: divider + player 3x9 + hotbar + bottom border
       context.blit(
-         RenderPipelines.GUI_TEXTURED,
+         GuiPipeline.TEXTURED,
          GIRL_INVENTORY,
          this.leftPos,
          this.topPos + 87,
@@ -64,10 +64,10 @@ public final class GirlInventoryScreen extends AbstractContainerScreen<GirlInven
          TEXTURE_SIZE,
          TEXTURE_SIZE
       );
-      super.extractContents(context, mouseX, mouseY, delta);
+      super.extractContents(context);
    }
 
    @Override
-   protected void extractLabels(GuiGraphicsExtractor context, int mouseX, int mouseY) {
+   protected void extractLabels(GuiGraphicsExtractor context) {
    }
 }

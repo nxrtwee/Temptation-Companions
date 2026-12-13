@@ -271,7 +271,7 @@ public final class GirlVisor {
          if (key != null) {
             foundId = key.toString();
             StructureStart start = level.structureManager().getStructureAt(origin, s);
-            if (start != null && start.isValid()) {
+            if (start != null && !start.getPieces().isEmpty()) {
                foundPos = start.getBoundingBox().getCenter();
             } else {
                foundPos = origin;
@@ -293,7 +293,7 @@ public final class GirlVisor {
                LevelChunk chunk = level.getChunk(cx, cz);
                for (Map.Entry<Structure, StructureStart> entry : chunk.getAllStarts().entrySet()) {
                   StructureStart start = entry.getValue();
-                  if (start == null || !start.isValid()) {
+                  if (start == null || start.getPieces().isEmpty()) {
                      continue;
                   }
                   BlockPos center = start.getBoundingBox().getCenter();

@@ -15,7 +15,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -107,8 +107,10 @@ public final class BlockActionExecutor {
          girl.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT);
       }
       if (this.breakTicksElapsed % 5 == 0) {
-         SoundType sound = state.getSoundType();
-         level.playSound(null, target, sound.getHitSound(), SoundSource.BLOCKS, (sound.getVolume() + 1.0F) / 7.0F, sound.getPitch() * 0.5F);
+         BlockSoundSet sound = state.getSounds(level);
+         sound.hitSound().ifPresent(
+            event -> level.playSound(null, target, event.value(), SoundSource.BLOCKS, (sound.volume() + 1.0F) / 7.0F, sound.pitch() * 0.5F)
+         );
       }
 
       this.breakTicksElapsed++;
@@ -164,8 +166,10 @@ public final class BlockActionExecutor {
 
       context.setWorldTargetWithHold(target, 6);
       girl.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT);
-      SoundType sound = toPlace.getSoundType();
-      level.playSound(null, target, sound.getPlaceSound(), SoundSource.BLOCKS, (sound.getVolume() + 1.0F) / 2.0F, sound.getPitch() * 0.8F);
+      BlockSoundSet sound = toPlace.getSounds(level);
+      sound.placeSound().ifPresent(
+         event -> level.playSound(null, target, event.value(), SoundSource.BLOCKS, (sound.volume() + 1.0F) / 2.0F, sound.pitch() * 0.8F)
+      );
       return true;
    }
 
@@ -191,8 +195,10 @@ public final class BlockActionExecutor {
       }
       context.setWorldTargetWithHold(target, 6);
       girl.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT);
-      SoundType sound = toPlace.getSoundType();
-      level.playSound(null, target, sound.getPlaceSound(), SoundSource.BLOCKS, (sound.getVolume() + 1.0F) / 2.0F, sound.getPitch() * 0.8F);
+      BlockSoundSet sound = toPlace.getSounds(level);
+      sound.placeSound().ifPresent(
+         event -> level.playSound(null, target, event.value(), SoundSource.BLOCKS, (sound.volume() + 1.0F) / 2.0F, sound.pitch() * 0.8F)
+      );
       return true;
    }
 }

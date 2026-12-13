@@ -16,7 +16,7 @@ public final class GirlEquipmentSlot extends Slot {
    private final GirlEquipmentSlot.Kind kind;
 
    public GirlEquipmentSlot(Container container, GirlEquipmentSlot.Kind kind, int x, int y) {
-      super(container, kind.ordinal(), x, y);
+      super(container, kind.ordinal(), x, y, Slot.Section.EQUIPMENT);
       this.kind = kind;
    }
 

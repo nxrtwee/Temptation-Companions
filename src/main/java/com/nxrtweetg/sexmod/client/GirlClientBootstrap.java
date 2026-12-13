@@ -5,10 +5,12 @@ import com.nxrtweetg.sexmod.girls.inventory.GirlMenuTypes;
 import com.nxrtweetg.sexmod.girls.SceneGirlEntity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.minecraft.core.WritableRegistry;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -41,7 +43,11 @@ public final class GirlClientBootstrap {
       registerRenderer(ModEntities.MANGLELIE, "manglelie", GirlModelSlotPolicy.MANGLELIE_POLICY, "manglelie", "manglelie", "galath/galath_con_mang");
       registerRenderer(ModEntities.HIKARI, "hikari", "hikari_nude", "hikari");
       registerRenderer(ModEntities.SORA, "sora", "sora_nude", "sora");
-      MenuScreens.register(GirlMenuTypes.GIRL_INVENTORY, GirlInventoryScreen::new);
+      MenuScreens.register(
+         (WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN,
+         GirlMenuTypes.GIRL_INVENTORY,
+         GirlInventoryScreen::new
+      );
       UseEntityCallback.EVENT.register((UseEntityCallback)(player, world, hand, entity, hitResult) -> {
          if (world.isClientSide()
             && hand == InteractionHand.MAIN_HAND
@@ -58,17 +64,24 @@ public final class GirlClientBootstrap {
          }
       });
       GirlSceneHud.register();
-      // GirlDebugHud.register();  // Debug HUD hidden — numpad fade editor still active via GirlSceneInputController
+      // GirlDebugHud.register();
       GirlSceneInputController.register();
       GirlSceneCameraController.register();
       GirlSceneCameraTuner.register();
       AllieSummonClientTracker.register();
       GirlCustomMenuClientTracker.register();
+      com.nxrtweetg.sexmod.girls.scene.GirlSceneClientHooks.registerBlackScreenHandler(GirlSceneTransitionFade::trigger);
       com.nxrtweetg.sexmod.girls.scene.GirlSceneClientHooks.registerClientHandlers(
          (entityId, input) -> net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(
             new com.nxrtweetg.sexmod.network.JennySceneInputPayload(entityId, input)
          ),
-         GirlHornyMeter::show,
+         visible -> {
+            if (visible) {
+               GirlHornyMeter.show(true);
+            } else {
+               GirlHornyMeter.hide();
+            }
+         },
          GirlHornyMeter::reset,
          GirlHornyMeter::add,
          uuid -> {
@@ -112,6 +125,10 @@ public final class GirlClientBootstrap {
          return;
       }
 
-      EntityRendererRegistry.register(type, context -> new GirlEntityRenderer(context, new GirlGeoModel(character, slotPolicy, modelSlots)));
+      EntityRenderers.register(
+         BuiltInClientRegistries.ENTITY_RENDERER,
+         type,
+         context -> new GirlEntityRenderer(context, new GirlGeoModel(character, slotPolicy, modelSlots))
+      );
    }
 }

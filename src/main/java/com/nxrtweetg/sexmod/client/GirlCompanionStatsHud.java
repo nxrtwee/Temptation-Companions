@@ -79,9 +79,9 @@ public final class GirlCompanionStatsHud {
       float elapsed = TOTAL_TICKS - interpRemaining;
       float alpha;
       if (elapsed < FADE_IN_TICKS) {
-         alpha = Mth.clamp(elapsed / FADE_IN_TICKS, 0.0F, 1.0F);
+         alpha = Math.clamp(elapsed / FADE_IN_TICKS, 0.0F, 1.0F);
       } else if (interpRemaining <= FADE_OUT_TICKS) {
-         alpha = Mth.clamp(interpRemaining / FADE_OUT_TICKS, 0.0F, 1.0F);
+         alpha = Math.clamp(interpRemaining / FADE_OUT_TICKS, 0.0F, 1.0F);
       } else {
          alpha = 1.0F;
       }
@@ -93,12 +93,12 @@ public final class GirlCompanionStatsHud {
          return;
       }
 
-      float hp = Mth.clamp(girl.getHealth(), 0.0F, Math.max(1.0F, girl.getMaxHealth()));
+      float hp = Math.clamp(girl.getHealth(), 0.0F, Math.max(1.0F, girl.getMaxHealth()));
       float maxHp = Math.max(1.0F, girl.getMaxHealth());
-      float hpFrac = Mth.clamp(hp / maxHp, 0.0F, 1.0F);
+      float hpFrac = Math.clamp(hp / maxHp, 0.0F, 1.0F);
 
-      float hunger = Mth.clamp(girl.trackedHunger(), 0.0F, 20.0F);
-      float hungerFrac = Mth.clamp(hunger / 20.0F, 0.0F, 1.0F);
+      float hunger = Math.clamp(girl.trackedHunger(), 0.0F, 20.0F);
+      float hungerFrac = Math.clamp(hunger / 20.0F, 0.0F, 1.0F);
 
       int boxW = 144;
       int boxH = 48;

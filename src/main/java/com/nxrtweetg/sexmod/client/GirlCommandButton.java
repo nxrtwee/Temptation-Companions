@@ -3,10 +3,10 @@ package com.nxrtweetg.sexmod.client;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.TextAlignment;
 import net.minecraft.client.input.InputWithModifiers;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -56,7 +56,7 @@ public final class GirlCommandButton extends AbstractButton {
    }
 
    @Override
-   protected void extractContents(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+   protected void extractContents(GuiGraphicsExtractor context) {
       if (this.slide <= 0.0F || !this.visible || this.getX() + this.getWidth() <= 0) {
          return;
       }
@@ -72,7 +72,7 @@ public final class GirlCommandButton extends AbstractButton {
 
       this.extractDefaultSprite(context);
       context.blit(
-         RenderPipelines.GUI_TEXTURED,
+         GuiPipeline.TEXTURED,
          GIRL_INVENTORY,
          this.getX() + this.getWidth() - ICON_SIZE - ICON_MARGIN,
          this.getY() + (this.getHeight() - ICON_SIZE) / 2,

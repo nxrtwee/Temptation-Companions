@@ -8,7 +8,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.resources.Identifier;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
@@ -26,7 +25,7 @@ public final class GirlDebugHud {
       HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("sexmod", "debug_hud"), GirlDebugHud::render);
    }
 
-   private static void render(GuiGraphicsExtractor context, DeltaTracker tickCounter) {
+   private static void render(GuiGraphicsExtractor context) {
       Minecraft minecraft = Minecraft.getInstance();
       if (minecraft.player != null && minecraft.level != null && !minecraft.gui.hud.isHidden()) {
          Optional<SceneGirlEntity> optional = findNearestGirl(minecraft.player);
@@ -58,30 +57,6 @@ public final class GirlDebugHud {
             );
             context.text(
                minecraft.font,
-               Component.literal("Freecam: " + (GirlSceneFreecam.isActive() ? "ON [G]" : "OFF [G]") + "  Radius 30"),
-               i,
-               j + 72,
-               -1,
-               false
-            );
-            context.text(
-               minecraft.font,
-               Component.literal(String.format("Speed XZ: %.2f  [[/]]", GirlSceneFreecam.horizontalSpeed())),
-               i,
-               j + 84,
-               -1,
-               false
-            );
-            context.text(
-               minecraft.font,
-               Component.literal(String.format("Speed Y: %.2f  [; / ']", GirlSceneFreecam.verticalSpeed())),
-               i,
-               j + 96,
-               -1,
-               false
-            );
-            context.text(
-               minecraft.font,
                Component.literal(String.format(
                   "FADE out=%.0f hold=%.0f in=%.0f  [KP4/6  KP2/8  KP1/3]  KP5=preview",
                   GirlSceneTransitionFade.fadeOutTicks(),
@@ -89,7 +64,7 @@ public final class GirlDebugHud {
                   GirlSceneTransitionFade.fadeInTicks()
                )),
                i,
-               j + 108,
+               j + 72,
                0xFFFFAA00,
                false
             );

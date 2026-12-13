@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
@@ -42,7 +42,7 @@ public final class GirlHornyMeterHud {
 
       int frameY = meter(Mth.lerp(slide, -200.0F, 10.0F));
       context.blit(
-         RenderPipelines.GUI_TEXTURED, METER, meter(10.0F), frameY, 0.0F, 0.0F, meterSpan(10.0, 146.0), meterSpan(10.0, 175.0), 146, 175, TEX, TEX
+         GuiPipeline.TEXTURED, METER, meter(10.0F), frameY, 0.0F, 0.0F, meterSpan(10.0, 146.0), meterSpan(10.0, 175.0), 146, 175, TEX, TEX
       );
 
       if (finishing) {
@@ -50,7 +50,7 @@ public final class GirlHornyMeterHud {
          GirlHornyMeter.setFinishSlide(rise);
          double barY = Mth.lerp(rise, 18.0F, -300.0F);
          context.blit(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             METER,
             meter(67.0F),
             meter(barY),
@@ -68,7 +68,7 @@ public final class GirlHornyMeterHud {
          if (barHeight > 0) {
             double barY = Mth.lerp(slide, -45.0F, (float)Mth.lerp(fill, 178.0, 18.0));
             context.blit(
-               RenderPipelines.GUI_TEXTURED,
+               GuiPipeline.TEXTURED,
                METER,
                meter(67.0F),
                meter(barY),
@@ -89,7 +89,7 @@ public final class GirlHornyMeterHud {
 
          for (double capX : new double[]{18.0, 120.0}) {
             context.blit(
-               RenderPipelines.GUI_TEXTURED,
+               GuiPipeline.TEXTURED,
                METER,
                meter(capX),
                meter(capY),
@@ -109,7 +109,7 @@ public final class GirlHornyMeterHud {
          float v = minecraft.options.keyShift.isDown() ? 54.0F : 0.0F;
          double thrustX = Mth.lerp(slide, -200.0F, 98.0F);
          context.blit(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             BUTTONS,
             button(thrustX),
             button(405.0F),
@@ -127,7 +127,7 @@ public final class GirlHornyMeterHud {
       if (GirlHornyMeter.isFull() && !finishing) {
          float v = 108.0F + (minecraft.options.keyJump.isDown() ? 54.0F : 0.0F);
          context.blit(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             BUTTONS,
             button(240.0F),
             button(160.0F),

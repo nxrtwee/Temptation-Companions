@@ -269,7 +269,7 @@ public final class GirlHomeSettingsScreen extends Screen {
    }
 
    @Override
-   public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+   public void extractRenderState(GuiGraphicsExtractor context) {
       int panelLeft = Math.max(10, (this.width - PANEL_WIDTH) / 2);
       int panelTop = Math.max(6, (this.height - PANEL_HEIGHT) / 2);
 
@@ -307,7 +307,7 @@ public final class GirlHomeSettingsScreen extends Screen {
       y2 += 10 + 20 + 22 + 1;
       context.text(this.font, Component.literal(I18n.get("gui.sexmod.home.pos2_label")), col2X, y2, 0xFFAAAAAA);
 
-      super.extractRenderState(context, mouseX, mouseY, delta);
+      super.extractRenderState(context);
    }
 
    @Override

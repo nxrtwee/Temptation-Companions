@@ -1,10 +1,10 @@
 package com.nxrtweetg.sexmod.client;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.pipeline.ShaderType;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
 import com.nxrtweetg.sexmod.mixin.client.RenderTypeInvoker;
 import java.util.List;
 import java.util.Locale;
@@ -13,8 +13,9 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.ShaderDefines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.variant.EntityRenderPipelineVariant;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
@@ -51,7 +52,9 @@ public final class GirlFlatLitRenderType {
    private static final String PER_FACE_LIGHTING = "PER_FACE_LIGHTING";
    /** The define we are adding: {@code vertexColor = Color}, normals unused. */
    private static final String NO_CARDINAL_LIGHTING = "NO_CARDINAL_LIGHTING";
-   private static final RenderPipeline PIPELINE = flatLit(RenderPipelines.ENTITY_CUTOUT);
+   private static final RenderPipeline PIPELINE = flatLit(
+      RenderPipelines.entity(new RenderPipelines.EntityParameters(EntityRenderPipelineVariant.CUTOUT, null))
+   );
    private static final Map<Identifier, RenderType> CACHE = new ConcurrentHashMap<>();
 
    private GirlFlatLitRenderType() {
@@ -62,9 +65,9 @@ public final class GirlFlatLitRenderType {
       return CACHE.computeIfAbsent(texture, GirlFlatLitRenderType::create);
    }
 
-   /** {@code RenderTypes.lambda$static$6}, verbatim apart from the pipeline it is handed. */
+   /** {@code RenderTypes.lambda$static$13}, verbatim apart from the pipeline it is handed. */
    private static RenderType create(Identifier texture) {
-      RenderSetup setup = RenderSetup.builder(PIPELINE)
+      RenderSetup setup = RenderSetup.nonOitBuilder(PIPELINE)
          .withTexture("Sampler0", texture)
          .useLightmap()
          .useOverlay()

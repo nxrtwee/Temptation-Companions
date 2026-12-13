@@ -5,12 +5,11 @@
   "client": [
     "AnimationPointMixin",
     "CameraMixin",
-    "EntityTurnMixin",
+    "EntityRenderDispatcherMixin",
     "ItemInHandRendererMixin",
     "KeyboardInputMixin",
     "MathParserMixin",
     "MinecraftMixin",
-    "OptionsMixin",
     "RenderPassMixin",
     "RenderTypeInvoker"
   ],

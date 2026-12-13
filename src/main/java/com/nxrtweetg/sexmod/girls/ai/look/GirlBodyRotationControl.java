@@ -76,7 +76,7 @@ public final class GirlBodyRotationControl extends BodyRotationControl {
 
    private void turnBodyToward(float targetBodyYaw, float factor, float maxStep) {
       float diff = Mth.wrapDegrees(targetBodyYaw - this.girl.yBodyRot);
-      float step = Mth.clamp(diff * factor, -maxStep, maxStep);
+      float step = Math.clamp(diff * factor, -maxStep, maxStep);
       this.girl.yBodyRot = Mth.wrapDegrees(this.girl.yBodyRot + step);
    }
 

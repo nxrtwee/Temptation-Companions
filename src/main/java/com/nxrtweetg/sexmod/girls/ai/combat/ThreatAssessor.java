@@ -209,7 +209,7 @@ public final class ThreatAssessor {
       if (onDangerousSlope && closeCount > 0) {
          ratio *= 0.85;
       }
-      double winProb = Mth.clamp(ratio, 0.05, 0.98);
+      double winProb = Math.clamp(ratio, 0.05, 0.98);
 
       // Decide tactical posture (creepers are smart-kited inside ENGAGE_MELEE unless critically low HP / unarmored crowd)
       boolean criticallyLowHp = healthRatio <= 0.34F || health <= 5.0F;

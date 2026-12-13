@@ -36,7 +36,7 @@ public final class GirlMoveControl extends MoveControl {
       this.wantedX = x;
       this.wantedY = y;
       this.wantedZ = z;
-      this.speedModifier = Mth.clamp(speedMultiplier, 0.25, 1.35);
+      this.speedModifier = Math.clamp(speedMultiplier, 0.25, 1.35);
       this.sprinting = sprint;
       this.customSteer = true;
       this.combatStrafe = false;
@@ -51,7 +51,7 @@ public final class GirlMoveControl extends MoveControl {
       this.wantedX = x;
       this.wantedY = y;
       this.wantedZ = z;
-      this.speedModifier = Mth.clamp(speedMultiplier, 0.5, 1.45);
+      this.speedModifier = Math.clamp(speedMultiplier, 0.5, 1.45);
       this.sprinting = true;
       this.customSteer = true;
       this.combatStrafe = false;
@@ -66,7 +66,7 @@ public final class GirlMoveControl extends MoveControl {
       this.wantedX = x;
       this.wantedY = y;
       this.wantedZ = z;
-      this.speedModifier = Mth.clamp(speedMultiplier, 0.35, 1.35);
+      this.speedModifier = Math.clamp(speedMultiplier, 0.35, 1.35);
       this.sprinting = horizontalSwim;
       this.customSteer = true;
       this.combatStrafe = false;
@@ -86,9 +86,9 @@ public final class GirlMoveControl extends MoveControl {
    public void steerCombatStrafe(double faceX, double faceZ, float forwardInput, float sideInput, double speedMultiplier) {
       this.faceX = faceX;
       this.faceZ = faceZ;
-      this.strafeFwd = Mth.clamp(forwardInput, -1.0F, 1.0F);
-      this.strafeSide = Mth.clamp(sideInput, -1.0F, 1.0F);
-      this.speedModifier = Mth.clamp(speedMultiplier, 0.25, 1.25);
+      this.strafeFwd = Math.clamp(forwardInput, -1.0F, 1.0F);
+      this.strafeSide = Math.clamp(sideInput, -1.0F, 1.0F);
+      this.speedModifier = Math.clamp(speedMultiplier, 0.25, 1.25);
       this.sprinting = false;
       this.customSteer = true;
       this.combatStrafe = true;
@@ -183,11 +183,11 @@ public final class GirlMoveControl extends MoveControl {
               double vy = vel.y;
               if (this.girl.isInWater()) {
                  if (this.waterVerticalClimb) {
-                    vy = Math.max(vel.y, Mth.clamp((this.wantedY + 0.32 - this.girl.getY()) * 0.32, 0.22, 0.34));
+                    vy = Math.max(vel.y, Math.clamp((this.wantedY + 0.32 - this.girl.getY()) * 0.32, 0.22, 0.34));
                  } else if (this.waterHorizontalSwim) {
-                    vy = Mth.clamp((this.wantedY - this.girl.getY()) * 0.12, -0.10, 0.10);
+                    vy = Math.clamp((this.wantedY - this.girl.getY()) * 0.12, -0.10, 0.10);
                  } else {
-                    vy = Mth.clamp((this.wantedY - this.girl.getY()) * 0.14, -0.18, 0.14);
+                    vy = Math.clamp((this.wantedY - this.girl.getY()) * 0.14, -0.18, 0.14);
                  }
               }
               this.girl.setDeltaMovement(vx, vy, vz);

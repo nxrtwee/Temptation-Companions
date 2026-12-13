@@ -15,11 +15,11 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -114,7 +114,7 @@ public final class GirlInteractionScreen extends Screen {
          Button button = Button.builder(Component.literal(entry.label()), press -> entry.onClick().run())
             .bounds(this.actionButtonX(), y, ACTION_BUTTON_WIDTH, ACTION_BUTTON_HEIGHT)
             .build();
-         button.visible = false;
+         button.setVisible(false);
          this.actionButtons.add(this.addRenderableWidget(button));
          y -= ACTION_BUTTON_SPACING;
       }
@@ -149,7 +149,7 @@ public final class GirlInteractionScreen extends Screen {
                COMMAND_EXPANDED_WIDTH[i],
                action
             );
-            button.visible = false;
+            button.setVisible(false);
             this.commandButtons.add(this.addRenderableWidget(button));
             commandY += COMMAND_BUTTON_SPACING;
          }
@@ -157,7 +157,8 @@ public final class GirlInteractionScreen extends Screen {
    }
 
    @Override
-   public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+   public void extractRenderState(GuiGraphicsExtractor context) {
+      float delta = context.deltaTracker().getGameTimeDeltaTicks();
       this.slideMain = Math.min(1.0F, this.slideMain + delta / SLIDE_TICKS);
       if (this.slideMain >= 1.0F) {
          this.slideCommands = Math.min(1.0F, this.slideCommands + delta / SLIDE_TICKS);
@@ -167,20 +168,20 @@ public final class GirlInteractionScreen extends Screen {
 
       for (Button button : this.actionButtons) {
          button.setX(actionX);
-         button.visible = this.slideMain > 0.0F && actionX < this.width;
+         button.setVisible(this.slideMain > 0.0F && actionX < this.width);
       }
 
       if (this.girl.hasCompanionCommands()) {
          for (GirlCommandButton button : this.commandButtons) {
             button.setSlide(this.slideCommands);
-            button.visible = this.slideCommands > 0.0F && (button.getX() + button.getWidth() > 0);
+            button.setVisible(this.slideCommands > 0.0F && (button.getX() + button.getWidth() > 0));
          }
 
          // Order matters: 26.2 auto-layers each element above whatever it overlaps, so the frame has to
          // be submitted before the stacks or it would bury them.
          if (this.slideCommands > 0.0F) {
             context.blit(
-               RenderPipelines.GUI_TEXTURED,
+               GuiPipeline.TEXTURED,
                GIRL_INVENTORY,
                Mth.lerpInt(this.slideMain, -30, 120) - 113,
                PANEL_Y,
@@ -199,7 +200,7 @@ public final class GirlInteractionScreen extends Screen {
       // Before the widgets: the original pushed the price plates to zLevel -300 so the buttons sit on
       // top of them, and in 26.2 the equivalent is simply submitting them first.
       this.extractPrices(context);
-      super.extractRenderState(context, mouseX, mouseY, delta);
+      super.extractRenderState(context);
    }
 
    /**
@@ -283,7 +284,7 @@ public final class GirlInteractionScreen extends Screen {
    private List<GirlInteractionScreen.MenuEntry> visibleEntries(List<GirlInteractionScreen.MenuEntry> entries) {
       int visibleCount = Math.min(entries.size(), this.maxVisibleActionButtons());
       int maxOffset = Math.max(0, entries.size() - visibleCount);
-      this.actionScrollOffset = Mth.clamp(this.actionScrollOffset, 0, maxOffset);
+      this.actionScrollOffset = Math.clamp(this.actionScrollOffset, 0, maxOffset);
       return entries.subList(this.actionScrollOffset, this.actionScrollOffset + visibleCount);
    }
 
@@ -319,7 +320,7 @@ public final class GirlInteractionScreen extends Screen {
          return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
       }
 
-      int nextOffset = Mth.clamp(this.actionScrollOffset - (int)Math.signum(verticalAmount), 0, hiddenEntries);
+      int nextOffset = Math.clamp(this.actionScrollOffset - (int)Math.signum(verticalAmount), 0, hiddenEntries);
       if (nextOffset != this.actionScrollOffset) {
          this.actionScrollOffset = nextOffset;
          this.rebuildWidgets();
