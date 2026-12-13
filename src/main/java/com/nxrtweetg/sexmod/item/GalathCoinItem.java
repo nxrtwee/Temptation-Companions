@@ -3,7 +3,7 @@ package com.nxrtweetg.sexmod.item;
 import com.nxrtweetg.sexmod.girls.ModEntities;
 import com.nxrtweetg.sexmod.girls.galath.GalathEntity;
 import com.nxrtweetg.sexmod.girls.manglelie.ManglelieEntity;
-import java.util.function.Consumer;
+import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -134,7 +134,7 @@ public final class GalathCoinItem extends Item {
    }
 
    @Override
-   public void appendHoverText(ItemStack stack, TooltipContext context, java.util.List<Component> tooltipComponents, TooltipFlag flag) {
-      tooltipComponents.add(Component.translatable("item.sexmod.galath_coin.desc"));
+   public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+      tooltip.add(Component.translatable("item.sexmod.galath_coin.desc"));
    }
 }

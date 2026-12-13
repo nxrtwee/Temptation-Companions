@@ -175,7 +175,7 @@ public final class SexmodWorldGen {
    }
 
    private static void onOverworldChunkLoad(ServerLevel level, ChunkPos chunkPos) {
-      SexmodWorldGenData data = level.getDataStorage().computeIfAbsent(SexmodWorldGenData.TYPE, "sexmod:generation");
+      SexmodWorldGenData data = SexmodWorldGenData.get(level);
       long chunkKey = chunkPos.toLong();
       if (data.isChunkProcessed(chunkKey)) {
          return;
@@ -202,7 +202,7 @@ public final class SexmodWorldGen {
    }
 
    private static void onNetherChunkLoad(ServerLevel level, ChunkPos chunkPos) {
-      SexmodWorldGenData data = level.getDataStorage().computeIfAbsent(SexmodWorldGenData.TYPE, "sexmod:generation");
+      SexmodWorldGenData data = SexmodWorldGenData.get(level);
       long chunkKey = chunkPos.toLong();
       if (data.isChunkProcessed(chunkKey)) {
          return;
@@ -570,7 +570,7 @@ public final class SexmodWorldGen {
    }
 
    public static BlockPos findNearestStructure(ServerLevel level, BlockPos fromPos, String name) {
-      SexmodWorldGenData data = level.getDataStorage().computeIfAbsent(SexmodWorldGenData.TYPE, "sexmod:generation");
+      SexmodWorldGenData data = SexmodWorldGenData.get(level);
       SexmodWorldGenData.PlacedStructure closest = null;
       double closestDistSq = Double.MAX_VALUE;
       int chunkX = fromPos.getX() >> 4;

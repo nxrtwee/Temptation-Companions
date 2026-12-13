@@ -14,11 +14,11 @@ import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -90,13 +90,19 @@ public final class GirlInteractionScreen extends Screen {
       this.hasMaster = girl.trackedHasMaster();
    }
 
-   /** The original menu draws straight over the world: no blur, no darkening. */
+   /** The original menu draws straight over the world: no blur, no darkening. On 1.21.6+ the
+    * gaussian blur lives in renderBackground, not in renderTransparentBackground. */
+   @Override
+   public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta) {
+   }
+
    @Override
    public void renderTransparentBackground(GuiGraphics context) {
    }
 
    @Override
    protected void init() {
+      this.clearWidgets();
       ClientPlayNetworking.send(new GirlCommandPayload(this.entityId, "menu_open"));
       this.commandButtons.clear();
       this.actionButtons.clear();
@@ -172,7 +178,9 @@ public final class GirlInteractionScreen extends Screen {
          // Order matters: 26.2 auto-layers each element above whatever it overlaps, so the frame has to
          // be submitted before the stacks or it would bury them.
          if (this.slideCommands > 0.0F) {
-            context.blit(RenderType::guiTextured, GIRL_INVENTORY,
+            context.blit(
+               RenderType::guiTextured,
+               GIRL_INVENTORY,
                Mth.lerpInt(this.slideMain, -30, 120) - 113,
                PANEL_Y,
                0,
@@ -226,9 +234,12 @@ public final class GirlInteractionScreen extends Screen {
             Component label = Component.literal(price.getCount() + "x    ");
             int labelX = textX + TOOLTIP_OFFSET;
             int labelY = textY - TOOLTIP_OFFSET;
-            TooltipRenderUtil.renderTooltipBackground(context, labelX, labelY, this.font.width(label), TOOLTIP_LINE_HEIGHT, -267386864, null);
-            context.drawString(this.font, label, labelX, labelY, 0xFFFFFFFF);
+            TooltipRenderUtil.renderTooltipBackground(context, labelX, labelY, this.font.width(label), TOOLTIP_LINE_HEIGHT, -300, null);
+            context.pose().pushPose();
+            context.pose().translate(0.0F, 0.0F, -250.0F);
+            context.drawString(this.font, label, labelX, labelY, -1);
             context.renderItem(price, itemX, labelY - PRICE_ITEM_RISE);
+            context.pose().popPose();
          }
 
          textY -= ACTION_BUTTON_SPACING;

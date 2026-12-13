@@ -7,6 +7,8 @@ import com.nxrtweetg.sexmod.girls.bia.BiaEntity;
 import com.nxrtweetg.sexmod.girls.ellie.EllieEntity;
 import com.nxrtweetg.sexmod.girls.galath.GalathEntity;
 import com.nxrtweetg.sexmod.girls.goblin.GoblinEntity;
+import com.nxrtweetg.sexmod.girls.hikari.HikariEntity;
+import com.nxrtweetg.sexmod.girls.sora.SoraEntity;
 import com.nxrtweetg.sexmod.girls.jenny.JennyEntity;
 import com.nxrtweetg.sexmod.girls.kobold.KoboldEntity;
 import com.nxrtweetg.sexmod.girls.luna.LunaEntity;
@@ -51,6 +53,8 @@ public final class ModEntities {
    public static final EntityType<GoblinEntity> GOBLIN = registerOptional("goblin", GoblinEntity::new, ENABLE_GOBLIN);
    public static final EntityType<GalathEntity> GALATH = registerOptional("galath", GalathEntity::new, ENABLE_GALATH);
    public static final EntityType<ManglelieEntity> MANGLELIE = registerOptional("manglelie", ManglelieEntity::new, ENABLE_MANGLELIE);
+   public static final EntityType<HikariEntity> HIKARI = register("hikari", HikariEntity::new);
+   public static final EntityType<SoraEntity> SORA = register("sora", SoraEntity::new);
    /** Keyed by the id the spawn command takes, in the order they are offered. */
    private static final Map<String, EntityType<? extends SceneGirlEntity>> BY_ID = byId();
 
@@ -102,6 +106,8 @@ public final class ModEntities {
       putIfEnabled(map, "goblin", GOBLIN);
       putIfEnabled(map, "galath", GALATH);
       putIfEnabled(map, "manglelie", MANGLELIE);
+      map.put("hikari", HIKARI);
+      map.put("sora", SORA);
       return map;
    }
 

@@ -8,12 +8,12 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.minecraft.world.level.saveddata.SavedData;
-import net.minecraft.nbt.NbtOps;
 
 /**
  * SavedData storing player-defined companion home regions.
@@ -34,9 +34,10 @@ public final class SexmodHomeData extends SavedData {
    );
 
    @Override
-   public net.minecraft.nbt.CompoundTag save(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+   public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
       CODEC.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), this)
-         .result().ifPresent(encoded -> tag.merge((net.minecraft.nbt.CompoundTag)encoded));
+         .result()
+         .ifPresent(encoded -> tag.merge((CompoundTag)encoded));
       return tag;
    }
 
@@ -51,7 +52,7 @@ public final class SexmodHomeData extends SavedData {
 
    public static SexmodHomeData get(ServerLevel level) {
       ServerLevel overworld = level.getServer().overworld();
-      return overworld.getDataStorage().computeIfAbsent(TYPE, "sexmod:homes");
+      return overworld.getDataStorage().computeIfAbsent(TYPE, "sexmod_homes");
    }
 
    public List<GirlHomeRegion> getHomesList() {

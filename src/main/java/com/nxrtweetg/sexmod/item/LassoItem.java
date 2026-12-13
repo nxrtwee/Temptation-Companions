@@ -1,7 +1,7 @@
 package com.nxrtweetg.sexmod.item;
 
 import com.nxrtweetg.sexmod.girls.GirlEntity;
-import java.util.function.Consumer;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -29,9 +29,6 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-import com.nxrtweetg.sexmod.util.TagValueInput;
-import com.nxrtweetg.sexmod.util.TagValueOutput;
-import com.nxrtweetg.sexmod.util.TagValueInput;
 
 /**
  * Item that captures any companion into a lasso upon right-click.
@@ -66,9 +63,8 @@ public final class LassoItem extends Item {
 
    public static void storeGirl(ItemStack stack, GirlEntity girl) {
       girl.setStayingAtHome(false);
-      TagValueOutput output = TagValueOutput.wrap(new net.minecraft.nbt.CompoundTag(), girl.level().registryAccess());
-      girl.saveWithoutId(output.tag());
-      CompoundTag entityTag = output.buildResult();
+      CompoundTag entityTag = new CompoundTag();
+      girl.saveWithoutId(entityTag);
 
       CompoundTag tag = new CompoundTag();
       tag.putBoolean(TAG_HAS_GIRL, true);
@@ -172,8 +168,7 @@ public final class LassoItem extends Item {
             Entity spawned = type.create(serverLevel, EntitySpawnReason.TRIGGERED);
             if (spawned instanceof GirlEntity girl) {
                if (!entityTag.isEmpty()) {
-                  TagValueInput input = TagValueInput.wrap(entityTag, serverLevel.registryAccess());
-                  girl.load(input.tag());
+                  girl.load(entityTag);
                }
 
                BlockPos clicked = context.getClickedPos();
@@ -209,13 +204,13 @@ public final class LassoItem extends Item {
    }
 
    @Override
-   public void appendHoverText(ItemStack stack, TooltipContext context, java.util.List<Component> tooltipComponents, TooltipFlag flag) {
+   public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
       if (hasGirl(stack)) {
          String name = getGirlName(stack);
-         tooltipComponents.add(Component.translatable("item.sexmod.lasso.contains", name).withStyle(ChatFormatting.GOLD));
-         tooltipComponents.add(Component.translatable("item.sexmod.lasso.release_hint").withStyle(ChatFormatting.GRAY));
+         tooltip.add(Component.translatable("item.sexmod.lasso.contains", name).withStyle(ChatFormatting.GOLD));
+         tooltip.add(Component.translatable("item.sexmod.lasso.release_hint").withStyle(ChatFormatting.GRAY));
       } else {
-         tooltipComponents.add(Component.translatable("item.sexmod.lasso.empty").withStyle(ChatFormatting.GRAY));
+         tooltip.add(Component.translatable("item.sexmod.lasso.empty").withStyle(ChatFormatting.GRAY));
       }
    }
 }

@@ -82,16 +82,14 @@ public final class EllieEntity extends SceneGirlEntity {
    }
 
    @Override
-   public void addAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
-      TagValueOutput output = TagValueOutput.wrap(tag, this.registryAccess());
-      super.addAdditionalSaveData(tag);
+   protected void addAdditionalSaveData(TagValueOutput output) {
+      super.addAdditionalSaveData(output);
       output.putBoolean("Horny", this.isHorny());
    }
 
    @Override
-   public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
-      TagValueInput input = TagValueInput.wrap(tag, this.registryAccess());
-      super.readAdditionalSaveData(tag);
+   protected void readAdditionalSaveData(TagValueInput input) {
+      super.readAdditionalSaveData(input);
       this.setHorny(input.getBooleanOr("Horny", false));
    }
 

@@ -8,14 +8,14 @@ import software.bernie.geckolib.util.RenderUtil;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.nxrtweetg.sexmod.girls.SceneGirlEntity;
+import com.nxrtweetg.sexmod.girls.scene.GirlScenePhase;
 import com.nxrtweetg.sexmod.girls.state.GirlPaymentItem;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
-import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -50,6 +50,13 @@ public final class GirlPaymentGeoLayer extends GeoRenderLayer<SceneGirlEntity> {
          return;
       }
 
+      // The tracked amount stays positive until the whole scene resets, but the offer is only on
+      // the table during the payment phase - afterwards the item would keep floating at the bone's
+      // parked position for the rest of the scene.
+      if (animatable.trackedScenePhase() != GirlScenePhase.PAYMENT) {
+         return;
+      }
+
       GirlPaymentItem payment = animatable.trackedPaymentItem();
       GeoBone bone = model.getBone(BONE).orElse(null);
       if (bone == null) {
@@ -62,7 +69,8 @@ public final class GirlPaymentGeoLayer extends GeoRenderLayer<SceneGirlEntity> {
       );
 
       poseStack.pushPose();
-      RenderUtil.prepMatrixForBone(poseStack, bone);
+      GirlEntityRenderer.prepMatrixToBone(poseStack, bone);
+      RenderUtil.translateToPivotPoint(poseStack, bone);
       for (int i = 0; i < amount; i++) {
          poseStack.pushPose();
          // fan the coins apart so a stack of three reads as three items, as in the original

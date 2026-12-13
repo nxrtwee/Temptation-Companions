@@ -5,8 +5,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.renderer.RenderType;
-
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -18,7 +18,11 @@ import net.minecraft.util.Mth;
  */
 @Environment(EnvType.CLIENT)
 public final class GirlCommandButton extends AbstractButton {
-   private static final ResourceLocation WIDGETS = ResourceLocation.parse("textures/gui/widgets.png");
+   private static final WidgetSprites BUTTON_SPRITES = new WidgetSprites(
+      ResourceLocation.withDefaultNamespace("widget/button"),
+      ResourceLocation.withDefaultNamespace("widget/button_disabled"),
+      ResourceLocation.withDefaultNamespace("widget/button_highlighted")
+   );
    private static final ResourceLocation GIRL_INVENTORY = ResourceLocation.fromNamespaceAndPath("sexmod", "textures/gui/girlinventory.png");
    private static final int TEXTURE_SIZE = 256;
    private static final int ICON_SIZE = 16;
@@ -47,6 +51,7 @@ public final class GirlCommandButton extends AbstractButton {
 
    public void setSlide(float slide) {
       this.slide = slide;
+      this.setX(Mth.lerpInt(this.slide, -COLLAPSED_WIDTH, this.targetX));
    }
 
    @Override
@@ -63,25 +68,16 @@ public final class GirlCommandButton extends AbstractButton {
       this.expansion = this.isHovered()
          ? Math.min(this.expandedWidth, this.expansion + EXPANSION_STEP)
          : Math.max(0, this.expansion - EXPANSION_STEP);
-      this.setX(Mth.lerpInt(this.slide, -COLLAPSED_WIDTH, this.targetX));
       this.setWidth(COLLAPSED_WIDTH + this.expansion);
 
       if (this.getWidth() < 8 || this.getX() + this.getWidth() <= 0) {
          return;
       }
 
-      int vOffset = 46 + (this.isActive() ? 0 : 20) + (this.isHoveredOrFocused() ? 20 : 0);
-      context.blit(
+      context.blitSprite(
          RenderType::guiTextured,
-         WIDGETS,
-         this.getX(), this.getY(), 0, vOffset,
-         this.getWidth() / 2, this.getHeight(), 256, 256
-      );
-      context.blit(
-         RenderType::guiTextured,
-         WIDGETS,
-         this.getX() + this.getWidth() / 2, this.getY(), 200 - this.getWidth() / 2, vOffset,
-         this.getWidth() - this.getWidth() / 2, this.getHeight(), 256, 256
+         BUTTON_SPRITES.get(this.isActive(), this.isHoveredOrFocused()),
+         this.getX(), this.getY(), this.getWidth(), this.getHeight()
       );
       context.blit(
          RenderType::guiTextured,

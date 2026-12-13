@@ -20,6 +20,7 @@ public final class GirlAnimationSet {
 
    private final String namespace;
    private final Map<GirlAnimationRole, RawAnimation> resolved = new EnumMap<>(GirlAnimationRole.class);
+   private final Map<GirlAnimationRole, RawAnimation> resolvedLooping = new EnumMap<>(GirlAnimationRole.class);
    private final Set<GirlAnimationRole> ownRoles = java.util.EnumSet.noneOf(GirlAnimationRole.class);
 
    /**
@@ -63,6 +64,7 @@ public final class GirlAnimationSet {
          // the server for its hand-over. Holding the pose is also what the original did: its controller
          // kept the last frame until the next state arrived.
          this.resolved.put(role, role.looping() ? RawAnimation.begin().thenLoop(name) : RawAnimation.begin().thenPlayAndHold(name));
+         this.resolvedLooping.put(role, RawAnimation.begin().thenLoop(name));
       }
    }
 
@@ -72,6 +74,10 @@ public final class GirlAnimationSet {
 
    public RawAnimation get(GirlAnimationRole role) {
       return this.resolved.get(role);
+   }
+
+   public RawAnimation getLooping(GirlAnimationRole role) {
+      return this.resolvedLooping.get(role);
    }
 
    public boolean hasOwn(GirlAnimationRole role) {

@@ -60,8 +60,6 @@ public final class AllieEntity extends SceneGirlEntity {
    @Override
    protected void registerGoals() {
       this.goalSelector.addGoal(0, new net.minecraft.world.entity.ai.goal.FloatGoal(this));
-      this.goalSelector.addGoal(6, new net.minecraft.world.entity.ai.goal.LookAtPlayerGoal(this, net.minecraft.world.entity.player.Player.class, 3.0F));
-      this.goalSelector.addGoal(7, new net.minecraft.world.entity.ai.goal.RandomLookAroundGoal(this));
    }
 
    @Override
@@ -103,10 +101,12 @@ public final class AllieEntity extends SceneGirlEntity {
 
    @Override
    public boolean requiresBed(GirlSceneAction action) {
-      if (action == GirlSceneAction.REVERSE_COWGIRL) {
-         return false;
-      }
-      return super.requiresBed(action);
+      return false;
+   }
+
+   @Override
+   protected boolean skipsApproachPhase(GirlSceneAction action) {
+      return true;
    }
 
    @Override
@@ -250,10 +250,25 @@ public final class AllieEntity extends SceneGirlEntity {
          if (this.summonTicks > SUMMON_INTRO_TICKS + 40) {
             this.summonTicks = SUMMON_INTRO_TICKS;
          }
-         if (!this.level().isClientSide() && !this.hadActiveScene && !this.hasActiveScene()) {
+         if (!this.level().isClientSide() && !this.hadActiveScene) {
             net.minecraft.world.entity.player.Player summoner = this.summonerPlayerUuid != null ? this.level().getPlayerByUUID(this.summonerPlayerUuid) : null;
             if (summoner == null || summoner.distanceToSqr(this) > 100.0) {
                this.startDismissal(false);
+            } else {
+               if (this.summonTicks >= 16) {
+                  double dx = summoner.getX() - this.getX();
+                  double dz = summoner.getZ() - this.getZ();
+                  if (dx * dx + dz * dz > 1.0E-4) {
+                     float desiredYaw = (float)(net.minecraft.util.Mth.atan2(dz, dx) * 180.0 / Math.PI) - 90.0F;
+                     float currentYaw = this.coreState().targetYaw();
+                     float nextYaw = net.minecraft.util.Mth.rotLerp(0.25F, currentYaw, desiredYaw);
+                     if (Math.abs(net.minecraft.util.Mth.wrapDegrees(nextYaw - currentYaw)) > 0.2F) {
+                        this.coreState().setTargetYaw(nextYaw);
+                        this.syncTrackedState();
+                     }
+                  }
+               }
+               this.holdSceneYaw();
             }
          }
       } else {
@@ -330,14 +345,20 @@ public final class AllieEntity extends SceneGirlEntity {
          }
       }
 
+      float yaw = net.minecraft.util.Mth.wrapDegrees(this.getYRot());
+      this.coreState().setTargetYaw(yaw);
+      this.syncTrackedState();
       this.level().playSound(null, this.blockPosition(), net.minecraft.sounds.SoundEvents.ENDERMAN_TELEPORT, net.minecraft.sounds.SoundSource.NEUTRAL, 1.0F, 1.2F);
    }
 
    public void startSummoning() {
+      float yaw = net.minecraft.util.Mth.wrapDegrees(this.getYRot());
+      this.coreState().setTargetYaw(yaw);
       this.getEntityData().set(TRACKED_SUMMONING, true);
       this.summonTicks = 0;
       this.setNoGravity(true);
       this.setDeltaMovement(Vec3.ZERO);
+      this.syncTrackedState();
    }
 
    public void stopSummoning() {
@@ -351,9 +372,8 @@ public final class AllieEntity extends SceneGirlEntity {
    }
 
    @Override
-   public void addAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
-      com.nxrtweetg.sexmod.util.TagValueOutput output = com.nxrtweetg.sexmod.util.TagValueOutput.wrap(tag, this.registryAccess());
-      super.addAdditionalSaveData(tag);
+   protected void addAdditionalSaveData(com.nxrtweetg.sexmod.util.TagValueOutput output) {
+      super.addAdditionalSaveData(output);
       if (this.summonerPlayerUuid != null) {
          output.putString("AllieSummoner", this.summonerPlayerUuid.toString());
       }
@@ -361,9 +381,8 @@ public final class AllieEntity extends SceneGirlEntity {
    }
 
    @Override
-   public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
-      com.nxrtweetg.sexmod.util.TagValueInput input = com.nxrtweetg.sexmod.util.TagValueInput.wrap(tag, this.registryAccess());
-      super.readAdditionalSaveData(tag);
+   protected void readAdditionalSaveData(com.nxrtweetg.sexmod.util.TagValueInput input) {
+      super.readAdditionalSaveData(input);
       input.getString("AllieSummoner").ifPresent(s -> {
          try {
             this.summonerPlayerUuid = java.util.UUID.fromString(s);

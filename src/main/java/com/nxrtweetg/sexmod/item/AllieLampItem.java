@@ -26,7 +26,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-public final class AllieLampItem extends Item implements GeoItem, software.bernie.geckolib.animatable.client.GeoRenderProvider {
+public final class AllieLampItem extends Item implements GeoItem {
    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
    public AllieLampItem(Properties properties) {
@@ -35,7 +35,7 @@ public final class AllieLampItem extends Item implements GeoItem, software.berni
    }
 
    @Override
-   public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+   public void registerControllers(software.bernie.geckolib.animation.AnimatableManager.ControllerRegistrar controllers) {
       controllers.add(new AnimationController<>(this, "controller", 0, state -> PlayState.CONTINUE));
    }
 
@@ -84,11 +84,14 @@ public final class AllieLampItem extends Item implements GeoItem, software.berni
                pos.move(0, 1, 0);
             }
             double targetY = pos.getY();
-            float yaw = player.getYRot() + 180.0F;
+            float yaw = net.minecraft.util.Mth.wrapDegrees(player.getYRot() + 180.0F);
             allie.moveTo(targetX, targetY, targetZ, yaw, 0.0F);
             allie.setYRot(yaw);
+            allie.yRotO = yaw;
             allie.setYHeadRot(yaw);
+            allie.yHeadRotO = yaw;
             allie.setYBodyRot(yaw);
+            allie.yBodyRotO = yaw;
             while (!level.noCollision(allie) && allie.getY() < player.getY() + 3.0) {
                allie.setPos(allie.getX(), allie.getY() + 0.5, allie.getZ());
             }
@@ -97,14 +100,9 @@ public final class AllieLampItem extends Item implements GeoItem, software.berni
             level.addFreshEntity(allie);
          }
       } else {
-         queueAutoOpen();
+         com.nxrtweetg.sexmod.girls.scene.GirlSceneClientHooks.queueAllieAutoOpen();
       }
 
       return InteractionResult.SUCCESS;
-   }
-
-   @Environment(EnvType.CLIENT)
-   private static void queueAutoOpen() {
-      AllieSummonClientTracker.queueOpen();
    }
 }
