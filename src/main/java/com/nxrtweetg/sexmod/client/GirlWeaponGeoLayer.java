@@ -26,7 +26,9 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
  */
 @Environment(EnvType.CLIENT)
 public final class GirlWeaponGeoLayer extends GeoRenderLayer<SceneGirlEntity, Void, GirlEntityRenderer.GirlGeoRenderState> {
-   private static final String BONE = "weapon";
+   private static final String RIGHT_BONE = "weapon";
+   private static final String OFFHAND_BONE = "offhand";
+   private static final String OFFHAND_FALLBACK_BONE = "customHandL";
 
    public GirlWeaponGeoLayer(Context context, GeoRenderer<SceneGirlEntity, Void, GirlEntityRenderer.GirlGeoRenderState> renderer) {
       super(renderer);
@@ -39,18 +41,30 @@ public final class GirlWeaponGeoLayer extends GeoRenderLayer<SceneGirlEntity, Vo
       int packedLight, int packedOverlay, int renderColor
    ) {
       ItemStackRenderState stackState = renderState.getGeckolibData(GirlRenderData.WEAPON_STACK_STATE);
-      if (stackState == null) {
-         return;
+      if (stackState != null) {
+         GeoBone bone = model.getBone(RIGHT_BONE).orElse(null);
+         if (bone != null) {
+            poseStack.pushPose();
+            GirlEntityRenderer.prepMatrixToBone(poseStack, bone);
+            RenderUtil.translateToPivotPoint(poseStack, bone);
+            stackState.render(poseStack, bufferSource, packedLight, OverlayTexture.NO_OVERLAY);
+            poseStack.popPose();
+         }
       }
 
-      GeoBone bone = model.getBone(BONE).orElse(null);
-      if (bone == null) {
-         return;
+      ItemStackRenderState offhandState = renderState.getGeckolibData(GirlRenderData.OFFHAND_STACK_STATE);
+      if (offhandState != null) {
+         GeoBone offBone = model.getBone(OFFHAND_BONE).orElse(null);
+         if (offBone == null) {
+            offBone = model.getBone(OFFHAND_FALLBACK_BONE).orElse(null);
+         }
+         if (offBone != null) {
+            poseStack.pushPose();
+            GirlEntityRenderer.prepMatrixToBone(poseStack, offBone);
+            RenderUtil.translateToPivotPoint(poseStack, offBone);
+            offhandState.render(poseStack, bufferSource, packedLight, OverlayTexture.NO_OVERLAY);
+            poseStack.popPose();
+         }
       }
-
-      poseStack.pushPose();
-      RenderUtil.prepMatrixForBone(poseStack, bone);
-      stackState.render(poseStack, bufferSource, packedLight, OverlayTexture.NO_OVERLAY);
-      poseStack.popPose();
    }
 }

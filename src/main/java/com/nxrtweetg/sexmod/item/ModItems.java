@@ -36,6 +36,8 @@ public final class ModItems {
    public static final Item GOBLIN_SPAWN_EGG = register("goblin_spawn_egg", p -> new GirlSpawnEggItem(ModEntities.GOBLIN, p));
    public static final Item GALATH_SPAWN_EGG = register("galath_spawn_egg", p -> new GirlSpawnEggItem(ModEntities.GALATH, p));
    public static final Item MANGLELIE_SPAWN_EGG = register("manglelie_spawn_egg", p -> new GirlSpawnEggItem(ModEntities.MANGLELIE, p));
+   public static final Item HIKARI_SPAWN_EGG = register("hikari_spawn_egg", p -> new GirlSpawnEggItem(ModEntities.HIKARI, p));
+   public static final Item SORA_SPAWN_EGG = register("sora_spawn_egg", p -> new GirlSpawnEggItem(ModEntities.SORA, p));
 
    public static final ResourceKey<CreativeModeTab> TAB_KEY = ResourceKey.create(
       Registries.CREATIVE_MODE_TAB,
@@ -60,8 +62,8 @@ public final class ModItems {
    }
 
    private static <T extends Item> T register(String id, Function<Item.Properties, T> factory) {
-      ResourceLocation identifier = ResourceLocation.fromNamespaceAndPath("sexmod", id);
-      ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, identifier);
+      ResourceLocation resourceId = ResourceLocation.fromNamespaceAndPath("sexmod", id);
+      ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, resourceId);
       Item.Properties properties = new Item.Properties().setId(key).useItemDescriptionPrefix();
       T item = factory.apply(properties);
       Registry.register(BuiltInRegistries.ITEM, key, item);

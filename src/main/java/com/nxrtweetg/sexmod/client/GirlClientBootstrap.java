@@ -39,10 +39,13 @@ public final class GirlClientBootstrap {
       registerRenderer(ModEntities.GOBLIN, "goblin", GirlModelSlotPolicy.ARMORED_WHEN_EQUIPPED, "goblin", "armored");
       registerRenderer(ModEntities.GALATH, "galath", "galath", "galath");
       registerRenderer(ModEntities.MANGLELIE, "manglelie", GirlModelSlotPolicy.MANGLELIE_POLICY, "manglelie", "manglelie", "galath/galath_con_mang");
+      registerRenderer(ModEntities.HIKARI, "hikari", "hikari_nude", "hikari");
+      registerRenderer(ModEntities.SORA, "sora", "sora_nude", "sora");
       MenuScreens.register(GirlMenuTypes.GIRL_INVENTORY, GirlInventoryScreen::new);
       UseEntityCallback.EVENT.register((UseEntityCallback)(player, world, hand, entity, hitResult) -> {
          if (world.isClientSide()
             && hand == InteractionHand.MAIN_HAND
+            && !player.isShiftKeyDown()
             && entity instanceof SceneGirlEntity girl
             && girl.hasInteractionMenu()
             && girl.trackedScenePhase() == com.nxrtweetg.sexmod.girls.scene.GirlScenePhase.IDLE
@@ -61,6 +64,48 @@ public final class GirlClientBootstrap {
       GirlSceneCameraTuner.register();
       AllieSummonClientTracker.register();
       GirlCustomMenuClientTracker.register();
+      com.nxrtweetg.sexmod.girls.scene.GirlSceneClientHooks.registerBlackScreenHandler(GirlSceneTransitionFade::trigger);
+      com.nxrtweetg.sexmod.girls.scene.GirlSceneClientHooks.registerClientHandlers(
+         (entityId, input) -> net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(
+            new com.nxrtweetg.sexmod.network.JennySceneInputPayload(entityId, input)
+         ),
+         visible -> {
+            if (visible) {
+               GirlHornyMeter.show(true);
+            } else {
+               GirlHornyMeter.hide();
+            }
+         },
+         GirlHornyMeter::reset,
+         GirlHornyMeter::add,
+         uuid -> {
+            Player p = Minecraft.getInstance().player;
+            return p != null && uuid.equals(p.getUUID());
+         },
+         (girl, key) -> {
+            Player p = Minecraft.getInstance().player;
+            if (p != null && p.distanceToSqr(girl) <= 1600.0) {
+               p.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                  String.format("<%s> %s", girl.getName().getString(), net.minecraft.client.resources.language.I18n.get(girl.dialogueKey(key)))
+               ), false);
+            }
+         },
+         (girl, line) -> {
+            Player p = Minecraft.getInstance().player;
+            if (p != null) {
+               p.displayClientMessage(net.minecraft.network.chat.Component.literal("<" + girl.getName().getString() + "> " + line), false);
+            }
+         },
+         (girl, key) -> {
+            Player p = Minecraft.getInstance().player;
+            if (p != null && p.distanceToSqr(girl) <= 1600.0) {
+               p.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                  String.format("<%s> %s", p.getName().getString(), net.minecraft.client.resources.language.I18n.get(girl.dialogueKey(key)))
+               ), false);
+            }
+         },
+         AllieSummonClientTracker::queueOpen
+      );
    }
 
    private static void registerRenderer(EntityType<? extends SceneGirlEntity> type, String character, String... modelSlots) {

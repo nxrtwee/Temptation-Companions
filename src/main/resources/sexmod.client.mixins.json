@@ -4,13 +4,13 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "AnimationProcessorMixin",
+    "BakedAnimationsAdapterMixin",
     "CameraMixin",
-    "EntityTurnMixin",
+    "EntityRenderDispatcherMixin",
     "ItemInHandRendererMixin",
     "KeyboardInputMixin",
     "MinecraftMixin",
-    "MolangQueriesMixin",
-    "OptionsMixin"
+    "MolangQueriesMixin"
   ],
   "injectors": {
     "defaultRequire": 1

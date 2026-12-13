@@ -71,7 +71,8 @@ public final class GirlPaymentGeoLayer extends GeoRenderLayer<SceneGirlEntity, V
       );
 
       poseStack.pushPose();
-      RenderUtil.prepMatrixForBone(poseStack, bone);
+      GirlEntityRenderer.prepMatrixToBone(poseStack, bone);
+      RenderUtil.translateToPivotPoint(poseStack, bone);
       for (int i = 0; i < amount; i++) {
          poseStack.pushPose();
          // fan the coins apart so a stack of three reads as three items, as in the original

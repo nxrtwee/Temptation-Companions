@@ -79,6 +79,10 @@ public final class GirlSteveGeoLayer extends GeoRenderLayer<SceneGirlEntity, Voi
       // else observes the flags in between.
       steve.setHidden(false);
       steve.setChildrenHidden(false);
+      poseStack.pushPose();
+      if (steve.getParent() != null) {
+         GirlEntityRenderer.prepMatrixToBone(poseStack, steve.getParent());
+      }
       try {
          // Pass 1: player skin - full body, genital bones hidden and the wrong arm variant hidden.
          RenderType skinType = this.renderer.getRenderType(renderState, this.resolveTexture(renderState));
@@ -86,7 +90,15 @@ public final class GirlSteveGeoLayer extends GeoRenderLayer<SceneGirlEntity, Voi
             VertexConsumer skinBuffer = bufferSource.getBuffer(skinType);
             setGenitalsHidden(model, true);
             GirlEntityRenderer.applyPartnerArmModel(model, partnerIsSlim);
+            boolean hideFirstPersonHead = renderState.getOrDefaultGeckolibData(GirlRenderData.IS_LOCAL_SCENE_PARTNER, false)
+               && net.minecraft.client.Minecraft.getInstance().options.getCameraType().isFirstPerson();
+            if (hideFirstPersonHead) {
+               setMeshOnly(model, "Head2", true);
+            }
             renderSubtree(renderState, poseStack, steve, bufferSource, skinBuffer, packedLight, packedOverlay, renderColor);
+            if (hideFirstPersonHead) {
+               setMeshOnly(model, "Head2", false);
+            }
             setGenitalsHidden(model, false);
          }
 
@@ -103,6 +115,7 @@ public final class GirlSteveGeoLayer extends GeoRenderLayer<SceneGirlEntity, Voi
             setGenitalsHidden(model, false);
          }
       } finally {
+         poseStack.popPose();
          steve.setHidden(true);
          steve.setChildrenHidden(true);
       }
@@ -163,6 +176,9 @@ public final class GirlSteveGeoLayer extends GeoRenderLayer<SceneGirlEntity, Voi
 
    /** Hides only the mesh of a bone, leaving its children traversable (for Torso2). */
    private static void setMeshOnly(BakedGeoModel model, String name, boolean hidden) {
-      model.getBone(name).ifPresent(bone -> bone.setHidden(hidden));
+      model.getBone(name).ifPresent(bone -> {
+         bone.setHidden(hidden);
+         bone.setChildrenHidden(false);
+      });
    }
 }
