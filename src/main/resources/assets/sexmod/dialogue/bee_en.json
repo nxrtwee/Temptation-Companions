@@ -1,0 +1,247 @@
+{
+  "version": 1,
+  "character": "bee",
+  "lang": "en",
+  "categories": {
+    "sunset": [
+      "The bee hums softly, watching the sunset.",
+      "The bee hovers in the warm amber glow, twitching its antennae gently.",
+      "Its wings catch the golden light as evening settles over the horizon.",
+      "The bee lets out a sleepy, contented buzz under the fading sky."
+    ],
+    "sunrise": [
+      "The bee shakes out its wings eagerly to greet the first rays of light.",
+      "The bee buzzes brightly as dawn breaks across the eastern sky.",
+      "It darts in a crisp morning loop through the cool sunrise air.",
+      "The bee perks up right away, glad to see the long night end."
+    ],
+    "morning": [
+      "The bee flutters cheerfully from side to side in the fresh morning air.",
+      "The bee beats its wings briskly, looking ready for a morning flight.",
+      "It circles above the dew-tipped grass with a lively hum.",
+      "The bee grooms its antennae briefly and waggles happily in midair."
+    ],
+    "noon": [
+      "The bee squints in the bright midday glare and flies a little lower.",
+      "The bee keeps a steady, warm hum beneath the high sun.",
+      "It bobs lazily in place, glancing toward patches of cool shade.",
+      "The bee glides in a wide, unhurried arc across the sunlit ground."
+    ],
+    "night": [
+      "The bee drifts closer to nearby light, humming in a quiet murmur.",
+      "The bee twitches its antennae warily while peering into the dark.",
+      "It hovers low and hush-winged beneath the starry night sky.",
+      "The bee flinches at a distant rustle and tucks close to a torch."
+    ],
+    "rain_start": [
+      "The bee flicks early raindrops off its wings with an annoyed buzz.",
+      "The bee drops lower, trying to dodge the chilly drizzle.",
+      "It lets out a gloomy hum while staring up at the gray clouds.",
+      "The bee scans the surroundings for a dry overhang out of the rain."
+    ],
+    "storm_start": [
+      "The bee jumps at a crack of thunder and darts close for cover.",
+      "The bee buzzes frantically against the heavy gusts of storm wind.",
+      "It trembles whenever lightning flashes across the dark sky.",
+      "The bee crowds close to {player}, waiting out the roaring storm."
+    ],
+    "clear_after_rain": [
+      "The bee shakes off the last droplets and shoots straight up with joy!",
+      "The bee hums brightly, welcoming the clean sky after the storm.",
+      "It loops swiftly through the crisp air around glistening leaves.",
+      "The bee basks in the returning sunlight, noticeably perkier already."
+    ],
+    "biome_forest": [
+      "The bee weaves curiously among tall trunks and dappled canopy shade.",
+      "The bee hums softly through the cool, mossy forest air.",
+      "It pauses in a stray sunbeam slicing down onto the woodland path.",
+      "The bee twitches its antennae cautiously at rustles behind the trees."
+    ],
+    "biome_plains": [
+      "The bee zips freely over the wide, open sea of green grass.",
+      "The bee picks up speed happily across the breezy meadow.",
+      "It bobs playfully on warm gusts beneath the wide-open sky.",
+      "The bee alternates between high swoops and skimming right above the grass."
+    ],
+    "biome_desert": [
+      "The bee buzzes miserably in the dry, parching desert heat.",
+      "The bee shakes fine grains of sand off its fuzzy legs.",
+      "It hovers higher to avoid hot dunes and prickly cacti below.",
+      "The bee looks worn out under the blazing sun without a flower in sight."
+    ],
+    "biome_snow": [
+      "The bee shivers slightly and flaps faster against the frosty chill.",
+      "The bee stares cross-eyed at a snowflake perched right on its antenna.",
+      "It hugs closer for warmth, letting out a quiet, chilly hum.",
+      "The bee flutters carefully above the deep white snowdrifts."
+    ],
+    "biome_mountain": [
+      "The bee leans hard against a brisk gust of mountain wind.",
+      "The bee pauses near a steep cliffside, peering down in wonder.",
+      "It tests a high hum against the echoing rocky slopes.",
+      "The bee rests briefly on a sun-warmed boulder after the long climb."
+    ],
+    "biome_jungle": [
+      "The bee circles in awe around towering leaves and hanging vines.",
+      "The bee hums back inquisitively at distant parrot calls overhead.",
+      "It threads nimbly through dense greenery without losing sight.",
+      "The bee sniffs happily at the lush, humid jungle air."
+    ],
+    "biome_swamp": [
+      "The bee eyes the murky water and drifting swamp mist with suspicion.",
+      "The bee skims cautiously above broad lily pads, wings humming low.",
+      "It steers clear of bubbling mud, sticking closer to dry ground.",
+      "The bee scans the reed-lined shore warily before moving on."
+    ],
+    "biome_ocean": [
+      "The bee hovers right at the surf's edge, staring out at rolling waves.",
+      "The bee veers back from salty sea spray, circling over the shore.",
+      "It rides the steady ocean breeze without straying too far from land.",
+      "The bee hums quietly in rhythm with the rushing tide."
+    ],
+    "biome_cherry": [
+      "The bee dances joyfully inside a pink swirl of drifting blossoms!",
+      "The bee catches a falling cherry petal and waggles happily.",
+      "It gives the sweetest, most contented hum beneath the blooming boughs.",
+      "The bee darts from branch to branch, reluctant to leave the sweet scent."
+    ],
+    "biome_nether": [
+      "The bee buzzes in panic and stays far away from glowing lava pools.",
+      "The bee beats its wings heavily in the dry, scorching air.",
+      "It ducks instinctively at the distant wail of a ghast.",
+      "The bee hovers anxiously right beside you, refusing to drift off."
+    ],
+    "village": [
+      "The bee drifts curiously toward neat rows of village crops.",
+      "The bee hums warmly while touring cozy roofs and lantern posts.",
+      "It inspects passing villagers from a polite, hovering height.",
+      "The bee looks visibly calmer near bright windows and safe paths."
+    ],
+    "structure_danger": [
+      "The bee halts midair and lets out a sharp, warning buzz.",
+      "The bee flattens its wings warily, staring at the looming walls ahead.",
+      "It backs up slightly and vibrates its antennae in clear alarm.",
+      "The bee glances between the grim doorway and {player}, unwilling to go first."
+    ],
+    "cave_enter": [
+      "The bee dips hesitantly beneath the stone arch, hugging the light.",
+      "The bee freezes briefly at the hollow echo of its own buzz.",
+      "It stays close to torchlight, avoiding pitch-black side tunnels.",
+      "The bee glances nervously down at steep drops in the cavern floor."
+    ],
+    "cave_exit": [
+      "The bee rockets back out into daylight and does a joyful loop!",
+      "The bee buzzes brightly at the sight of open sky and grass again.",
+      "It shakes its wings as if dusting off the stale cave air.",
+      "The bee hovers happily above soft turf after leaving cramped stone behind."
+    ],
+    "mountain_vista": [
+      "The bee hovers still at the summit, gazing across the vast world below.",
+      "The bee turns slowly in midair, taking in the endless horizon.",
+      "It rides a cool updraft quietly while clouds drift underneath.",
+      "The bee's wings shimmer softly against the sweeping mountain panorama."
+    ],
+    "flowers": [
+      "The bee circles happily above the flowers.",
+      "The bee dives straight toward the brightest bloom with a delighted buzz!",
+      "It hops gently from petal to petal, dusted in golden pollen.",
+      "The bee performs an excited figure-eight dance above the flowerbed."
+    ],
+    "campfire": [
+      "The bee warms itself politely near the campfire, clear of stray sparks.",
+      "The bee watches glowing embers drift upward in quiet fascination.",
+      "It hums drowsily in the cozy golden light of the fire.",
+      "The bee settles nearby and stretches its wings in the gentle warmth."
+    ],
+    "animals": [
+      "The bee hovers curiously in front of the passing critter to inspect it.",
+      "The bee circles the friendly animal softly without startling it.",
+      "It tilts its head comically, watching the creature's twitching ears.",
+      "The bee lets out a gentle hum while floating over the peaceful grass."
+    ],
+    "hostile_spotted": [
+      "The bee shoots upward with a piercing, urgent alarm buzz!",
+      "The bee flares its wings fiercely, locking eyes on the approaching mob!",
+      "It hums an angry warning note and hovers ready to strike.",
+      "The bee darts sharply toward the threat's direction to point it out."
+    ],
+    "combat_victory": [
+      "The bee lets out a triumphant buzz and flies a quick victory loop!",
+      "The bee settles back down with a relieved sigh and smooths its antennae.",
+      "It bobs proudly in midair, puffing out its fuzzy little chest.",
+      "The bee's frantic buzzing softens back into a calm, happy hum."
+    ],
+    "low_hp": [
+      "The bee emits a faint, shaky buzz, struggling to stay aloft...",
+      "The bee drops lower, favoring a bruised wing.",
+      "It shivers and presses close for protection until the danger passes.",
+      "The bee's flight wobbles unevenly—clearly in need of rest and healing."
+    ],
+    "hungry": [
+      "The bee hums sluggishly, reaching its antennae toward anything sweet.",
+      "The bee flies noticeably slower and droops its tired wings.",
+      "It nudges a hand gently with its head, hoping for a treat.",
+      "The bee hovers near your pack with a wistful, hungry buzz."
+    ],
+    "greeting": [
+      "The bee flies closer to {player} and hums warmly!",
+      "The bee circles {player} happily, fluttering its wings in excitement.",
+      "It gives a cheerful buzz and gently bumps its antennae in greeting.",
+      "The bee perks up instantly, darting into a welcoming loop in midair."
+    ],
+    "idle_player": [
+      "The bee hovers peacefully beside {player}, humming a quiet tune.",
+      "The bee perches on a nearby blade of grass to tidy its antennae.",
+      "It draws lazy circles in the air while waiting patiently.",
+      "The bee glances over at {player}, ready to zip ahead on cue."
+    ],
+    "command_follow": [
+      "The bee springs eagerly into the air and falls in right behind {player}.",
+      "The bee buzzes briskly and takes its place near your shoulder.",
+      "It beats its wings energetically, keeping pace without falling behind.",
+      "The bee gives a quick nod and tracks closely after {player}."
+    ],
+    "command_stop": [
+      "The bee halts obediently in place and lowers its flight.",
+      "The bee gives a soft, reluctant buzz while staying behind to wait.",
+      "It settles onto a nearby flower or twig, keeping watch from there.",
+      "The bee hovers steadily over that spot without wandering away."
+    ],
+    "command_home": [
+      "The bee turns toward home and gives a gentle parting buzz.",
+      "The bee flutters its wings at {player} and flies off toward home.",
+      "It sets a steady course straight back to its cozy home.",
+      "The bee circles overhead once in farewell before heading homeward."
+    ],
+    "command_home_set": [
+      "The bee likes its new home—it circles the space with delight!",
+      "The bee explores every corner, memorizing the cozy new spot.",
+      "It hums contentedly and taps its antennae against the doorway.",
+      "The bee performs a happy little dance right in the center of home."
+    ],
+    "command_nohome": [
+      "The bee looks around in confusion—it has no home set yet...",
+      "The bee lets out a wistful buzz, unsure where it's supposed to fly.",
+      "It droops its antennae sadly without a home area assigned.",
+      "The bee hovers expectantly, waiting for a home spot to be chosen."
+    ],
+    "command_stay_on": [
+      "The bee obeys and stays neatly inside its home boundaries.",
+      "The bee patrols the cozy home area, keeping everything tidy.",
+      "It nods softly and settles into a peaceful stay-at-home routine.",
+      "The bee hovers near the doorstep without crossing past the border."
+    ],
+    "command_stay_off": [
+      "The bee zips eagerly past the doorway, thrilled to roam again!",
+      "The bee buzzes brightly in freedom, circling with impatience.",
+      "It stretches its wings wide—clearly tired of sitting indoors!",
+      "The bee darts into the breeze, ready for fresh adventures."
+    ],
+    "task_staged": [
+      "The bee twitches its antennae attentively, filing the task away for later.",
+      "The bee nods briskly, eager for future autonomous gathering.",
+      "It hums in quiet agreement while waiting for new skills to arrive.",
+      "The bee rubs its front legs together in anticipation of the 1.4 update."
+    ]
+  }
+}

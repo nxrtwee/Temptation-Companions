@@ -96,11 +96,11 @@ public final class BeeEntity extends SceneGirlEntity {
     * Her pearl take is spelled {@code throw_pearl} where Jenny's is {@code throwpearl}, so the role is
     * aliased rather than left to fall back onto Jenny's file.
     */
-   private static final GirlAnimationSet ANIMATIONS = new GirlAnimationSet(
+   public static final GirlAnimationSet ANIMATIONS = new GirlAnimationSet(
       "bee", OWN_ANIMATIONS, Map.of(GirlAnimationRole.THROW_PEARL, "throw_pearl")
    );
    /** She ships no voice of her own: she never speaks, and her scene is scored by its sound keyframes. */
-   private static final GirlSoundSet SOUNDS = new GirlSoundSet("bee", Map.of());
+   public static final GirlSoundSet SOUNDS = new GirlSoundSet("bee", Map.of());
 
    /** {@code fz.N}: her arousal, counted up one per tick while nothing else has her. */
    private float arousal = AROUSAL_START;

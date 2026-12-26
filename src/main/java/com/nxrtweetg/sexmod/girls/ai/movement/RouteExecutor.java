@@ -150,7 +150,10 @@ public final class RouteExecutor {
          this.exitSwimStateIfNeeded();
       }
       this.stepTicks++;
-      this.context.setActivePathLookTarget(new Vec3(step.to().getX() + 0.5, step.to().getY() + this.girl.getEyeHeight() * 0.85, step.to().getZ() + 0.5));
+      // Pure-pursuit horizon gaze: look 4.5-6.0 blocks ahead along the path at EXACT eye level
+      // (never down at the immediate block center or floor!)
+      Vec3 gazeAhead = this.computePathGazeTarget();
+      this.context.setActivePathLookTarget(gazeAhead);
 
       GirlMoveControl moveControl = (GirlMoveControl)this.girl.getMoveControl();
 
@@ -258,11 +261,16 @@ public final class RouteExecutor {
                moveControl.steerWater(target.x, target.y + 0.35, target.z, speedMultiplier, false, true);
             } else {
                boolean sprint = allowDistanceSprintHop && this.shouldSprintStep(level, step);
-               moveControl.steerToward(target.x, target.y, target.z, speedMultiplier, sprint);
+               // Pure-pursuit steering: for flat WALK sequences, aim smoothly along the path 2-3 blocks ahead
+               // instead of whipping left/right into every individual 1-block grid center!
+               Vec3 steerTarget = step.type() == MoveType.WALK ? this.computePurePursuitTarget(level, target, sprint) : target;
+               moveControl.steerToward(steerTarget.x, steerTarget.y, steerTarget.z, speedMultiplier, sprint);
             }
 
             double yTol = step.type() == MoveType.CLIMB ? 0.35 : 0.90;
-            if (horizSqr <= 0.36 && Math.abs(this.girl.getY() - step.to().getY()) <= yTol) {
+            // Generous pass-through radius on flat WALK eliminates overshoot whips when running/sprinting
+            double advanceSq = step.type() == MoveType.WALK ? (this.girl.isSprinting() ? 0.72 : 0.56) : 0.36;
+            if (horizSqr <= advanceSq && Math.abs(this.girl.getY() - step.to().getY()) <= yTol) {
                this.advanceStep();
             }
          }
@@ -274,21 +282,27 @@ public final class RouteExecutor {
             Vec3 normDir = totalGap > 1e-4 ? dir.scale(1.0 / totalGap) : new Vec3(0.0, 0.0, 1.0);
 
             if (!this.parkourLaunched) {
-               this.context.setActivePathLookTarget(new Vec3(toCenter.x, step.to().getY() + 0.15, toCenter.z));
+               // Look forward across the gap at eye level — NEVER straight down at the floor!
+               this.context.setActivePathLookTarget(new Vec3(
+                  this.girl.getX() + normDir.x * 5.0,
+                  this.girl.getEyeY() - 0.06,
+                  this.girl.getZ() + normDir.z * 5.0
+               ));
                // Wait until right near the front edge of takeoff block so 3-block gaps clear cleanly
                Vec3 takeoffEdge = fromCenter.add(normDir.scale(0.36));
                double distToTakeoff = horizDistSqr(this.girl.position(), takeoffEdge);
                double progressAlongJump = (this.girl.getX() - fromCenter.x) * normDir.x + (this.girl.getZ() - fromCenter.z) * normDir.z;
 
-               // Aim toward takeoff front edge first so we jump right near the lip (player-like 3-block jump timing)
+               // Aim toward takeoff front edge first so we jump right near the lip (avoid premature sprint flicker after bridges)
                Vec3 steerPos = progressAlongJump < 0.25 ? takeoffEdge : toCenter;
-               moveControl.steerToward(steerPos.x, steerPos.y, steerPos.z, Math.max(1.08, speedMultiplier), true);
+               boolean approachSprint = totalGap >= 2.5 || this.girl.isSprinting();
+               moveControl.steerToward(steerPos.x, steerPos.y, steerPos.z, Math.max(1.08, speedMultiplier), approachSprint);
 
                double minProgress = totalGap >= 2.5 ? 0.30 : 0.20;
                if (this.girl.onGround() && (progressAlongJump >= minProgress || (progressAlongJump >= 0.22 && distToTakeoff < 0.04))) {
                   float jumpYaw = (float)(Mth.atan2(normDir.z, normDir.x) * (180.0 / Math.PI)) - 90.0F;
                   this.girl.setYRot(jumpYaw);
-                  this.girl.setSprinting(true);
+                  moveControl.startParkourSprint();
                   if (this.girl.getJumpControl() instanceof GirlJumpControl jc) {
                      jc.clearJump();
                   }
@@ -342,7 +356,7 @@ public final class RouteExecutor {
                }
                moveControl.stopMovement();
                if (this.stepTicks <= 3
-                  && !GirlGazeDirector.isHeadAimedAt(this.girl, placePos.getX() + 0.5, placePos.getY() + 0.5, placePos.getZ() + 0.5, 34.0F, 34.0F)) {
+                  && !GirlGazeDirector.isHeadAimedAt(this.girl, placePos.getX() + 0.5, placePos.getY() + 0.5, placePos.getZ() + 0.5, 36.0F, 90.0F)) {
                   return Status.MOVING;
                }
                if (!this.blockExecutor.placeCheapBlock(level, this.girl, this.inventory, this.context, placePos)) {
@@ -381,7 +395,7 @@ public final class RouteExecutor {
                      return Status.NEED_CHEAP_BLOCKS;
                   }
                   if (this.stepTicks <= 4
-                     && !GirlGazeDirector.isHeadAimedAt(this.girl, placePos.getX() + 0.5, placePos.getY() + 0.5, placePos.getZ() + 0.5, 42.0F, 48.0F)) {
+                     && !GirlGazeDirector.isHeadAimedAt(this.girl, placePos.getX() + 0.5, placePos.getY() + 0.5, placePos.getZ() + 0.5, 42.0F, 90.0F)) {
                      return Status.MOVING;
                   }
                   this.girl.getJumpControl().jump();
@@ -460,8 +474,8 @@ public final class RouteExecutor {
       if (!BunnyHopPolicy.isHeadroomClear(level, this.girl.blockPosition())) {
          return false;
       }
-      // Do not sprint immediately before mining, bridging, pillaring, or sharp turns
-      int checkEnd = Math.min(this.steps.size(), this.index + 3);
+      // Do not sprint immediately before mining, bridging, pillaring, or upcoming curves
+      int checkEnd = Math.min(this.steps.size(), this.index + 4);
       Vec3 prevVec = Vec3.atBottomCenterOf(current.to()).subtract(Vec3.atBottomCenterOf(current.from()));
       double prevLen = prevVec.horizontalDistance();
       if (prevLen < 1e-4) {
@@ -478,13 +492,98 @@ public final class RouteExecutor {
             double nl = nv.horizontalDistance();
             if (nl > 1e-4) {
                double dot = (prevVec.x * nv.x + prevVec.z * nv.z) / (prevLen * nl);
-               if (dot < 0.70) {
+               if (dot < 0.80) {
                   return false;
                }
             }
          }
       }
       return true;
+   }
+
+   /**
+    * Smooth pure-pursuit target: averages/looks ahead up to 2.8 blocks along consecutive flat WALK
+    * steps so the companion arcs gracefully around corners instead of zig-zagging cell by cell.
+    */
+   private Vec3 computePurePursuitTarget(ServerLevel level, Vec3 fallback, boolean sprinting) {
+      if (this.steps == null || this.index >= this.steps.size()) {
+         return fallback;
+      }
+      double maxLookDist = sprinting ? 3.0 : 2.1;
+      int baseY = this.steps.get(this.index).to().getY();
+      double sx = 0.0;
+      double sz = 0.0;
+      double weightSum = 0.0;
+      int end = Math.min(this.steps.size(), this.index + 4);
+
+      for (int i = this.index; i < end; i++) {
+         PathStep s = this.steps.get(i);
+         if (s.type() != MoveType.WALK || s.to().getY() != baseY) {
+            break;
+         }
+         Vec3 pt = Vec3.atBottomCenterOf(s.to());
+         if (i > this.index) {
+            double dx = pt.x - this.girl.getX();
+            double dz = pt.z - this.girl.getZ();
+            if (Math.sqrt(dx * dx + dz * dz) > maxLookDist) {
+               break;
+            }
+            // Do not cut across solid walls/corners when blending around a 90-degree turn
+            double mx = (this.girl.getX() + pt.x) * 0.5;
+            double mz = (this.girl.getZ() + pt.z) * 0.5;
+            BlockPos mid = BlockPos.containing(mx, baseY, mz);
+            if (!level.getBlockState(mid).getCollisionShape(level, mid).isEmpty()
+               || !level.getBlockState(mid.above()).getCollisionShape(level, mid.above()).isEmpty()) {
+               break;
+            }
+         }
+         double w = (i == this.index) ? 1.0 : 0.72 / (i - this.index);
+         sx += pt.x * w;
+         sz += pt.z * w;
+         weightSum += w;
+      }
+      if (weightSum <= 1e-4) {
+         return fallback;
+      }
+      return new Vec3(sx / weightSum, fallback.y, sz / weightSum);
+   }
+
+   /**
+    * Computes a calm level-horizon gaze point 4.5-6.0 blocks ahead along the upcoming path at exact
+    * eye height so walking, stepping down, and jumping never stare downward at the floor or whip left/right.
+    */
+   private Vec3 computePathGazeTarget() {
+      Vec3 eye = this.girl.getEyePosition();
+      if (this.steps == null || this.index >= this.steps.size()) {
+         return eye.add(0.0, 0.0, 5.0);
+      }
+      double dirX = 0.0;
+      double dirZ = 0.0;
+      int end = Math.min(this.steps.size(), this.index + 5);
+      for (int i = this.index; i < end; i++) {
+         PathStep s = this.steps.get(i);
+         double w = 1.0 / (1.0 + (i - this.index) * 0.45);
+         dirX += (s.to().getX() - s.from().getX()) * w;
+         dirZ += (s.to().getZ() - s.from().getZ()) * w;
+      }
+      double horizLen = Math.sqrt(dirX * dirX + dirZ * dirZ);
+      if (horizLen < 1e-3) {
+         PathStep cur = this.steps.get(this.index);
+         dirX = (cur.to().getX() + 0.5) - this.girl.getX();
+         dirZ = (cur.to().getZ() + 0.5) - this.girl.getZ();
+         horizLen = Math.sqrt(dirX * dirX + dirZ * dirZ);
+      }
+      if (horizLen < 1e-3) {
+         double yawRad = Math.toRadians(this.girl.yBodyRot);
+         dirX = -Math.sin(yawRad);
+         dirZ = Math.cos(yawRad);
+      } else {
+         dirX /= horizLen;
+         dirZ /= horizLen;
+      }
+      double lookDist = 5.5;
+      // Keep horizon level at eye height (slight gentle cue on step-up only, zero downward droop on walk/drop!)
+      return new Vec3(eye.x + dirX * lookDist, eye.y, eye.z + dirZ * lookDist);
    }
 
    private void advanceStep() {

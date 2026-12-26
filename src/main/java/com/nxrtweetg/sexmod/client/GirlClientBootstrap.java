@@ -43,6 +43,7 @@ public final class GirlClientBootstrap {
       registerRenderer(ModEntities.MANGLELIE, "manglelie", GirlModelSlotPolicy.MANGLELIE_POLICY, "manglelie", "manglelie", "galath/galath_con_mang");
       registerRenderer(ModEntities.HIKARI, "hikari", "hikari_nude", "hikari");
       registerRenderer(ModEntities.SORA, "sora", "sora_nude", "sora");
+      registerRenderer(ModEntities.CUSTOM_COMPANION, "jenny", "jennynude", "jennydressed");
       MenuScreens.register(
          (WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN,
          GirlMenuTypes.GIRL_INVENTORY,
@@ -91,23 +92,27 @@ public final class GirlClientBootstrap {
          (girl, key) -> {
             Player p = Minecraft.getInstance().player;
             if (p != null && p.distanceToSqr(girl) <= 1600.0) {
-               p.sendSystemMessage(net.minecraft.network.chat.Component.literal(
-                  String.format("<%s> %s", girl.getName().getString(), net.minecraft.client.resources.language.I18n.get(girl.dialogueKey(key)))
-               ));
+               com.nxrtweetg.sexmod.client.ui.hud.GirlDialogueHud.push(
+                  girl.getId(), girl.getName().getString(), false,
+                  net.minecraft.client.resources.language.I18n.get(girl.dialogueKey(key)), 0
+               );
             }
          },
          (girl, line) -> {
             Player p = Minecraft.getInstance().player;
             if (p != null) {
-               p.sendSystemMessage(net.minecraft.network.chat.Component.literal("<" + girl.getName().getString() + "> " + line));
+               com.nxrtweetg.sexmod.client.ui.hud.GirlDialogueHud.push(
+                  girl.getId(), girl.getName().getString(), false, line, 0
+               );
             }
          },
          (girl, key) -> {
             Player p = Minecraft.getInstance().player;
             if (p != null && p.distanceToSqr(girl) <= 1600.0) {
-               p.sendSystemMessage(net.minecraft.network.chat.Component.literal(
-                  String.format("<%s> %s", p.getName().getString(), net.minecraft.client.resources.language.I18n.get(girl.dialogueKey(key)))
-               ));
+               com.nxrtweetg.sexmod.client.ui.hud.GirlDialogueHud.push(
+                  p.getId(), p.getName().getString(), true,
+                  net.minecraft.client.resources.language.I18n.get(girl.dialogueKey(key)), 0
+               );
             }
          },
          AllieSummonClientTracker::queueOpen

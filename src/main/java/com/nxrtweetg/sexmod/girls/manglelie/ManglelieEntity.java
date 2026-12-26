@@ -35,8 +35,8 @@ public final class ManglelieEntity extends SceneGirlEntity {
       GirlAnimationRole.THREESOME_FAST, "shared.double_holding_soft",
       GirlAnimationRole.THREESOME_CUM, "shared.double_holding_cum"
    );
-   private static final GirlAnimationSet ANIMATIONS = new GirlAnimationSet("manglelie", OWN_ANIMATIONS, ANIMATION_ALIASES);
-   private static final GirlSoundSet SOUNDS = new GirlSoundSet("manglelie", Map.of());
+   public static final GirlAnimationSet ANIMATIONS = new GirlAnimationSet("manglelie", OWN_ANIMATIONS, ANIMATION_ALIASES);
+   public static final GirlSoundSet SOUNDS = new GirlSoundSet("manglelie", Map.of());
 
    private static final EntityDataAccessor<Optional<UUID>> TRACKED_LINKED_GALATH = SynchedEntityData.defineId(
       ManglelieEntity.class, ModDataSerializers.OPTIONAL_UUID

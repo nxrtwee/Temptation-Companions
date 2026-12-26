@@ -31,7 +31,8 @@ public final class GirlSceneHud {
       if (minecraft.player != null && minecraft.level != null && !minecraft.gui.hud.isHidden()) {
          DeltaTracker tickCounter = context.deltaTracker();
          GirlHornyMeterHud.render(context, tickCounter);
-         GirlCompanionStatsHud.render(context, tickCounter);
+         com.nxrtweetg.sexmod.client.ui.hud.GirlDialogueHud.render(context, tickCounter);
+         com.nxrtweetg.sexmod.client.ui.hud.GirlToastHud.render(context, tickCounter);
 
          // Плавное затемнение при смене фаз — использует субтиковую интерполяцию для 60+ FPS плавности
          float fadeAlpha = GirlSceneTransitionFade.getAlpha(tickCounter.getGameTimeDeltaPartialTick(false));
@@ -44,19 +45,36 @@ public final class GirlSceneHud {
          Optional<SceneGirlEntity> optional = findOwnedGirl(minecraft.player);
          if (!optional.isEmpty()) {
             SceneGirlEntity girl = optional.get();
-            int right = context.guiWidth() - 4;
-            int y = 4;
-
             if (girl.isSceneFrozenTracked()) {
-               drawRight(context, minecraft, "[Frozen]", right, y, -2695449);
+               String label = net.minecraft.client.resources.language.I18n.get("gui.sexmod.scene_ctrl.state_frozen");
+               float fontSize = 6.8F;
+               float pw = com.nxrtweetg.sexmod.client.ui.render.Ui2D.textWidth(
+                  com.nxrtweetg.sexmod.client.ui.font.UiFontWeight.SEMIBOLD, label, fontSize) + 21.0F;
+               float ph = 15.0F;
+               float px = context.guiWidth() - pw - 6.0F;
+               float py = 6.0F;
+               com.nxrtweetg.sexmod.client.ui.render.Ui2D.glassCard(
+                  context, px, py, pw, ph, ph * 0.5F,
+                  com.nxrtweetg.sexmod.client.ui.render.UiTheme.GLASS_BG_DARK_TOP,
+                  com.nxrtweetg.sexmod.client.ui.render.UiTheme.GLASS_BG_DARK_BOTTOM,
+                  com.nxrtweetg.sexmod.client.ui.render.UiTheme.BORDER_LAVENDER,
+                  com.nxrtweetg.sexmod.client.ui.render.UiTheme.BORDER_PINK,
+                  com.nxrtweetg.sexmod.client.ui.render.UiTheme.GLOW_VIOLET,
+                  5.0F, 0.9F
+               );
+               com.nxrtweetg.sexmod.client.ui.render.Ui2D.icon(
+                  context, com.nxrtweetg.sexmod.client.ui.widget.UiIcons.STOP,
+                  px + 5.5F, py + 3.5F, 8.0F, 8.0F,
+                  com.nxrtweetg.sexmod.client.ui.render.UiTheme.ACCENT_LAVENDER
+               );
+               com.nxrtweetg.sexmod.client.ui.render.Ui2D.text(
+                  context, com.nxrtweetg.sexmod.client.ui.font.UiFontWeight.SEMIBOLD, label,
+                  px + 15.5F, py + 3.8F, fontSize,
+                  com.nxrtweetg.sexmod.client.ui.render.UiTheme.TEXT_PRIMARY, false
+               );
             }
          }
       }
-   }
-
-   private static void drawRight(GuiGraphicsExtractor context, Minecraft minecraft, String text, int right, int y, int color) {
-      Component component = Component.literal(text);
-      context.text(minecraft.font, component, right - minecraft.font.width(component), y, color);
    }
 
    static Optional<SceneGirlEntity> findOwnedGirl(Player player) {

@@ -1,0 +1,247 @@
+{
+  "version": 1,
+  "character": "bia",
+  "lang": "en",
+  "categories": {
+    "sunset": [
+      "Whoa, look at that peach-colored sky! Feels like someone spilled paint across the horizon.",
+      "Sun is already dipping low—bet you didn't even notice how fast today flew by!",
+      "Gorgeous sunset, though creepy crawlies show up soon, so stay sharp!",
+      "Almost makes me want to stand still for a few seconds. Almost!"
+    ],
+    "sunrise": [
+      "Rise and shine, {player}! The sun is up, time to go find something exciting!",
+      "Sunrise! Watch how quickly the darkness runs away from the first rays!",
+      "Morning already—and I've got plenty of ideas for where we should poke around next.",
+      "Are you fully awake yet, or do I need to clap right next to your ear?"
+    ],
+    "morning": [
+      "I'm wide awake and full of energy! Where are we dashing off to first?",
+      "Clear skies and crisp air—best possible weather for an adventure.",
+      "Morning sun always gives me a boost. Today is definitely going to be fun!",
+      "Don't just stand there, we have a whole bright morning ahead to explore!"
+    ],
+    "noon": [
+      "High noon! Sun's right over our heads and shadows basically vanished.",
+      "Pretty warm out, though at least no zombie is ruining our walk right now.",
+      "Half the day is gone already and there's still tons to check out—let's move!",
+      "Melting out there yet, or are you keeping up with my pace?"
+    ],
+    "night": [
+      "Whoa, it got dark fast! Look at all those stars sparkling up there though!",
+      "Nighttime already. Stick close—though honestly, I'm curious what's making that noise.",
+      "Break out the torches unless you want a midnight sprint away from skeletons!",
+      "Silver moonlight feels pretty cool, just keep glancing behind us now and then."
+    ],
+    "rain_start": [
+      "Oh, a raindrop! Guess my hair is officially taking the day off.",
+      "Rain! Well, splashing through puddles makes traveling twice as fun, right?",
+      "Sky turned on the shower. Hope this doesn't drag on all afternoon!",
+      "Easy to miss mobs through the mist, so don't wander too far ahead!"
+    ],
+    "storm_start": [
+      "Whoa, what a boom! That's a full-on storm rolling over us!",
+      "Lightning looks dramatic and all, just let's not stand on an open hilltop!",
+      "Thunderstorms can spawn monsters even in daylight—find cover quick!",
+      "Admit it, that clap of thunder made you jump a tiny bit too!"
+    ],
+    "clear_after_rain": [
+      "Yay, blue sky again! Everything looks squeaky clean after the wash.",
+      "Clouds cleared out—now we can run around without rain getting in our eyes!",
+      "Air smells amazing after a downpour. Instant mood boost!",
+      "Sun is back! Hope it decides to hang around for a good long while."
+    ],
+    "biome_forest": [
+      "Ooh, a forest! Cool shade, tall trees, and probably berries or mushrooms hiding nearby.",
+      "Let's see what's behind those trunks—just watch out for surprise skeletons!",
+      "Leaves rustling everywhere... makes me want to climb a branch and look around.",
+      "So much wood around! If we start building, supplies won't be an issue."
+    ],
+    "biome_plains": [
+      "Look at all that wide-open space! Makes me want to sprint straight ahead!",
+      "You can spot everything coming from a mile away out here—zero ambushes!",
+      "If we spot horses nearby, do we race all the way to the horizon?",
+      "Rolling green grass and open sky—this would make an awesome home base!"
+    ],
+    "biome_desert": [
+      "Whoa, endless sand! Pretty sure it's already getting into my boots.",
+      "Keep an eye out—desert temples pop out of the dunes sometimes!",
+      "No hugging the cacti today, okay? They're really not friendly.",
+      "Scorching in the sun, though desert nights cool down nicely."
+    ],
+    "biome_snow": [
+      "Brr, freezing out here! Still, look how crisp and snowy everything is!",
+      "Snowball fight first, or straight to finding somewhere warm?",
+      "Watch out for powder snow—if you sink up to your ears, I'm definitely laughing first!",
+      "That soft crunch underfoot is the best part of winter terrain."
+    ],
+    "biome_mountain": [
+      "Whoa, we climbed high! The whole world looks like a tiny toy set down there!",
+      "Careful near the cliff—wind's pretty strong, and gravity still wins!",
+      "Crisp mountain air wakes you up faster than anything else.",
+      "Wonder how much ore or emerald is hiding inside these peaks?"
+    ],
+    "biome_jungle": [
+      "Jungle time! Vines, giant trees, and bright green everywhere—love it!",
+      "Bet there are colorful parrots perched up in those leaves somewhere!",
+      "Stick together in the thick brush so neither of us vanishes into the leaves.",
+      "Stepping into a jungle always feels like hunting for forgotten ruins!"
+    ],
+    "biome_swamp": [
+      "Ew, damp and muddy... At least the lily pads look kind of cute!",
+      "Slimes and witches love swamps, so keep your eyes peeled!",
+      "Hopping across lily pads is fun right up until you splash into murky water.",
+      "Let's breeze right through before my boots sink completely."
+    ],
+    "biome_ocean": [
+      "The ocean! Look at that endless blue stretching to the edge of the sky!",
+      "We definitely need a boat—no way we just stand on the beach!",
+      "Sea breeze feels amazing. Wonder if there's a shipwreck treasure underneath?",
+      "Sand, waves, and horizon—best vacation break mid-adventure!"
+    ],
+    "biome_cherry": [
+      "Ooh, look—a cherry grove! Pink petals are floating right past us!",
+      "This has to be the prettiest spot in the world! Can we stay a little longer?",
+      "Look, a petal just landed on my shoulder!",
+      "If we build a cozy house among these blossoms, I'm never complaining again!"
+    ],
+    "biome_nether": [
+      "Yikes, it's roasting in here! The Nether really knows how to crank up the tension.",
+      "Lava everywhere and eerie noises overhead—stay right beside me, okay?",
+      "Hear a ghast screech? Duck behind solid rock right away!",
+      "Promise you remember where our portal is—getting stuck here is not on my wishlist!"
+    ],
+    "village": [
+      "Yay, a village! Cozy houses, lanterns, and actual friendly faces!",
+      "Let's check what the villagers are trading today—maybe there's a blacksmith!",
+      "After miles of wilderness, seeing warm village paths feels so cheerful.",
+      "Worth marking this spot on the map for quick stops and supplies!"
+    ],
+    "structure_danger": [
+      "Ooh, sketchy structure ahead! Looks like trouble... wanna check it out carefully?",
+      "Hold on, let's peek for traps or ambushes before charging through the door!",
+      "Could be great loot inside, or a pile of angry mobs. Probably both!",
+      "Ready to make a little noise? Keep your weapon up!"
+    ],
+    "cave_enter": [
+      "Whoa, deep cave... Listen to that echo bouncing around!",
+      "Drop plenty of torches—I'm not trusting the dark down here!",
+      "Wonder how many diamonds are hiding deeper down?",
+      "Watch your step, cave floors love dropping off when you least expect it."
+    ],
+    "cave_exit": [
+      "Phew, daylight again! Almost forgot what a blue sky looked like!",
+      "Fresh air! Feels awesome climbing back out onto green grass.",
+      "My eyes are squinting like crazy, but totally worth it—got good loot?",
+      "Way better hearing the wind than cave bats squeaking overhead!"
+    ],
+    "mountain_vista": [
+      "Whoa, check out that panorama! Feels like we can see half the world from here!",
+      "Hold on, let me take this view in for a second—breathtaking!",
+      "Look down there, you can trace the whole trail we walked!",
+      "Just don't take a careless step backward—we still need to climb down!"
+    ],
+    "flowers": [
+      "Ooh, bright wildflowers everywhere! Like a rainbow across the grass!",
+      "Want to grab a few for dyes or to spruce up around home?",
+      "Running into a flower patch always makes my mood jump right up!",
+      "Bees must have the absolute time of their lives around here."
+    ],
+    "campfire": [
+      "Mmm, a campfire! Love watching the little sparks pop upward!",
+      "Scoot closer, let's warm our hands and take a breather.",
+      "A fire makes any camp spot feel ten times cozier right away.",
+      "Wish we had snacks to roast, though just chilling by the embers is great too!"
+    ],
+    "animals": [
+      "Aww, look at that cute critter! Can I sneak a tiny bit closer?",
+      "Animals wandering around make the whole landscape feel so cheerful!",
+      "Hehe, look how curiously it's staring right back at us!",
+      "If I could adopt every friendly animal we pass, we'd need a huge barn!"
+    ],
+    "hostile_spotted": [
+      "Hey, monster ahead! Welp, too bad for it—we spotted it first!",
+      "Heads up, uninvited guest coming closer! Stay sharp!",
+      "Enemy in sight! Wanna show it why bothering us was a mistake?",
+      "Watch out, something hostile is sneaking around over there!"
+    ],
+    "combat_victory": [
+      "Ha! Made quick work of that! Everything good on your end?",
+      "Awesome teamwork! See how smoothly we handle things together?",
+      "All clear again! Not a bad warmup at all.",
+      "You fight pretty well—I barely even had to worry about you~"
+    ],
+    "low_hp": [
+      "Ow! Okay, that hurt way more than planned... cover me while I catch my breath!",
+      "Health is super low right now—no jumping into another fight for a minute!",
+      "Took a nasty hit there! Help me get somewhere safe, please.",
+      "One or two more hits like that and I'm in trouble—let's back up!"
+    ],
+    "hungry": [
+      "My stomach is practically rumbling loud enough to wake nearby mobs... got snacks?",
+      "All this running made me super hungry! Mind tossing me a bite?",
+      "Need food soon or I'm gonna start slowing down on every hill!",
+      "Hey, {player}, tell me you brought bread or cooked meat in your bag!"
+    ],
+    "greeting": [
+      "Heya, {player}! Finally showed up!",
+      "Yay, you're here! I was already thinking up fun stuff for us to do!",
+      "Look who's back! Things were way too quiet without you around.",
+      "Ready and buzzing with energy! What's the plan today, {player}?"
+    ],
+    "idle_player": [
+      "Hey, {player}, lost in deep thought or just admiring the view?",
+      "Quietly scheming your next big move, aren't you?",
+      "Take your time! I'm totally fine checking out the scenery while you think.",
+      "Bet I can stand still longer than you... okay, nope, already bored!"
+    ],
+    "command_follow": [
+      "Right behind you, {player}! Try not to leave me in the dust!",
+      "Aye-aye, following your lead! Take us somewhere exciting!",
+      "Awesome, let's roll! Standing still isn't really my thing anyway.",
+      "On your heels! Ready for whatever pops up along the trail!"
+    ],
+    "command_stop": [
+      "Okay, hitting the brakes! I'll wait right here for you.",
+      "Got it, staying put. Just don't disappear for the whole day!",
+      "Holding down this exact spot! Wave when you need me again.",
+      "Fair enough, I'll rest my feet here—hurry back though!"
+    ],
+    "command_home": [
+      "Alright, zooming back home! Don't miss me too much, {player}~",
+      "Got it, heading back to base! Visit soon, okay?",
+      "On my way home! I'll check on things and kick back for a bit.",
+      "See you back at home—don't forget where you left me!"
+    ],
+    "command_home_set": [
+      "Ooh, super nice spot! Saved it—this is officially home now!",
+      "Coordinates locked in! Promise I won't get lost heading back here.",
+      "Cozy corner! Thanks, {player}, I really like this place!",
+      "Home is set! Can't wait to hang out around here."
+    ],
+    "command_nohome": [
+      "Wait—go where? I don't have a home set yet!",
+      "Set my home spot in Home Settings first, then send me packing!",
+      "I'd totally head home if I actually knew where it was!",
+      "Give me an address first! Pick a home area in the menu."
+    ],
+    "command_stay_on": [
+      "Alright, hanging out inside our home area and keeping tabs on things!",
+      "Homebody mode on! I won't wander past the border.",
+      "Got it, staying around home—just don't forget to take me adventuring later!",
+      "Sticking close to base until you call me back out."
+    ],
+    "command_stay_off": [
+      "Woohoo, free again! Let's go see what's out past the horizon!",
+      "Yes! Home tether is off—where are we dashing first?",
+      "Finally! I was starting to miss stretching my legs on the trail!",
+      "Ready to roll! Lead the way!"
+    ],
+    "task_staged": [
+      "Noted! As soon as autonomous gathering goes live, I'm jumping right on it!",
+      "Saved that request—can't wait until the next AI step lets me handle it myself!",
+      "Got it in mind! Just waiting on 1.4 self-gathering to kick in.",
+      "Order logged, {player}! I'll put it straight to work once auto-tasks unlock."
+    ]
+  }
+}

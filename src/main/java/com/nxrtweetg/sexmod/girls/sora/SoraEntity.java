@@ -46,8 +46,8 @@ public final class SoraEntity extends SceneGirlEntity {
       "sigh", "lightbreathing"
    );
 
-   private static final GirlAnimationSet ANIMATIONS = new GirlAnimationSet("sora", OWN_ANIMATIONS);
-   private static final GirlSoundSet SOUNDS = new GirlSoundSet("sora", OWN_SOUNDS, SOUND_SUBSTITUTES, false);
+   public static final GirlAnimationSet ANIMATIONS = new GirlAnimationSet("sora", OWN_ANIMATIONS);
+   public static final GirlSoundSet SOUNDS = new GirlSoundSet("sora", OWN_SOUNDS, SOUND_SUBSTITUTES, false);
    private static final EnumSet<GirlSceneAction> SCENE_ACTIONS = EnumSet.of(GirlSceneAction.STRIP);
 
    public SoraEntity(EntityType<? extends SoraEntity> entityType, Level world) {

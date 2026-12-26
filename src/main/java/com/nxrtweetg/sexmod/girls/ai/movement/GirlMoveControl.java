@@ -9,8 +9,10 @@ import net.minecraft.world.entity.ai.control.MoveControl;
  * Custom player-like move control without artificial teleport-speed multipliers or circling orbits.
  */
 public final class GirlMoveControl extends MoveControl {
-   private static final float MAX_NORMAL_TURN_DEG = 32.0F;
-   private static final float MAX_STRAFE_TURN_DEG = 28.0F;
+   private static final float MAX_NORMAL_TURN_DEG = 14.0F;
+   private static final float MAX_SPRINT_TURN_DEG = 10.5F;
+   private static final float MAX_ESCAPE_TURN_DEG = 24.0F;
+   private static final float MAX_STRAFE_TURN_DEG = 16.0F;
 
    private final GirlEntity girl;
    private boolean sprinting;
@@ -93,6 +95,13 @@ public final class GirlMoveControl extends MoveControl {
       this.customSteer = true;
       this.combatStrafe = true;
       this.operation = Operation.MOVE_TO;
+   }
+
+   /** Starts a clean parkour sprint without fighting sprint-cooldown hysteresis. */
+   public void startParkourSprint() {
+      this.sprintCooldownTicks = 0;
+      this.activeSprintTicks = 5;
+      this.girl.setSprinting(true);
    }
 
    public void stopMovement() {
@@ -200,18 +209,27 @@ public final class GirlMoveControl extends MoveControl {
             return;
          }
 
-         float maxTurn = this.emergencyEscape ? 42.0F : MAX_NORMAL_TURN_DEG;
          boolean allowEscapeStrafe = this.emergencyEscape;
          this.emergencyEscape = false;
 
          float targetYaw = horizSqr > 0.01
             ? (float)(Mth.atan2(dz, dx) * (180.0 / Math.PI)) - 90.0F
             : this.girl.getYRot();
-         float yawDiff = Math.abs(Mth.wrapDegrees(targetYaw - this.girl.getYRot()));
+         float signedDiff = Mth.wrapDegrees(targetYaw - this.girl.getYRot());
+         float yawDiff = Math.abs(signedDiff);
          float bodyYawDiff = Math.abs(Mth.wrapDegrees(targetYaw - this.girl.yBodyRot));
-         this.girl.setYRot(this.rotlerp(this.girl.getYRot(), targetYaw, maxTurn));
 
-         // Sprint hysteresis: avoid rapid sprint flicker and never sprint before torso faces forward
+         float maxTurn = allowEscapeStrafe
+            ? MAX_ESCAPE_TURN_DEG
+            : (this.girl.isSprinting() ? MAX_SPRINT_TURN_DEG : MAX_NORMAL_TURN_DEG);
+         // Smooth proportional steering eliminates bang-bang left/right oscillation while converging on a line
+         float propTurn = Math.clamp(signedDiff * 0.36F, -maxTurn, maxTurn);
+         if (yawDiff < 1.2F) {
+            propTurn = signedDiff * 0.5F;
+         }
+         this.girl.setYRot(Mth.wrapDegrees(this.girl.getYRot() + propTurn));
+
+         // Sprint hysteresis: avoid rapid sprint flicker and slow smoothly into sharp turns
          if (this.sprintCooldownTicks > 0) {
             this.sprintCooldownTicks--;
          }
@@ -221,22 +239,26 @@ public final class GirlMoveControl extends MoveControl {
          } else {
             this.activeSprintTicks = 0;
          }
-         boolean holdMinSprint = wasSprinting && this.activeSprintTicks < 4 && horizSqr > 0.04 && yawDiff < 45.0F && bodyYawDiff < 50.0F;
-         boolean canSprint = (this.sprinting || holdMinSprint)
-            && horizSqr > 0.04
-            && yawDiff < (wasSprinting ? 42.0F : 22.0F)
-            && bodyYawDiff < (wasSprinting ? 48.0F : 28.0F)
+         boolean holdAirSprint = wasSprinting && !this.girl.onGround() && this.sprinting && yawDiff < 48.0F;
+         boolean holdMinSprint = wasSprinting && this.activeSprintTicks < 5 && horizSqr > 0.04 && yawDiff < 38.0F && bodyYawDiff < 46.0F;
+         boolean canSprint = (this.sprinting || holdMinSprint || holdAirSprint)
+            && (holdAirSprint || horizSqr > 0.04)
+            && yawDiff < (wasSprinting ? 42.0F : 20.0F)
+            && bodyYawDiff < (wasSprinting ? 48.0F : 26.0F)
             && (wasSprinting || this.sprintCooldownTicks <= 0);
          if (wasSprinting && !canSprint) {
-            this.sprintCooldownTicks = 8;
+            this.sprintCooldownTicks = 10;
             this.activeSprintTicks = 0;
          }
          this.girl.setSprinting(canSprint);
 
-         // Throttle forward speed on sharp turns so she pivots cleanly instead of orbiting in small circles
-         float turnThrottle = allowEscapeStrafe
-            ? (yawDiff > 55.0F ? 0.65F : 1.0F)
-            : (yawDiff > 55.0F ? 0.25F : (yawDiff > 30.0F ? 0.65F : 1.0F));
+         // Continuous smooth turn throttle curve instead of abrupt step-function braking
+         float turnThrottle;
+         if (allowEscapeStrafe) {
+            turnThrottle = yawDiff > 60.0F ? 0.68F : Mth.lerp(Math.clamp(yawDiff / 60.0F, 0.0F, 1.0F), 1.0F, 0.72F);
+         } else {
+            turnThrottle = Mth.lerp(Math.clamp((yawDiff - 18.0F) / 52.0F, 0.0F, 1.0F), 1.0F, 0.42F);
+         }
          float baseSpeed = (float)this.girl.getAttributeValue(Attributes.MOVEMENT_SPEED);
          // GirlEntity base MOVEMENT_SPEED is 0.5 (player is 0.1), normalize to player-like walk/sprint speed
          float walkNormalized = 0.44F;

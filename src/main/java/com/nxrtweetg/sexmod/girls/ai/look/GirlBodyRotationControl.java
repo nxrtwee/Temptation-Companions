@@ -13,13 +13,13 @@ import net.minecraft.world.entity.ai.control.BodyRotationControl;
  * actively swinging/interacting.
  */
 public final class GirlBodyRotationControl extends BodyRotationControl {
-   private static final float STANDING_NECK_DEADZONE_DEG = 46.0F;
-   private static final float MOVING_NECK_LIMIT_DEG = 62.0F;
+   private static final float STANDING_NECK_DEADZONE_DEG = 38.0F;
+   private static final float MOVING_NECK_LIMIT_DEG = 46.0F;
    private static final float ACTION_NECK_LIMIT_DEG = 16.0F;
-   private static final float STANDING_TURN_FACTOR = 0.18F;
-   private static final float STANDING_MAX_STEP_DEG = 8.5F;
-   private static final float MOVING_TURN_FACTOR = 0.28F;
-   private static final float MOVING_MAX_STEP_DEG = 16.0F;
+   private static final float STANDING_TURN_FACTOR = 0.16F;
+   private static final float STANDING_MAX_STEP_DEG = 6.5F;
+   private static final float MOVING_TURN_FACTOR = 0.22F;
+   private static final float MOVING_MAX_STEP_DEG = 9.5F;
 
    private final GirlEntity girl;
 
@@ -68,6 +68,17 @@ public final class GirlBodyRotationControl extends BodyRotationControl {
       if (inActiveAction) {
          this.enforceNeckLimit(ACTION_NECK_LIMIT_DEG, 0.25F, 14.0F);
          return;
+      }
+
+      // While interacting with a player menu (or receiving/delivering an order), pivot shoulders warmly
+      // toward the player so she doesn't stand awkwardly sideways or crane her neck
+      if (this.girl.isInteractingWithMenu()) {
+         var interactor = this.girl.interactingPlayer();
+         if (interactor != null) {
+            float wantYaw = (float)(Mth.atan2(interactor.getZ() - this.girl.getZ(), interactor.getX() - this.girl.getX()) * (180.0 / Math.PI)) - 90.0F;
+            this.turnBodyToward(wantYaw, 0.28F, 16.0F);
+            return;
+         }
       }
 
       // Standing relaxed: keep torso planted inside comfort deadzone; only pivot when neck turns past limit

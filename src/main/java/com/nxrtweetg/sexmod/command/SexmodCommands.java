@@ -46,49 +46,6 @@ public final class SexmodCommands {
          spawn = spawn.then(Commands.literal(character).executes(context -> spawnGirl((CommandSourceStack)context.getSource(), character)));
       }
 
-      LiteralArgumentBuilder<CommandSourceStack> structure = Commands.literal("structure");
-      for (String structName : java.util.Arrays.asList("jenny", "ellie", "bia", "luna", "goblin")) {
-         structure = structure.then(Commands.literal(structName).executes(context -> {
-            CommandSourceStack source = (CommandSourceStack)context.getSource();
-            ServerPlayer player = source.getPlayerOrException();
-            ServerLevel level = source.getLevel();
-            net.minecraft.core.BlockPos pos = player.blockPosition();
-            com.nxrtweetg.sexmod.worldgen.SexmodWorldGen.StructureDef def = com.nxrtweetg.sexmod.worldgen.SexmodWorldGen.getDefByName(structName);
-            boolean ok;
-            if (def != null) {
-               ok = com.nxrtweetg.sexmod.worldgen.SexmodWorldGen.placeStructure(level, pos, def, net.minecraft.world.level.block.Rotation.NONE);
-            } else {
-               ok = com.nxrtweetg.sexmod.worldgen.SexmodWorldGen.placeStructureDirect(level, pos, structName, net.minecraft.world.level.block.Rotation.NONE);
-            }
-            if (ok) {
-               source.sendSuccess(() -> Component.literal("Placed structure " + structName + " at " + pos.toShortString()), true);
-               return 1;
-            } else {
-               source.sendFailure(Component.literal("Failed to place structure " + structName));
-               return 0;
-            }
-         }));
-      }
-
-      LiteralArgumentBuilder<CommandSourceStack> locateCmd = Commands.literal("locate");
-      LiteralArgumentBuilder<CommandSourceStack> locateStruct = Commands.literal("structure");
-      for (String structName : java.util.Arrays.asList("jenny", "ellie", "bia", "luna", "goblin")) {
-         locateStruct = locateStruct.then(Commands.literal(structName).executes(context -> locateSexmodStructure(context.getSource(), structName)));
-         locateStruct = locateStruct.then(Commands.literal("sexmod:" + structName).executes(context -> locateSexmodStructure(context.getSource(), structName)));
-      }
-      locateCmd = locateCmd.then(locateStruct);
-
-      com.mojang.brigadier.tree.CommandNode<CommandSourceStack> locateNode = dispatcher.getRoot().getChild("locate");
-      if (locateNode != null) {
-         com.mojang.brigadier.tree.CommandNode<CommandSourceStack> vanillaStructNode = locateNode.getChild("structure");
-         if (vanillaStructNode != null) {
-            for (String structName : java.util.Arrays.asList("jenny", "ellie", "bia", "luna", "goblin")) {
-               vanillaStructNode.addChild(Commands.literal(structName).executes(context -> locateSexmodStructure(context.getSource(), structName)).build());
-               vanillaStructNode.addChild(Commands.literal("sexmod:" + structName).executes(context -> locateSexmodStructure(context.getSource(), structName)).build());
-            }
-         }
-      }
-
       LiteralArgumentBuilder<CommandSourceStack> sethome = Commands.literal("sethome")
          .then(Commands.argument("pos1", BlockPosArgument.blockPos())
             .then(Commands.argument("pos2", BlockPosArgument.blockPos())
@@ -185,12 +142,45 @@ public final class SexmodCommands {
          testCmd = testCmd.then(suiteNode);
       }
 
+      LiteralArgumentBuilder<CommandSourceStack> customCmd = Commands.literal("custom")
+         .then(Commands.literal("list").executes(context -> {
+            CommandSourceStack source = context.getSource();
+            var packs = com.nxrtweetg.sexmod.packs.CustomPackStorage.allPacks();
+            if (packs.isEmpty()) {
+               source.sendSuccess(() -> Component.literal("No imported custom packs."), false);
+            } else {
+               source.sendSuccess(() -> Component.literal("Imported packs (" + packs.size() + "):"), false);
+               for (var p : packs) {
+                  source.sendSuccess(() -> Component.literal(" - " + p.packId + " (" + p.displayName + ", " + p.mode + (p.enabled ? ", ON" : ", OFF") + ")"), false);
+               }
+            }
+            return 1;
+         }))
+         .then(Commands.literal("spawn").then(Commands.argument("packId", StringArgument.word()).executes(context -> {
+            ServerPlayer player = context.getSource().getPlayerOrException();
+            String packId = StringArgument.getString(context, "packId");
+            var cfg = com.nxrtweetg.sexmod.packs.CustomPackStorage.getPack(packId);
+            if (cfg == null || !cfg.enabled || cfg.mode != com.nxrtweetg.sexmod.packs.CustomPackModels.ImportMode.STANDALONE_ENTITY) {
+               context.getSource().sendFailure(Component.literal("Standalone pack not found or disabled: " + packId));
+               return 0;
+            }
+            ServerLevel level = player.level();
+            var entity = ModEntities.CUSTOM_COMPANION.create(level, EntitySpawnReason.COMMAND);
+            if (entity == null) {
+               return 0;
+            }
+            entity.snapTo(player.getX() + 1.5, player.getY(), player.getZ() + 1.5, player.getYRot(), 0.0F);
+            entity.configureFromPack(cfg);
+            level.addFreshEntity(entity);
+            context.getSource().sendSuccess(() -> Component.literal("Spawned custom companion " + cfg.displayName + "."), true);
+            return 1;
+         })));
+
       dispatcher.register(
-         Commands.literal("sexmod")
+         Commands.literal("tc")
             .then(spawn)
+            .then(customCmd)
             .then(testCmd)
-            .then(structure)
-            .then(locateCmd)
             .then(sethome)
             .then(delhome)
             .then(listhomes)
@@ -242,26 +232,5 @@ public final class SexmodCommands {
       level.addFreshEntity(girl);
       player.sendSystemMessage(Component.literal("Spawned " + girl.getName().getString() + "."));
       return 1;
-   }
-
-   private static int locateSexmodStructure(CommandSourceStack source, String structName) throws CommandSyntaxException {
-      ServerPlayer player = source.getPlayerOrException();
-      ServerLevel level = source.getLevel();
-      net.minecraft.core.BlockPos targetPos = com.nxrtweetg.sexmod.worldgen.SexmodWorldGen.findNearestStructure(level, player.blockPosition(), structName);
-      if (targetPos != null) {
-         int dist = (int) Math.round(Math.sqrt(player.blockPosition().distSqr(targetPos)));
-         String tpCmd = "/tp @s " + targetPos.getX() + " ~ " + targetPos.getZ();
-         Component coords = Component.literal("[" + targetPos.getX() + ", ~, " + targetPos.getZ() + "]")
-            .withStyle(style -> style
-               .withColor(net.minecraft.ChatFormatting.GREEN)
-               .withClickEvent(new net.minecraft.network.chat.ClickEvent.SuggestCommand(tpCmd))
-               .withHoverEvent(new net.minecraft.network.chat.HoverEvent.ShowText(Component.literal("Click to teleport"))));
-
-         source.sendSuccess(() -> Component.literal("The nearest " + structName + " is at ").append(coords).append(" (" + dist + " blocks away)"), false);
-         return 1;
-      } else {
-         source.sendFailure(Component.literal("Could not find nearby structure '" + structName + "'"));
-         return 0;
-      }
    }
 }

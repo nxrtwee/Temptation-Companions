@@ -14,6 +14,7 @@ import net.minecraft.resources.Identifier;
 public final class GirlRenderData {
    /** Which girl this is, so the render pass can read her own tuning rather than Jenny's. */
    public static final DataTicket<String> CHARACTER = DataTicket.create("girl_character", new TypeToken<String>() {});
+   public static final DataTicket<String> CUSTOM_PACK_ID = DataTicket.create("girl_custom_pack_id", new TypeToken<String>() {});
    public static final DataTicket<GirlSceneAction> ACTIVE_ACTION = DataTicket.create("jenny_active_action", new TypeToken<GirlSceneAction>() {});
    public static final DataTicket<GirlScenePhase> SCENE_PHASE = DataTicket.create("jenny_scene_phase", new TypeToken<GirlScenePhase>() {});
    public static final DataTicket<Boolean> RENDER_PLAYER = DataTicket.create("jenny_render_player", new TypeToken<Boolean>() {});
