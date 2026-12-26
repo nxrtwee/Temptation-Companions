@@ -83,6 +83,7 @@ public final class LegacyGeckoLibResourceCompat {
       loadAnimationsFromRoot(resourceManager, LEGACY_ANIMATION_ROOT, animations);
 
       if (models.isEmpty() && animations.isEmpty()) {
+            com.nxrtweetg.sexmod.client.packs.CustomPackRuntimeLoader.reloadAll(true);
          return;
       }
 

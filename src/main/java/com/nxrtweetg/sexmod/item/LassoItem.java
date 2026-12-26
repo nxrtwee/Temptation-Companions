@@ -101,10 +101,7 @@ public final class LassoItem extends Item {
       }
 
       player.level().playSound(null, player.blockPosition(), SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, 1.0F, 1.2F);
-      player.displayClientMessage(
-         Component.translatable("chat.sexmod.lasso.returned", girl.getName().getString()).withStyle(ChatFormatting.YELLOW),
-         false
-      );
+      com.nxrtweetg.sexmod.network.CompanionNotify.toastKey(player, girl, "chat.sexmod.lasso.returned", girl.getName().getString(), com.nxrtweetg.sexmod.network.CompanionToastPayload.KIND_WARN);
 
       girl.discard();
    }

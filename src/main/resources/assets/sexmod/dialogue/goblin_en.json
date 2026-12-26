@@ -1,0 +1,247 @@
+{
+  "version": 1,
+  "character": "goblin",
+  "lang": "en",
+  "categories": {
+    "sunset": [
+      "Sun's going down—meaning the local weirdos with zero humor are clocking in.",
+      "Nice sunset, sure, though a solid roof before dark looks way prettier.",
+      "Sky's glowing like fresh copper... take the hint and watch the shadows.",
+      "Evening crept up fast. Hope you brought more torches than optimism."
+    ],
+    "sunrise": [
+      "Dawn at last! Done feeding skeletons our ribs for one night.",
+      "Sun's up and monsters are burning—best free show in the world.",
+      "Morning's only good when pockets jingle. Let's go find what isn't nailed down!",
+      "Daylight again. Nice not tripping over zombies in the dark."
+    ],
+    "morning": [
+      "Crisp morning, sharp eyes—prime hours to raid a ruin or two.",
+      "Cool air before noon hits! Already spotted a few promising directions.",
+      "Honestly, morning work beats dodging arrows at midnight.",
+      "Got a real plan today, or are we winging it like usual?"
+    ],
+    "noon": [
+      "Sun's dead overhead. At least we can see trouble coming a mile off.",
+      "Getting warm at midday. If we find shade with a chest inside, I vote we stop.",
+      "Half the day's gone and our bags aren't even bulging yet. Let's fix that!",
+      "Bright enough that even shadows have nowhere to hide."
+    ],
+    "night": [
+      "Dark as a locked strongbox out here. Stay close, hero.",
+      "Night belongs to thieves and creepers—guess which one's creeping behind us.",
+      "Stars are lovely, sure, though I prefer watching the bushes for arrows.",
+      "My eyes beat yours in the dark, so stick nearby and I'll cover us."
+    ],
+    "rain_start": [
+      "Oh great, a free shower. Just what I wanted on the road.",
+      "Rain's starting! Let's hope the powder and our mood don't get soggy.",
+      "Squelching boots already. Spot an overhang and I'm calling dibs first.",
+      "Well, it washes the dirt off—gotta count small mercies in this weather."
+    ],
+    "storm_start": [
+      "Whoa, that crack shook my teeth! Don't wave an iron sword on a hilltop!",
+      "Thunderstorm! Lightning's itching to test whoever's tallest here.",
+      "Dark enough at midday for monsters to crash the party. Stay sharp!",
+      "Great fireworks, though I'd rather watch them from under a dry roof."
+    ],
+    "clear_after_rain": [
+      "Sky finally dried out! Thought I was about to start growing moss.",
+      "Rain's over—back to walking without squelching every step.",
+      "Clouds cleared! Now the air actually feels worth breathing.",
+      "Made it past the storm. Here's hoping the next find is dry and shiny."
+    ],
+    "biome_forest": [
+      "Forests—tons of lumber and plenty of ambush spots. Watch the tree line.",
+      "Someone's always lurking behind thick trunks, though free timber is handy.",
+      "Quiet woods, crisp twigs... good cover if we're the ones sneaking.",
+      "If there's a woodland mansion out here, I'm calling first dibs on the vault!"
+    ],
+    "biome_plains": [
+      "Wide open plains! Not a single fool can sneak up quietly here.",
+      "Great visibility, though zero cover if things go sideways.",
+      "Keep scanning the horizon—plains usually mean villages, and villages mean loot.",
+      "Flat ground makes running effortless, especially when we're ahead of trouble."
+    ],
+    "biome_desert": [
+      "Sand gets literally everywhere... who built this giant litterbox?",
+      "On the bright side, deserts hide old temples full of gold and diamonds!",
+      "Blazing heat out here. Just promise not to step on any pressure plates.",
+      "At least anything hostile sticks out plainly against yellow dunes."
+    ],
+    "biome_snow": [
+      "Freezing out here... my ears are about to snap clean off!",
+      "Snow sparkles nicely, sure, though it keeps you warm roughly zero percent.",
+      "Watch for powder snow—fall in and I'll take my sweet time digging you out.",
+      "Keep moving fast unless we're aiming to become matching ice statues."
+    ],
+    "biome_mountain": [
+      "High up now! Slip once and we're picking pieces up from the valley.",
+      "Mountains mean iron and emeralds right in the rock. Now we're talking!",
+      "Strong wind up here, yet you can spot every village and ruin for miles.",
+      "Step carefully near the edge—I'm not hauling extra baggage down a cliff."
+    ],
+    "biome_jungle": [
+      "Thick jungle! Can barely swing an arm, yet it's packed with oddities.",
+      "Vines, bright birds, and probably mossy temples hiding treasure chests!",
+      "Stay in sight—losing someone in this green soup takes two seconds.",
+      "Watch for tripwires under the moss; old traps don't care who steps first."
+    ],
+    "biome_swamp": [
+      "Swamp water... smells like old mud and my boots hate this already.",
+      "Witches and slimes love bogs. At least slimeballs are worth keeping!",
+      "Watch the deep pools—no sense drowning good gear in muck.",
+      "If we spot a hut on stilts, we're definitely checking what's inside."
+    ],
+    "biome_ocean": [
+      "Whole lot of water! Endless blue, and every drop of it wet.",
+      "Sunken ships carry treasure maps and gold—now that catches my interest!",
+      "Grab a boat and we can scout the coast for wrecks and ruins.",
+      "Drowned with tridents are awful company, so keep your eyes peeled."
+    ],
+    "biome_cherry": [
+      "Pink blossoms everywhere! Way too pretty even for my standards.",
+      "Petals drifting down like victory confetti after a clean heist.",
+      "Quiet, peaceful grove... almost feels rude digging holes here.",
+      "Nice break on the eyes after dark caves and muddy swamps."
+    ],
+    "biome_nether": [
+      "Scorching furnace down here! Hope you packed gold or a solid backup plan.",
+      "Lava below, ghasts above... still, quartz and ancient debris pay well!",
+      "Keep an eye on piglins—friendly until you touch the wrong shiny block.",
+      "Lock that portal location in your head! I'm not retiring in this heat."
+    ],
+    "village": [
+      "Oh, a village! Friendly folks, crops, and chests they 'forgot' to lock.",
+      "Civilization! Let's check the trades and peek inside the smithy first.",
+      "Iron golem's strutting around like he owns the street. Better act polite.",
+      "Good spot to restock food, trade emeralds, and see what's worth grabbing."
+    ],
+    "structure_danger": [
+      "Ooh, hostile turf ahead! Smells like trouble... and top-shelf loot.",
+      "Dangerous inside, no doubt. Already eyeing the main door and side routes.",
+      "No rushing blind! Scout the corners first, clean out the valuables second.",
+      "I've got your flank—just don't sprint straight into a mob pit!"
+    ],
+    "cave_enter": [
+      "A cave at last! Smells like iron, coal, and actual profit.",
+      "Dark and damp down here—right where gold and diamonds like hiding!",
+      "Place torches often; I'm not wandering circles till next spring.",
+      "Watch above for gravel and creepers! Classic rookie traps."
+    ],
+    "cave_exit": [
+      "Oof, daylight stings after the tunnels! Good haul, though.",
+      "Fresh air beats dusty shafts any day of the week.",
+      "Made it back topside! Almost forgot what open sky looked like.",
+      "Nice not checking every ceiling ledge for drop-in monsters anymore."
+    ],
+    "mountain_vista": [
+      "Alright, I'll admit it—you can see half the world and every good landmark from here.",
+      "Worth the climb just for a vantage point this clean!",
+      "Look down there—plenty of promising spots worth raiding next.",
+      "Great view, sure, just keep your elbows away from nudging me off the ledge!"
+    ],
+    "flowers": [
+      "Pretty flowers! Doubt merchants pay much for them, though they brighten the trail.",
+      "Bright meadow—handy if we ever need dye for banners or gear.",
+      "Suspiciously peaceful patch right here. Nice breather between fights.",
+      "Let the bees keep working; honey comes in handy later."
+    ],
+    "campfire": [
+      "Ahh, a campfire! Warm hands and proper cooked rations at last.",
+      "Crackle of flames beats any tavern tune when your feet ache.",
+      "Even rough days smooth out around a good fire. Pull up a log!",
+      "Bright coals make any roadside camp feel halfway respectable."
+    ],
+    "animals": [
+      "Look at that goofy critter. Relax, buddy, I'm not hungry right now.",
+      "Peaceful beasts mean leather, wool, and a calmer stretch of land.",
+      "Funny way it's staring—thinks I'm going to pocket its carrots or something.",
+      "If that were a donkey with saddlebags, we'd really be in business!"
+    ],
+    "hostile_spotted": [
+      "Heads up! Hostile ahead—wake up and draw steel!",
+      "Enemy spotted! Don't let it swing first!",
+      "Ambush ruined—I saw it before it saw us! Fight or flank?",
+      "Trouble walking straight toward us. Let's make it regret the trip!"
+    ],
+    "combat_victory": [
+      "Ha! Dropped faster than I could say 'dibs on the loot'!",
+      "Fight's over—let's check if it dropped anything worth pocketing!",
+      "Clean sweep! Shouldn't have picked a fight with both of us.",
+      "Still standing? Told you we make a sharp team. Onward!"
+    ],
+    "low_hp": [
+      "Ow... rough hit, health's scraping bottom! Cover me a second!",
+      "Look, a couple more smacks and I'm flat on the dirt!",
+      "Step back a bit—need a breather and something to patch this up!",
+      "I do all the clever work and catch all the bruises... keep them off me!"
+    ],
+    "hungry": [
+      "Stomach's about to start cursing louder than I do... got any food?",
+      "I get cranky and slow on an empty belly. Spare a snack?",
+      "Energy's draining—can't fight sharp when you're running on fumes.",
+      "Even dry bread sounds amazing right now. Don't hoard the rations!"
+    ],
+    "greeting": [
+      "Hey, {player}! Thought you'd wandered off for good. What trouble's next?",
+      "Good to see you, {player}! Ready, sharp, and itching for proper loot.",
+      "Back again! Was getting dull here with nobody worth bantering with.",
+      "Finally showed up, {player}. Tell me today's plan pays well!"
+    ],
+    "idle_player": [
+      "Stuck thinking, {player}? Take your time—I'll check the dirt for shiny scraps.",
+      "Standing awfully still... admiring the grass or plotting something brilliant?",
+      "No rush, {player}, I'll watch our backs. Just don't turn into a statue!",
+      "If you need a bright idea, I vote we head wherever the chests are."
+    ],
+    "command_follow": [
+      "Got it, {player}, right behind you! Lead us somewhere profitable.",
+      "Alright, keeping pace! You watch the road, I'll watch the corners.",
+      "On your tail, {player}! Better odds fighting and hauling together anyway.",
+      "Understood, boss—sticking close in case trouble or treasure pops up."
+    ],
+    "command_stop": [
+      "Alright, dropping anchor right here. Try not to leave me forever.",
+      "Staying put! I'll guard this spot and keep an eye on the brush.",
+      "Waiting here then. Don't go getting flattened without me!",
+      "Hold position? Easy enough—ping me when you need sharp eyes again."
+    ],
+    "command_home": [
+      "Heading home, {player}! I'll make sure nobody helps themselves to our stash.",
+      "Back to base I go! Catch you there once you finish up.",
+      "Taking the familiar trail home, {player}. Don't get lost out there!",
+      "Homeward bound! Looking forward to stretching out somewhere dry."
+    ],
+    "command_home_set": [
+      "Coordinates locked! Officially calling this pile of blocks home.",
+      "Decent pick! Memorized the path back here already.",
+      "Home set—stash watched, route saved, easy enough!",
+      "Not a bad base at all. I'll find my way back cleanly."
+    ],
+    "command_nohome": [
+      "Uh, go where? You haven't actually set a home for me yet!",
+      "Would gladly head back, except there's no home point saved.",
+      "Mark a home spot first, then send me packing!",
+      "No base assigned yet—pick a spot so I know where to go."
+    ],
+    "command_stay_on": [
+      "Fine, sticking inside home bounds and playing guard duty.",
+      "Understood—staying home. Any intruder's going to regret it!",
+      "Staying around base then. I'll keep an eye on the supplies.",
+      "Patrolling home turf only. Try bringing back something good!"
+    ],
+    "command_stay_off": [
+      "About time! Cooped-up guard duty gets dull—let's move!",
+      "Free to roam again! Blade's ready, lead the way.",
+      "Home tether off—let's go find something worth our trouble!",
+      "Much better! Sitting around watching walls was driving me crazy."
+    ],
+    "task_staged": [
+      "Task noted! Soon as full gathering kicks in, I'll handle it myself.",
+      "Put it on my tab—once I'm wired for chores, I'll show how it's done!",
+      "Got the order logged. Waiting till I can run that job solo.",
+      "Fair request! Keeping it queued up for when autonomous work lands."
+    ]
+  }
+}

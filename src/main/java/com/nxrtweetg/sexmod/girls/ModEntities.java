@@ -2,6 +2,7 @@ package com.nxrtweetg.sexmod.girls;
 
 import com.nxrtweetg.sexmod.SexmodMod;
 import com.nxrtweetg.sexmod.girls.allie.AllieEntity;
+import com.nxrtweetg.sexmod.girls.custom.CustomCompanionEntity;
 import com.nxrtweetg.sexmod.girls.bee.BeeEntity;
 import com.nxrtweetg.sexmod.girls.bia.BiaEntity;
 import com.nxrtweetg.sexmod.girls.ellie.EllieEntity;
@@ -55,6 +56,7 @@ public final class ModEntities {
    public static final EntityType<ManglelieEntity> MANGLELIE = registerOptional("manglelie", ManglelieEntity::new, ENABLE_MANGLELIE);
    public static final EntityType<HikariEntity> HIKARI = register("hikari", HikariEntity::new);
    public static final EntityType<SoraEntity> SORA = register("sora", SoraEntity::new);
+   public static final EntityType<CustomCompanionEntity> CUSTOM_COMPANION = register("custom_companion", CustomCompanionEntity::new);
    /** Keyed by the id the spawn command takes, in the order they are offered. */
    private static final Map<String, EntityType<? extends SceneGirlEntity>> BY_ID = byId();
 
@@ -126,7 +128,8 @@ public final class ModEntities {
          FabricDefaultAttributeRegistry.register(entry.getValue(), attributesFor(entry.getKey()));
       }
 
-      SexmodMod.LOGGER.info("Registered {} girl entity types", BY_ID.size());
+      FabricDefaultAttributeRegistry.register(CUSTOM_COMPANION, GirlEntity.createGirlAttributes());
+      SexmodMod.LOGGER.info("Registered {} girl entity types (+ custom_companion)", BY_ID.size());
    }
 
    /**

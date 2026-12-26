@@ -255,6 +255,11 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
    /** Identifies the girl in resource paths and in the per-character tuning configs. */
    public abstract String characterId();
 
+   /** Non-empty only for standalone companions backed by a user-imported resource pack. */
+   public String customPackId() {
+      return "";
+   }
+
    /** Which animation file this girl reads from, and what she borrows from Jenny. */
    protected abstract GirlAnimationSet animations();
 
@@ -450,9 +455,6 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
          }
          return true;
       }
-      if (held.is(com.nxrtweetg.sexmod.item.ModItems.GALATH_COIN)) {
-         return true;
-      }
       return false;
    }
 
@@ -584,6 +586,10 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
    /** Returns the current fade signal counter. The client triggers a fade whenever this value changes. */
    public int trackedFadeSignal() {
       return (Integer)this.getEntityData().get(TRACKED_FADE_SIGNAL);
+   }
+
+   public boolean isNudeModel() {
+      return (this.level().isClientSide() ? this.trackedModelVariant() : this.coreState().currentModel()) == 0;
    }
 
    public int trackedModelVariant() {
@@ -882,9 +888,8 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
 
       if (this.loadedWithPersistedSceneState()) {
          this.clearPersistedSceneState();
-      } else if (this.activeAction == null && this.scenePhase == GirlScenePhase.IDLE && this.coreState().activePlayerId() == null) {
-         this.coreState().setCurrentModel(1);
       }
+      // Preserve saved CurrentModel (0 = nude, 1 = dressed) across world reloads!
 
       this.syncTrackedState();
    }
@@ -950,7 +955,7 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
                this.beatResetCounter++;
             }
             if (this.activeAction == GirlSceneAction.STRIP) {
-               this.coreState().setCurrentModel(0);
+               this.coreState().setCurrentModel(this.stripTargetModel);
             }
             if (startsNewBeat && this.activeAction == GirlSceneAction.BOOBJOB) {
                this.alignSceneParticipants(player);
@@ -1232,7 +1237,7 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
                this.introFadeFired = false;
                this.coreState().setTargetYaw(playerFacingYaw);
                this.holdSceneYaw();
-               if (!this.hasPaymentPhase(this.activeAction)) {
+               if (!this.hasPaymentPhase(this.activeAction) || (this.activeAction == GirlSceneAction.STRIP && this.isNudeModel())) {
                   this.finishPaymentPhase(serverplayer);
                } else {
                   this.scenePhase = GirlScenePhase.PAYMENT;
@@ -1683,7 +1688,7 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
     */
    private int thrustDurationTicks() {
       GirlAnimationRole role = GirlSceneAnimations.role(this.activeAction, this.scenePhase, true, this.hardVariant);
-      int ticks = GirlAnimationLengths.ticks(this.animations().namespace(), role, this.fallbackThrustDurationTicks());
+      int ticks = GirlAnimationLengths.ticks(this.animations().namespace(), this.customPackId(), role, this.fallbackThrustDurationTicks());
       boolean endsOnBeatEnd = role != null
          && role != GirlAnimationRole.NULL
          && GirlAnimationLengths.endsOnKeyframe(this.animations().namespace(), role, GirlSceneKeyframe.BEAT_END);
@@ -1743,7 +1748,7 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
    private int takeTicks(GirlAnimationRole role, int fallback) {
       return role == null || role == GirlAnimationRole.NULL
          ? fallback
-         : GirlAnimationLengths.ticks(this.animations().namespace(), role, fallback);
+         : GirlAnimationLengths.ticks(this.animations().namespace(), this.customPackId(), role, fallback);
    }
 
    /**
@@ -2568,6 +2573,20 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
    }
 
    public boolean tryBeginCustomInteraction(ServerPlayer player, String actionId) {
+      if (actionId != null && actionId.startsWith("custom:")) {
+         String bindingId = actionId.substring("custom:".length());
+         com.nxrtweetg.sexmod.packs.CustomPackModels.SceneBinding sb =
+            com.nxrtweetg.sexmod.packs.CustomPackStorage.findEnabledSceneBinding(bindingId);
+         if (sb != null) {
+            GirlSceneAction resolved = GirlSceneAction.fromLegacyId(sb.matchedActionId)
+               .or(() -> GirlSceneAction.fromLegacyId(sb.sceneGroup))
+               .orElse(GirlSceneAction.SITTING);
+            if (this.interceptSceneChoice(player, resolved)) {
+               return true;
+            }
+            return com.nxrtweetg.sexmod.girls.scene.GirlInteractionService.tryBeginInteraction(player, this, resolved);
+         }
+      }
       return false;
    }
 
@@ -2690,6 +2709,9 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
    }
 
    protected ItemStack priceFor(GirlSceneAction action) {
+      if (action == GirlSceneAction.STRIP && this.isNudeModel()) {
+         return ItemStack.EMPTY;
+      }
       if (!this.hasPaymentPhase(action)) {
          return ItemStack.EMPTY;
       }
@@ -2701,6 +2723,9 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
    }
 
    public int paymentAmountFor(GirlSceneAction action) {
+      if (action == GirlSceneAction.STRIP && this.isNudeModel()) {
+         return 0;
+      }
       return action.paymentAmount();
    }
 
@@ -3585,7 +3610,8 @@ public abstract class SceneGirlEntity extends GirlEntity implements GeoEntity {
       this.coreState().setPaymentItemsAmount(0);
       this.coreState().setPlayerYaw(0.0F);
       this.coreState().setTargetYaw(0.0F);
-      this.coreState().setCurrentModel(1);
+      // Do NOT force CurrentModel back to 1 here when clearing a persisted scene state on reload:
+      // nude/dressed state must survive world reloads cleanly.
       this.applyActionAnimationFlags(GirlSceneAction.STRIP, GirlScenePhase.IDLE);
    }
 

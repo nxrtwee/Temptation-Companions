@@ -27,7 +27,7 @@ public final class AllieEntity extends SceneGirlEntity {
       "rich", "rich_normal", "summon", "summon_normal", "summon_normal_wait",
       "summon_sand", "summon_wait", "tail"
    );
-   private static final GirlAnimationSet ANIMATIONS = new GirlAnimationSet("allie", OWN_ANIMATIONS);
+   public static final GirlAnimationSet ANIMATIONS = new GirlAnimationSet("allie", OWN_ANIMATIONS);
    private static final Map<String, Integer> OWN_SOUNDS = Map.ofEntries(
       Map.entry("aftersessionmoan", 4),
       Map.entry("ahh", 10),
@@ -45,7 +45,7 @@ public final class AllieEntity extends SceneGirlEntity {
       Map.entry("scawy", 3),
       Map.entry("sigh", 2)
    );
-   private static final GirlSoundSet SOUNDS = new GirlSoundSet("allie", OWN_SOUNDS, Map.of());
+   public static final GirlSoundSet SOUNDS = new GirlSoundSet("allie", OWN_SOUNDS, Map.of());
    private static final EntityDataAccessor<Boolean> TRACKED_SUMMONING = SynchedEntityData.defineId(AllieEntity.class, EntityDataSerializers.BOOLEAN);
    private static final EntityDataAccessor<Boolean> TRACKED_DISMISSING = SynchedEntityData.defineId(AllieEntity.class, EntityDataSerializers.BOOLEAN);
    private int summonTicks;

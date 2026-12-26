@@ -68,8 +68,8 @@ public final class GalathEntity extends SceneGirlEntity {
       Map.entry(GirlAnimationRole.THREESOME_FAST, "galath.masterbating_sitting"),
       Map.entry(GirlAnimationRole.THREESOME_CUM, "galath.masterbating_sitting_cum")
    );
-   private static final GirlAnimationSet ANIMATIONS = new GirlAnimationSet("galath", OWN_ANIMATIONS, ANIMATION_ALIASES);
-   private static final GirlSoundSet SOUNDS = new GirlSoundSet("galath", OWN_SOUNDS, SOUND_SUBSTITUTES);
+   public static final GirlAnimationSet ANIMATIONS = new GirlAnimationSet("galath", OWN_ANIMATIONS, ANIMATION_ALIASES);
+   public static final GirlSoundSet SOUNDS = new GirlSoundSet("galath", OWN_SOUNDS, SOUND_SUBSTITUTES);
 
    private static final EntityDataAccessor<Optional<UUID>> TRACKED_LINKED_MANGLELIE = SynchedEntityData.defineId(
       GalathEntity.class, ModDataSerializers.OPTIONAL_UUID
