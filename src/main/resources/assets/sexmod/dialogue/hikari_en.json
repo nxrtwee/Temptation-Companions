@@ -1,0 +1,247 @@
+{
+  "version": 1,
+  "character": "hikari",
+  "lang": "en",
+  "categories": {
+    "sunset": [
+      "Look how softly the day melts away—like amber scattered across the horizon.",
+      "Sunsets feel so gentle, as if the world is thanking us for the journey.",
+      "Rose and gold drifting through the clouds... I want to remember this glow.",
+      "Even as darkness approaches, the sky gifts us one last warm wonder."
+    ],
+    "sunrise": [
+      "Look, sunrise! The very first ray always sounds like a promise of good things.",
+      "Morning light wakes every blade of grass with gold—good morning!",
+      "Night has faded away; ahead lies a fresh, sunlit page.",
+      "First light warms the heart better than any fire. Here's to a bright day!"
+    ],
+    "morning": [
+      "What a clear, gentle morning! Breathing this air feels effortless.",
+      "Morning sun is so kind—the perfect time to walk forward with a smile.",
+      "Dew still shimmers in the grass, and everything feels quietly joyful.",
+      "On mornings like this, it's easy to believe good things are waiting ahead."
+    ],
+    "noon": [
+      "Sun in the center of the sky—every color in the world is shining bright.",
+      "Clear midday with not a shadow of worry in sight.",
+      "So much warmth pouring down! Even familiar paths look festive in this light.",
+      "Halfway through the day already—lovely seeing how far we've come."
+    ],
+    "night": [
+      "Night is here, yet look up—stars shine like tiny lanterns across the dark.",
+      "Moonlight spills soft silver everywhere; even night holds its own gentle light.",
+      "Stay close, please—having a warm presence beside me makes the dark feel kind.",
+      "With a torch in hand and stars above, we'll welcome dawn safely together."
+    ],
+    "rain_start": [
+      "Rain has begun... droplets tap the leaves like a quiet song.",
+      "The sky is sharing a cool breath—flowers will bloom even brighter afterward.",
+      "Soft rain makes the whole world feel gentler and unhurried.",
+      "Don't mind a little mist; the sun is always waiting patiently behind the clouds."
+    ],
+    "storm_start": [
+      "Oh, what a heavy storm... stay close to me while the sky rages.",
+      "Thunder sounds fierce, yet think how sweet the first sunbeam afterward will be!",
+      "Let's look for shelter together—storms always make cozy light feel twice as precious.",
+      "Even the darkest cloud passes eventually. Keep safe!"
+    ],
+    "clear_after_rain": [
+      "Look, the sky is shining again! Every sunbeam feels pure gold after rain.",
+      "Raindrops glitter on the grass as though someone dressed the meadow in crystal.",
+      "Everything looks washed clean and glowing anew!",
+      "Sunlight after a storm always feels extra warm and grateful."
+    ],
+    "biome_forest": [
+      "Sunbeams slip between the leaves and dance on the moss like a storybook.",
+      "I love bright woods—the wind sounds so gentle moving through tall branches.",
+      "Watch how gold catches the green whenever the canopy parts.",
+      "So much quiet life in here; every clearing feels like a kind invitation."
+    ],
+    "biome_plains": [
+      "So much open sky and sunlight! The plains shine generously under the sun.",
+      "Golden grass sways like a living sea in the warm breeze.",
+      "I love open fields—you can see the whole hopeful road ahead.",
+      "A sunlit cottage by the edge of these meadows would be so peaceful."
+    ],
+    "biome_desert": [
+      "Look how bright gold shimmers across the dunes—the desert glows in its own way.",
+      "Warm out here, though those clean sand ridges look lovely against blue sky.",
+      "Watch your step near cacti! Even harsh lands hide surprising beauty.",
+      "Once evening cools the sand, a desert sunset will be pure magic."
+    ],
+    "biome_snow": [
+      "Fresh snow sparkles so brightly it looks like the earth is dusted in diamonds.",
+      "Chilly air, yet there's a quiet warmth inside all this pure white stillness.",
+      "Stay safe around deep powder snow—let's keep each other warm.",
+      "Would be lovely to curl up by a bright hearth after walking through the frost."
+    ],
+    "biome_mountain": [
+      "The sky feels so close up here—like you could almost reach out and touch the sun.",
+      "Mountains look radiant when morning or evening light brushes their ridges.",
+      "Watch your footing on narrow paths; views this lovely can steal your breath.",
+      "Up above the valleys, every worry looks tiny and every hope shines clear."
+    ],
+    "biome_jungle": [
+      "The jungle bursts with vivid green, birdsong, and dappled sunbeams!",
+      "Everything reaches upward toward the light—so much life in every branch.",
+      "Stay close in the thick leaves so we don't lose sight of one another.",
+      "Hope we spot a bright parrot fluttering through the canopy!"
+    ],
+    "biome_swamp": [
+      "A little dim here, yet look at those delicate lily pads resting on the water.",
+      "Even in quiet marshes, nature still finds room for gentle beauty.",
+      "Let's stay alert for slimes and witches—together we'll pass through safely.",
+      "Hope a sunlit meadow greets us just beyond these willows."
+    ],
+    "biome_ocean": [
+      "Look how sunlight shatters into a thousand golden sparks across the waves!",
+      "The ocean breathes wide and calm—listening to the tide brings instant peace.",
+      "Endless blue water and open sky... it feels as if the light never ends here.",
+      "A gentle boat ride toward the bright horizon sounds wonderful."
+    ],
+    "biome_cherry": [
+      "Oh... a cherry blossom grove! Pink petals drifting like a warm spring dream!",
+      "This might be the gentlest place in the whole world. Can we linger for a moment?",
+      "Light filtering through pink blossoms paints the hillside in soft blush.",
+      "I'll always treasure this rosy glow and having you here beside me."
+    ],
+    "biome_nether": [
+      "So hot and tense down here... stay near me, let's keep each other safe.",
+      "There's no sun in the Nether, so we'll carry our own warmth and calm inside.",
+      "Please stay back from the lava ledges—I worry when you get too close.",
+      "Let's finish what we came for and return to open skies and living wind."
+    ],
+    "village": [
+      "Oh, a village! Warm windows, friendly voices, and gentle paths—always a joy to find.",
+      "So comforting seeing gardens, lanterns, and peaceful daily life.",
+      "Let's check in with the villagers and share a kind moment before heading on.",
+      "Friendly lights in a village always bring a sense of home."
+    ],
+    "structure_danger": [
+      "Dark structure ahead... please be careful, I'll stay right beside you.",
+      "Light barely touches those walls—let's scout carefully instead of rushing.",
+      "I sense danger inside, yet together we'll make it through safely.",
+      "Stay sharp and let me watch your back as we approach."
+    ],
+    "cave_enter": [
+      "Heading underground... let's bring plenty of torches so we never lose our light.",
+      "Every small torch flame feels like a warm companion in the deep dark.",
+      "Cool cave echoes ahead—please stay close to my light.",
+      "Hidden gems and bright ores rest beneath the stone; let's gather safely."
+    ],
+    "cave_exit": [
+      "Ah, real sunlight again! Stepping back out into open air feels heavenly.",
+      "Fresh breeze and bright sky—the surface looks twice as radiant after the dark.",
+      "My eyes are squinting a little, yet my heart is so light!",
+      "Darkness behind us, warm horizon ahead—glad we made it out together."
+    ],
+    "mountain_vista": [
+      "Pause for a second... watch how sunlight washes over the valleys far below!",
+      "From up here the world looks like a luminous painting of sky and earth.",
+      "Takes my breath away—every steep step was worth this radiance.",
+      "Just stay a safe step back from the edge while we drink in the view."
+    ],
+    "flowers": [
+      "Look at that sunlit patch of flowers! Like pieces of rainbow resting on the grass.",
+      "Blooms always remind me how tenderly the world is woven together.",
+      "Wish I could weave a flower crown and carry a little summer everywhere we go.",
+      "Let's plant a few bright blossoms near home so our doorway always shines!"
+    ],
+    "campfire": [
+      "A warm campfire... golden light turns any spot into a little sanctuary.",
+      "Watch those embers float skyward like tiny golden fireflies.",
+      "Shall we rest by the fire for a moment? Weariness melts right away in this glow.",
+      "Gentle crackle and steady warmth—the sweetest pause on any trail."
+    ],
+    "animals": [
+      "Aw, look at that sweet little creature wandering peacefully through the grass!",
+      "Gentle animals always make the world feel kinder and more alive.",
+      "Let's not startle it—let it enjoy the sunny day alongside us.",
+      "Such curious bright eyes—almost like it's wishing us a happy journey!"
+    ],
+    "hostile_spotted": [
+      "Careful! Hostile ahead—keep your eyes on it!",
+      "Watch out, a monster is approaching! I'm right with you!",
+      "I spot danger nearby—stay steady, I have your side.",
+      "Something stepped out of the shadows—get ready!"
+    ],
+    "combat_victory": [
+      "Everything turned out alright! Are you hurt at all?",
+      "We did it! Together, even fear fades into light.",
+      "The path is peaceful again—we can breathe easy.",
+      "Thank you for standing beside me. We protected each other well!"
+    ],
+    "low_hp": [
+      "Ow... that hurt. Please cover me for a moment while I catch my breath.",
+      "I'm running low on strength... let's step back somewhere safe.",
+      "Wounded and dizzy—I really need a quiet second to heal.",
+      "Please be careful right now; I can't take many more hits."
+    ],
+    "hungry": [
+      "You know, I'm getting a little hungry... do we have anything to eat?",
+      "After such a long walk, something warm and filling would be wonderful.",
+      "Strength fades quickly without food—mind sharing a bite when you can?",
+      "A small meal break would bring my bright energy right back!"
+    ],
+    "greeting": [
+      "Hello, {player}! Everything feels warmer the moment you're here.",
+      "Welcome back! Even the daylight looks brighter with you around.",
+      "So happy to see you, {player}! How has your journey been?",
+      "There you are! Ready to step into a bright new day together?"
+    ],
+    "idle_player": [
+      "Daydreaming about something nice, {player}? The sun feels lovely today.",
+      "I cherish these quiet pauses beside you—no rush at all.",
+      "Whenever you're ready, I'm right here enjoying the light.",
+      "Even in silence, {player}, standing near you feels wonderfully warm."
+    ],
+    "command_follow": [
+      "Gladly, {player}! I'll follow wherever your path leads.",
+      "Of course! Every road grows brighter when we walk it together.",
+      "Right beside you—lead the way, {player}!",
+      "Always happy to travel side by side with you!"
+    ],
+    "command_stop": [
+      "Alright, I'll wait gently right here and enjoy the view.",
+      "Understood! I'll watch over this spot until you return.",
+      "Taking a quiet rest right here—come back safely soon!",
+      "I won't wander off. Stay safe out there!"
+    ],
+    "command_home": [
+      "Alright, {player}, heading home to keep the lights warm for you.",
+      "Returning to our cozy home! Don't stay away too long~",
+      "On my way home now—I'll tidy up and rest until you visit, {player}.",
+      "Heading home safely. Always happy to welcome you back at the door!"
+    ],
+    "command_home_set": [
+      "What a bright, welcoming spot! I'll cherish it as home.",
+      "Set and remembered—thank you, {player}!",
+      "So cozy and full of light! I'll always return here gladly.",
+      "Coordinates saved! Now we have a warm sanctuary of our own."
+    ],
+    "command_nohome": [
+      "I don't have a home yet—please set one for me in Home Settings!",
+      "I'd love to head home, just show me where it is in the settings first.",
+      "No home area saved yet—pick a cozy spot for me!",
+      "Assign a home zone in Home Settings and I'll remember it right away."
+    ],
+    "command_stay_on": [
+      "Alright, I'll stay within our home area and tend the warmth here.",
+      "Understood! Watching sunrises and sunsets from our own doorstep sounds lovely.",
+      "Staying safely at home—come visit whenever you miss the quiet!",
+      "I'll keep watch around home until you're ready to travel again."
+    ],
+    "command_stay_off": [
+      "Yay, back under the open sky together!",
+      "So lovely being free to wander in the sunlight again—where to next?",
+      "I missed the open road! Ready for new mornings and discoveries.",
+      "Free to travel with you! Today is bound to bring something wonderful."
+    ],
+    "task_staged": [
+      "Order warmly noted! Once autonomous gathering opens in 1.4, I'll gladly take care of it.",
+      "Saved in mind—when the next AI step arrives, I'll gather resources myself!",
+      "Got it! Looking forward to handling tasks like this on my own soon.",
+      "Keeping your request safe until autonomous gathering goes live in 1.4."
+    ]
+  }
+}

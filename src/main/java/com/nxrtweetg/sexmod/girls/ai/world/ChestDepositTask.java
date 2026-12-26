@@ -10,10 +10,18 @@ import com.nxrtweetg.sexmod.girls.ai.movement.GirlMoveControl;
 import com.nxrtweetg.sexmod.girls.ai.movement.RouteExecutor;
 import com.nxrtweetg.sexmod.girls.ai.navigation.PathResult;
 import com.nxrtweetg.sexmod.girls.ai.navigation.SmartPathfinder;
+import com.nxrtweetg.sexmod.home.GirlHomeRegion;
+import com.nxrtweetg.sexmod.home.SexmodHomeData;
+import com.nxrtweetg.sexmod.network.CompanionNotify;
+import com.nxrtweetg.sexmod.network.CompanionToastPayload;
+import java.util.HashMap;
+import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.SwingAnimation;
@@ -22,8 +30,10 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 
 /**
- * Walks to nearby chests/barrels to deposit unneeded valuables, excess materials, and clutter
- * while keeping essential tools, cooked food, and a 1-stack reserve of cheap building blocks.
+ * Autonomous storage task: walks to a chest/barrel inside the companion's assigned home region
+ * (or nearest container within 20m if unassigned), deposits excess materials &amp; clutter while
+ * keeping essential tools, weapons, armor, totems, safe food, arrows, fuel, seeds, and building blocks,
+ * and reports the deposited total to the owner.
  */
 public final class ChestDepositTask implements GirlAiTask {
    private final GirlEntity girl;
@@ -36,6 +46,8 @@ public final class ChestDepositTask implements GirlAiTask {
    private int openTicks;
    private boolean chestOpened;
    private boolean done;
+   private boolean depositedAny;
+   private int totalDeposited;
 
    public ChestDepositTask(
       GirlEntity girl, GirlInventoryManager inventory, GirlAiContext context, RouteExecutor routeExecutor
@@ -53,7 +65,7 @@ public final class ChestDepositTask implements GirlAiTask {
 
    @Override
    public int priority() {
-      return 25;
+      return 38;
    }
 
    @Override
@@ -61,26 +73,34 @@ public final class ChestDepositTask implements GirlAiTask {
       if (!(this.girl.level() instanceof ServerLevel level)) {
          return false;
       }
-      if (this.context.chestCooldownTicks() > 0 || this.inventory.freeSlots() > 5) {
+      if (this.context.chestCooldownTicks() > 0) {
          return false;
       }
-      if (this.girl.master() != null && this.girl.distanceToSqr(this.girl.master()) > 22.0 * 22.0) {
+      boolean atHome = this.girl.isStayingAtHome() && !this.girl.assignedHomeName().isEmpty();
+      // When staying at home, proactively tidy up spare items; while following, wait until bag gets full
+      int threshold = atHome ? 24 : 5;
+      if (this.inventory.freeSlots() > threshold || !this.hasDepositableItems()) {
          return false;
       }
-      BlockEntity be = WorldScanner.findNearestStorageContainer(level, this.girl.blockPosition(), 20, this.context);
-      if (be == null) {
+      if (!atHome && this.girl.master() != null && this.girl.distanceToSqr(this.girl.master()) > 22.0 * 22.0) {
          return false;
       }
-      this.chestPos = be.getBlockPos();
+
+      BlockEntity target = this.findTargetContainer(level);
+      if (target == null) {
+         return false;
+      }
+      this.chestPos = target.getBlockPos();
       return true;
    }
 
    @Override
    public boolean canContinue() {
-      if (this.girl.master() != null && this.girl.distanceToSqr(this.girl.master()) > 26.0 * 26.0) {
+      boolean atHome = this.girl.isStayingAtHome() && !this.girl.assignedHomeName().isEmpty();
+      if (!atHome && this.girl.master() != null && this.girl.distanceToSqr(this.girl.master()) > 26.0 * 26.0) {
          return false;
       }
-      return !this.done && this.chestPos != null && this.openTicks < 35;
+      return !this.done && this.chestPos != null && this.openTicks < 36;
    }
 
    @Override
@@ -89,6 +109,8 @@ public final class ChestDepositTask implements GirlAiTask {
       this.openTicks = 0;
       this.chestOpened = false;
       this.done = false;
+      this.depositedAny = false;
+      this.totalDeposited = 0;
       this.routeExecutor.clearRoute();
    }
 
@@ -110,7 +132,7 @@ public final class ChestDepositTask implements GirlAiTask {
          if (!this.routeExecutor.hasActiveRoute() && --this.repathCooldown <= 0) {
             this.repathCooldown = 12;
             PathResult path = SmartPathfinder.findPath(
-               level, this.girl.blockPosition(), this.chestPos, 4, this.inventory, this.context, level.getGameTime(), 1600, true
+               level, this.girl.blockPosition(), this.chestPos, 4, this.inventory, this.context, level.getGameTime(), 2000, true
             );
             if (path.hasSteps()) {
                this.routeExecutor.setRoute(path);
@@ -130,7 +152,9 @@ public final class ChestDepositTask implements GirlAiTask {
       }
 
       this.routeExecutor.clearRoute();
-      ((GirlMoveControl)this.girl.getMoveControl()).stopMovement();
+      if (this.girl.getMoveControl() instanceof GirlMoveControl move) {
+         move.stopMovement();
+      }
       this.context.setActiveWorldTarget(this.chestPos);
 
       if (!this.chestOpened) {
@@ -141,63 +165,128 @@ public final class ChestDepositTask implements GirlAiTask {
 
       this.openTicks++;
       if (this.openTicks == 8) {
-         this.depositExcessItems(container);
+         int moved = this.depositExcessItems(container);
+         if (moved > 0) {
+            this.depositedAny = true;
+            this.totalDeposited += moved;
+         }
+         // If more depositable items remain (chest filled up), try another chest next
+         if (this.hasDepositableItems()) {
+            this.context.blacklistBlock(this.chestPos, level.getGameTime(), 400);
+            BlockEntity next = this.findTargetContainer(level);
+            if (next != null && !next.getBlockPos().equals(this.chestPos)) {
+               container.stopOpen(this.girl);
+               this.chestOpened = false;
+               this.chestPos = next.getBlockPos();
+               this.openTicks = 0;
+               this.repathCooldown = 0;
+               return;
+            }
+         }
       } else if (this.openTicks >= 16) {
          this.done = true;
       }
    }
 
-   private void depositExcessItems(Container chest) {
+   private BlockEntity findTargetContainer(ServerLevel level) {
+      String homeName = this.girl.assignedHomeName();
+      if (homeName != null && !homeName.isEmpty()) {
+         GirlHomeRegion home = SexmodHomeData.get(level).getHome(homeName);
+         if (home != null && home.dimension().equals(level.dimension().identifier().toString())) {
+            BlockEntity homeChest = WorldScanner.findNearestStorageInHome(level, home, this.girl.blockPosition(), this.context);
+            if (homeChest != null) {
+               return homeChest;
+            }
+         }
+      }
+      return WorldScanner.findNearestStorageContainer(level, this.girl.blockPosition(), 20, this.context);
+   }
+
+   private boolean hasDepositableItems() {
+      return this.simulateOrDeposit(null) > 0;
+   }
+
+   private int depositExcessItems(Container chest) {
+      return this.simulateOrDeposit(chest);
+   }
+
+   /** When {@code chest == null}, counts depositable items without mutating inventory. */
+   private int simulateOrDeposit(Container chest) {
+      int moved = 0;
       int cheapBlocksKept = 0;
       int safeFoodKept = 0;
       boolean keptPick = false;
       boolean keptAxe = false;
       boolean keptShovel = false;
+      boolean keptHoe = false;
+      boolean keptSword = false;
+      boolean keptBow = false;
+      Map<Item, Integer> seedsKept = new HashMap<>();
 
       for (int i = 0; i < GirlInventoryManager.BACKPACK_SIZE; i++) {
          ItemStack stack = this.inventory.backpack().getItem(i);
          if (stack.isEmpty()) {
             continue;
          }
-
+         if (stack.is(Items.TOTEM_OF_UNDYING)) {
+            continue;
+         }
          if (stack.is(Items.ARROW) && !this.girl.getOffhandItem().isEmpty()) {
             continue;
          }
 
          ItemValuation.ToolKind toolKind = ItemValuation.toolKind(stack);
-         if (toolKind == ItemValuation.ToolKind.PICKAXE && !keptPick) {
-            keptPick = true;
-            continue;
-         }
-         if (toolKind == ItemValuation.ToolKind.AXE && !keptAxe) {
-            keptAxe = true;
-            continue;
-         }
-         if (toolKind == ItemValuation.ToolKind.SHOVEL && !keptShovel) {
-            keptShovel = true;
-            continue;
-         }
+         if (toolKind == ItemValuation.ToolKind.PICKAXE && !keptPick) { keptPick = true; continue; }
+         if (toolKind == ItemValuation.ToolKind.AXE && !keptAxe) { keptAxe = true; continue; }
+         if (toolKind == ItemValuation.ToolKind.SHOVEL && !keptShovel) { keptShovel = true; continue; }
+         if (toolKind == ItemValuation.ToolKind.HOE && !keptHoe) { keptHoe = true; continue; }
+         if (toolKind == ItemValuation.ToolKind.SWORD && !keptSword) { keptSword = true; continue; }
+         if (toolKind == ItemValuation.ToolKind.BOW && !keptBow) { keptBow = true; continue; }
 
          if (ItemValuation.classifyFood(stack) == ItemValuation.FoodSafety.SAFE_READY && safeFoodKept < 16) {
             safeFoodKept += stack.getCount();
             continue;
          }
-
          if (BlockValuePolicy.isCheapBuildingBlockItem(stack) && cheapBlocksKept < 64) {
             cheapBlocksKept += stack.getCount();
             continue;
          }
-
          if (this.inventory.hasRawFood() && ItemValuation.isFuel(stack)) {
             continue;
          }
+         if (isCropSeed(stack.getItem())) {
+            int kept = seedsKept.getOrDefault(stack.getItem(), 0);
+            if (kept < 16) {
+               seedsKept.put(stack.getItem(), kept + stack.getCount());
+               continue;
+            }
+         }
 
-         ItemStack leftover = insertIntoChest(chest, stack.copy());
-         this.inventory.backpack().setItem(i, leftover);
+         if (chest == null) {
+            moved += stack.getCount();
+         } else {
+            int before = stack.getCount();
+            ItemStack leftover = insertIntoChest(chest, stack.copy());
+            int delta = before - leftover.getCount();
+            if (delta > 0) {
+               this.inventory.backpack().setItem(i, leftover);
+               moved += delta;
+            }
+         }
       }
 
-      this.inventory.backpack().setChanged();
-      chest.setChanged();
+      if (chest != null && moved > 0) {
+         this.inventory.backpack().setChanged();
+         chest.setChanged();
+      }
+      return moved;
+   }
+
+   private static boolean isCropSeed(Item item) {
+      return item == Items.WHEAT_SEEDS
+         || item == Items.BEETROOT_SEEDS
+         || item == Items.TORCHFLOWER_SEEDS
+         || item == Items.PITCHER_POD;
    }
 
    private static ItemStack insertIntoChest(Container chest, ItemStack incoming) {
@@ -223,15 +312,23 @@ public final class ChestDepositTask implements GirlAiTask {
 
    @Override
    public void stop() {
-      if (this.chestOpened && this.chestPos != null && this.girl.level() instanceof ServerLevel level) {
-         if (level.getBlockEntity(this.chestPos) instanceof Container container) {
+      if (this.girl.level() instanceof ServerLevel level) {
+         if (this.chestOpened && this.chestPos != null && level.getBlockEntity(this.chestPos) instanceof Container container) {
             container.stopOpen(this.girl);
+         }
+         if (this.depositedAny && this.totalDeposited > 0 && this.girl.hasOwner()) {
+            if (level.getPlayerByUUID(this.girl.ownerId()) instanceof ServerPlayer owner) {
+               CompanionNotify.toastKey(
+                  owner, this.girl, "toast.sexmod.chest_deposited",
+                  String.valueOf(this.totalDeposited), CompanionToastPayload.KIND_SUCCESS
+               );
+            }
          }
       }
       this.chestOpened = false;
       this.routeExecutor.clearRoute();
       this.context.setActiveWorldTarget(null);
-      this.context.setChestCooldownTicks(200);
+      this.context.setChestCooldownTicks(this.depositedAny ? 120 : 200);
       this.chestPos = null;
    }
 }

@@ -47,12 +47,24 @@ public final class GirlAnimationLengths {
     * animation and then to {@code fallback} when neither ships it.
     */
    public static int ticks(String namespace, String suffix, int fallback) {
+      return ticks(namespace, "", suffix, fallback);
+   }
+
+   public static int ticks(String namespace, String customPackId, String suffix, int fallback) {
+      Integer override = com.nxrtweetg.sexmod.packs.CustomPackStorage.overrideDurationTicks(namespace, customPackId, suffix);
+      if (override != null && override > 0) {
+         return override;
+      }
       Take own = take(namespace, suffix);
       return own != null && own.ticks() != null ? own.ticks() : fallback;
    }
 
    public static int ticks(String namespace, GirlAnimationRole role, int fallback) {
-      return ticks(namespace, role.suffix(), fallback);
+      return ticks(namespace, "", role.suffix(), fallback);
+   }
+
+   public static int ticks(String namespace, String customPackId, GirlAnimationRole role, int fallback) {
+      return ticks(namespace, customPackId, role.suffix(), fallback);
    }
 
    /**

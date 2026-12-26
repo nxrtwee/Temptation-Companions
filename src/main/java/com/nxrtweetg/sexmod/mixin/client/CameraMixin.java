@@ -1,5 +1,6 @@
 package com.nxrtweetg.sexmod.mixin.client;
 
+import com.nxrtweetg.sexmod.client.GirlPreviewCameraController;
 import com.nxrtweetg.sexmod.client.GirlSceneCameraState;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -20,17 +21,28 @@ public abstract class CameraMixin {
    @Shadow
    protected abstract void setPosition(Vec3 pos);
 
+   @Shadow
+   protected abstract void setRotation(float yaw, float pitch);
+
    // Inject strictly before prepareCullFrustum() so world frustum culling uses the overridden
-   // first-person scene eye position computed after alignWithEntity().
+   // camera position computed after alignWithEntity().
    @Inject(
       method = {"update"},
       at = {@At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;prepareCullFrustum()V", shift = Shift.BEFORE)}
    )
-   private void sexmod$applyFirstPersonSceneCamera(DeltaTracker deltaTracker, CallbackInfo ci) {
+   private void sexmod$applyCustomCameras(DeltaTracker deltaTracker, CallbackInfo ci) {
+      float partialTick = deltaTracker.getGameTimeDeltaPartialTick(true);
+      GirlPreviewCameraController.CameraPose preview = GirlPreviewCameraController.computeOrbitPose(partialTick);
+      if (preview != null) {
+         this.setPosition(preview.pos());
+         this.setRotation(preview.yaw(), preview.pitch());
+         return;
+      }
+
       if (!Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
          return;
       }
 
-      GirlSceneCameraState.activeFirstPersonPos(deltaTracker.getGameTimeDeltaPartialTick(true)).ifPresent(this::setPosition);
+      GirlSceneCameraState.activeFirstPersonPos(partialTick).ifPresent(this::setPosition);
    }
 }

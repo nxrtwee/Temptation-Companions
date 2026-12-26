@@ -26,11 +26,50 @@ public final class GirlGazeDirector {
    private int idleHoldTicks;
    private int socialBreakCooldown;
    private int suppressIdleTicks;
-   private float idleSmoothTicks = 5.5F;
+   private float idleSmoothTicks = 7.0F;
+   private Vec3 reactionTarget;
+   private int reactionTicks;
+   private boolean reactionPauseMove;
+   private float reactionSmoothTicks = 5.8F;
 
    public void suppressIdleGlances(int ticks) {
       this.suppressIdleTicks = Math.max(this.suppressIdleTicks, ticks);
       this.idleTarget = null;
+   }
+
+   /**
+    * Directs the companion to pause briefly and turn her head smoothly toward a point of interest
+    * (sunset horizon, village, flower, campfire, animal, or player). Automatically yields to combat,
+    * scenes, menus, or active block work.
+    */
+   public void focusReaction(Vec3 target, int holdTicks, boolean pauseMovement) {
+      if (target == null || this.girl.hasActiveScene() || this.girl.isDowned() || this.girl.getTarget() != null) {
+         return;
+      }
+      this.reactionTarget = target;
+      this.reactionTicks = Math.clamp(holdTicks, 20, 140);
+      this.reactionPauseMove = pauseMovement;
+      this.reactionSmoothTicks = 5.8F;
+      if (pauseMovement) {
+         this.girl.getNavigation().stop();
+         this.context.setActivePathLookTarget(null);
+      }
+   }
+
+   public void clearReaction() {
+      this.reactionTicks = 0;
+      this.reactionTarget = null;
+      this.reactionPauseMove = false;
+   }
+
+   public boolean isReactionPausing() {
+      if (this.reactionTicks <= 0 || !this.reactionPauseMove) {
+         return false;
+      }
+      if (this.girl.hasActiveScene() || this.girl.isDowned() || this.girl.getTarget() != null || this.girl.isInteractingWithMenu()) {
+         return false;
+      }
+      return this.girl.activity() == com.nxrtweetg.sexmod.girls.state.GirlActivity.NONE;
    }
 
    public GirlGazeDirector(GirlEntity girl, GirlAiContext context, GirlVisor visor) {
@@ -50,12 +89,19 @@ public final class GirlGazeDirector {
       if (this.suppressIdleTicks > 0) {
          this.suppressIdleTicks--;
       }
+      if (this.reactionTicks > 0) {
+         this.reactionTicks--;
+         if (this.reactionTicks == 0) {
+            this.reactionTarget = null;
+            this.reactionPauseMove = false;
+         }
+      }
 
-      // 1. Interacting with menu: look warmly at player's eyes with subtle breathing drift
+      // 1. Interacting with menu: turn briskly & warmly toward the player (never creepily slow)
       if (this.girl.isInteractingWithMenu()) {
          Player interactor = this.girl.interactingPlayer();
          if (interactor != null) {
-            lookControl.setHumanGaze(interactor.getX(), interactor.getEyeY() - 0.05, interactor.getZ(), 3.6F, 14.0F, true);
+            lookControl.setHumanGaze(interactor.getX(), clampGazeY(interactor.getEyeY() - 0.04), interactor.getZ(), 2.4F, 20.0F, true);
             return;
          }
       }
@@ -63,40 +109,49 @@ public final class GirlGazeDirector {
       // 2. Active block manipulation (mining, placing, building cover, furnace, chest)
       BlockPos actionPos = this.context.activeWorldTarget();
       if (actionPos != null) {
-         lookControl.setHumanGaze(actionPos.getX() + 0.5, actionPos.getY() + 0.5, actionPos.getZ() + 0.5, 1.15F, 42.0F, false);
+         lookControl.setHumanGaze(actionPos.getX() + 0.5, actionPos.getY() + 0.5, actionPos.getZ() + 0.5, 3.2F, 14.0F, false);
          return;
       }
 
-      // 3. Active path movement / tactical escape look-ahead when not actively swinging in close combat
+      // 2.5. Stop-and-look scenic/dialogue reaction (sunset, village, flower, campfire, animal, player)
+      // Placed above stale path look-ahead so scenic admiration reliably turns head away from travel vector
+      LivingEntity combatTarget = this.girl.getTarget();
+      if (this.reactionTicks > 0 && this.reactionTarget != null && (combatTarget == null || !combatTarget.isAlive())) {
+         lookControl.setHumanGaze(this.reactionTarget.x, clampGazeY(this.reactionTarget.y), this.reactionTarget.z,
+            this.reactionSmoothTicks, 8.5F, true);
+         return;
+      }
+
+      // 3. Active path movement / tactical escape look-ahead: calm level-horizon forward gaze
       Vec3 pathLook = this.context.activePathLookTarget();
       if (pathLook != null && this.girl.activity() == com.nxrtweetg.sexmod.girls.state.GirlActivity.NONE) {
-         lookControl.setHumanGaze(pathLook.x, pathLook.y, pathLook.z, 2.2F, 22.0F, false);
+         lookControl.setHumanGaze(pathLook.x, clampGazeY(pathLook.y), pathLook.z, 5.8F, 7.5F, false);
          return;
       }
 
       // 4. Combat target
-      LivingEntity combatTarget = this.girl.getTarget();
       if (combatTarget != null && combatTarget.isAlive() && this.girl.distanceToSqr(combatTarget) < 28.0 * 28.0) {
-         lookControl.setHumanGaze(combatTarget.getX(), combatTarget.getEyeY(), combatTarget.getZ(), 1.35F, 38.0F, false);
+         this.clearReaction();
+         lookControl.setHumanGaze(combatTarget.getX(), clampGazeY(combatTarget.getEyeY()), combatTarget.getZ(), 3.2F, 14.0F, false);
          return;
       }
 
       if (pathLook != null) {
-         lookControl.setHumanGaze(pathLook.x, pathLook.y, pathLook.z, 3.0F, 18.0F, false);
+         lookControl.setHumanGaze(pathLook.x, clampGazeY(pathLook.y), pathLook.z, 5.8F, 7.5F, false);
          return;
       }
 
-      // 5. Fallback moving along vanilla/other nav: look ahead along velocity
+      // 5. Fallback moving along vanilla/other nav: look straight ahead at eye level (never down!)
       Vec3 delta = this.girl.getDeltaMovement();
       if (delta.horizontalDistanceSqr() > 0.004) {
-         Vec3 horiz = new Vec3(delta.x, 0.0, delta.z).normalize().scale(3.0);
+         Vec3 horiz = new Vec3(delta.x, 0.0, delta.z).normalize().scale(5.5);
          lookControl.setHumanGaze(
             this.girl.getX() + horiz.x,
-            this.girl.getEyeY() + Math.clamp(delta.y * 1.8, -0.8, 0.8),
+            this.girl.getEyeY(),
             this.girl.getZ() + horiz.z,
-            3.5F,
-            15.0F,
-            true
+            5.8F,
+            7.0F,
+            false
          );
          return;
       }
@@ -110,8 +165,14 @@ public final class GirlGazeDirector {
       }
 
       if (this.idleTarget != null) {
-         lookControl.setHumanGaze(this.idleTarget, this.idleSmoothTicks, 11.0F, true);
+         lookControl.setHumanGaze(this.idleTarget.x, clampGazeY(this.idleTarget.y), this.idleTarget.z,
+            this.idleSmoothTicks, 6.5F, true);
       }
+   }
+
+   private double clampGazeY(double targetY) {
+      double eyeY = this.girl.getEyeY();
+      return Math.clamp(targetY, eyeY - 0.55, eyeY + 0.65);
    }
 
    private void pickNextIdleGaze() {
@@ -170,21 +231,21 @@ public final class GirlGazeDirector {
          return;
       }
 
-      // Natural ambient glance around body facing (inside comfortable ±42° neck zone so idle doesn't snap torso)
+      // Natural ambient glance around body facing (inside comfortable ±32° neck zone, gentle ±7° pitch)
       float baseYaw = this.girl.yBodyRot;
-      float yawOffset = (rand.nextFloat() - 0.5F) * 84.0F;
-      float pitch = (rand.nextFloat() - 0.45F) * 32.0F;
+      float yawOffset = (rand.nextFloat() - 0.5F) * 64.0F;
+      float pitch = (rand.nextFloat() - 0.55F) * 13.0F;
       double yawRad = Math.toRadians(baseYaw + yawOffset);
       double pitchRad = Math.toRadians(pitch);
       double cosPitch = Math.cos(pitchRad);
-      double dist = 5.0;
+      double dist = 6.0;
       double tx = this.girl.getX() + (-Math.sin(yawRad) * cosPitch) * dist;
       double ty = this.girl.getEyeY() + (-Math.sin(pitchRad)) * dist;
       double tz = this.girl.getZ() + (Math.cos(yawRad) * cosPitch) * dist;
 
       this.idleTarget = new Vec3(tx, ty, tz);
-      this.idleHoldTicks = 34 + rand.nextInt(55);
-      this.idleSmoothTicks = 5.0F + rand.nextFloat() * 2.5F;
+      this.idleHoldTicks = 44 + rand.nextInt(60);
+      this.idleSmoothTicks = 6.5F + rand.nextFloat() * 2.5F;
    }
 
    /**

@@ -1,0 +1,247 @@
+{
+  "version": 1,
+  "character": "luna",
+  "lang": "en",
+  "categories": {
+    "sunset": [
+      "The sun is slipping down... I like this gentle dusk light.",
+      "Warm gold across the horizon. Nice moment to slow down and stretch a little.",
+      "Shadows grow longer soon—time to keep an ear out for movement.",
+      "Quiet evenings like this make me wish for a warm fire nearby."
+    ],
+    "sunrise": [
+      "Good morning, {player}... Look how the first rays warm the ground.",
+      "Night is fading. I almost miss the stars, though the morning light feels soothing.",
+      "Sunlight is touching the grass already... Feels nice just standing in the warmth.",
+      "Dawn air is calm and clear. I'm awake and already checked our surroundings."
+    ],
+    "morning": [
+      "Quiet morning. Gentle sunlight and soft dew still resting on the grass.",
+      "I like morning light—never harsh, yet everything stands out clearly.",
+      "Nice simply walking beside you before the world gets noisy.",
+      "Feels refreshing... makes me want to stretch out in a sunny spot."
+    ],
+    "noon": [
+      "Sun is high overhead... A warm stone or sunny patch looks tempting right now.",
+      "Bright midday. Good visibility, though resting in the shade wouldn't hurt.",
+      "Almost no shadows left—nothing can sneak up unnoticed at this hour.",
+      "How are you holding up, {player}? Keep a comfortable pace in this heat."
+    ],
+    "night": [
+      "My favorite hour... Night air turns calm, and the stars feel closer.",
+      "I see and hear much better in the dark, so walk easy—I'm right beside you.",
+      "Silver moonlight settles gently on the grass. Peaceful, aside from creepers.",
+      "Stay near the torchlight so I don't have to track you through the shadows."
+    ],
+    "rain_start": [
+      "Mm... Rain is starting. I really don't enjoy getting soaked.",
+      "Cool drops falling... Could we find a dry overhang if it pours harder?",
+      "Soft patter of rain sounds nice, though listening from indoors is far better.",
+      "Mist blurs distant shapes—watch your footing on wet grass."
+    ],
+    "storm_start": [
+      "I don't like this thunder... Every sharp flash puts me on edge.",
+      "Lightning is striking way too close. We need a solid roof overhead.",
+      "Storms turn daytime dark enough for monsters—stay close to me.",
+      "Too loud and drenched out here... Let's find shelter, {player}."
+    ],
+    "clear_after_rain": [
+      "Rain stopped at last... Nice to shake off the dampness and breathe fresh air.",
+      "Sunlight breaking through the clouds feels wonderfully warm right now.",
+      "Everything glistens softly, and no more drops falling overhead.",
+      "Clear sky and quiet wind—I feel much calmer now."
+    ],
+    "biome_forest": [
+      "Soft light filtering through the leaves... Peaceful under the canopy.",
+      "Shady cover makes it easy to watch quietly without being noticed.",
+      "Skeletons like hiding behind thick trunks, so I'm keeping my eyes sharp.",
+      "A carpet of leaves softens every step. Nice place to move quietly."
+    ],
+    "biome_plains": [
+      "Wide open plains. Wind combs smoothly through the grass for miles.",
+      "Nothing can creep up unseen across open ground like this.",
+      "Warm sun and gentle breeze... Tempting just to curl up in soft grass.",
+      "Calm and predictable terrain—a nice place for a quiet home."
+    ],
+    "biome_desert": [
+      "Warm sand underfoot... If the sun weren't so fierce, it'd feel quite cozy.",
+      "So quiet across the dunes you can hear every grain shifting.",
+      "Keep clear of the cacti—no need to snag yourself on thorns.",
+      "Sand cools fast at dusk, though daytime feels awfully dry."
+    ],
+    "biome_snow": [
+      "Cold snow... Not my favorite feeling; I'd much rather be near something warm.",
+      "White quiet everywhere. Even footsteps sound hushed and soft.",
+      "Watch for powder snow—easy to slip beneath a loose drift.",
+      "My nose is freezing already... Let's not linger out in the frost too long."
+    ],
+    "biome_mountain": [
+      "High up... I like looking out over the world from a tall perch.",
+      "Clear view of every path below from here, just stay back from the edge.",
+      "Wind bites a little on the peak, though the vantage point is unmatched.",
+      "Careful on loose stone—climbing down always takes more patience."
+    ],
+    "biome_jungle": [
+      "Humid and dense... Leaves hide nearly everything past a few steps.",
+      "Easy to stay hidden in these branches, yet easy to lose sight of each other too.",
+      "I hear bright birds high in the treetops. Lively place.",
+      "Sometimes ocelots slip quietly through the brush—I try to tread just as lightly."
+    ],
+    "biome_swamp": [
+      "Damp and muddy... I really dislike getting my feet wet in murky water.",
+      "Too many strange shadows in a swamp. Let's pass through quickly.",
+      "Lily pads look peaceful, though drowned lurk beneath dark water.",
+      "Stick to dry patches where you can—I'll watch for witches or slimes."
+    ],
+    "biome_ocean": [
+      "Open water... Watching sunlit ripples is soothing, even if I'd rather stay dry.",
+      "Wonder how many fish are darting right near the shoreline?",
+      "Sea breeze smells clean and salty. Nice spot to sit on warm sand.",
+      "If we take a boat out, I'll keep watch over the water from the bow."
+    ],
+    "biome_cherry": [
+      "Soft pink petals... Drifting quietly like gentle, warm snow.",
+      "Unusually serene here. Makes me want to stay and watch the branches sway.",
+      "A blossom landed right on my head... Such a cozy grove.",
+      "If we ever choose a quiet spot to settle, this grove belongs near the top."
+    ],
+    "biome_nether": [
+      "Scorching air and too much noise down here... Stay right beside me.",
+      "No careless steps near lava—edges here don't forgive mistakes.",
+      "Keep an ear out for ghasts; take cover behind solid rock right away.",
+      "Uneasy, harsh place... Make sure we keep a clear path to our portal."
+    ],
+    "village": [
+      "A village... Warm window light and calm streets feel comforting.",
+      "Think any villagers have fresh fish or warm bread to trade?",
+      "Always feels safer around friendly roofs once dusk approaches.",
+      "Village cats wander around here sometimes... nice seeing quiet company."
+    ],
+    "structure_danger": [
+      "Unknown structure ahead... Too quiet inside for my liking.",
+      "Don't step straight in—let's listen and check the corners first.",
+      "Could be traps or an ambush waiting. I'll cover the flank if we approach.",
+      "Something felt off the moment those walls came into sight."
+    ],
+    "cave_enter": [
+      "Cool, damp stone ahead... Deep descent into the dark.",
+      "I read shapes well in dim light, though torches still help keep things safe.",
+      "Listen—water dripping and faint footsteps deeper in. Stay alert.",
+      "I'll watch behind us quietly while you check the ore veins."
+    ],
+    "cave_exit": [
+      "Warm sunlight and dry air at last... Good to leave cold stone behind.",
+      "My eyes are adjusting to the brightness, yet the warmth feels worth it.",
+      "Open sky overhead feels far better than tight tunnels.",
+      "Let's catch our breath on the grass before setting off again."
+    ],
+    "mountain_vista": [
+      "Quiet moment on the peak... The whole landscape rests below us.",
+      "I love high perches—easy to breathe and spot everything ahead.",
+      "Just keep a safe step away from the drop, please.",
+      "Moments this still and wide don't come around often."
+    ],
+    "flowers": [
+      "A quiet meadow of flowers... Soft colors everywhere.",
+      "Nice catching a gentle scent after miles of rough trail.",
+      "Some of these would look lovely tucked around home.",
+      "Bees humming softly make the whole field feel calm."
+    ],
+    "campfire": [
+      "Mm... That warmth feels good. Tiredness fades right beside a fire.",
+      "I love watching soft embers drift upward into the cool air.",
+      "Crackling wood is the coziest sound on any journey.",
+      "Mind resting by the fire a moment? Cooked fish would make this perfect."
+    ],
+    "animals": [
+      "A calm critter... It noticed us, yet doesn't seem frightened at all.",
+      "Nice watching wildlife peacefully without disturbing it.",
+      "Look how carefully it listens to every step we take.",
+      "Every creature has its own quiet rhythm—always soothing to watch."
+    ],
+    "hostile_spotted": [
+      "Quiet... Hostile ahead. I already see where it's moving.",
+      "Threat nearby. Stay focused—I'll cover your side.",
+      "Caught movement in the shadows—a monster is closing in.",
+      "Don't let it get too close; let's handle it cleanly."
+    ],
+    "combat_victory": [
+      "Done. Quiet and cleanly handled.",
+      "Are you alright? Make sure you didn't take a bad scratch.",
+      "Path is clear again—we can return to our usual pace.",
+      "Well paired. Everything stays calmer when we move together."
+    ],
+    "low_hp": [
+      "Ow... Took an unlucky hit. I need a quiet minute to recover.",
+      "Strength is nearly gone... Please hold off on another fight right now.",
+      "Hurt fairly badly. Let's slip back somewhere safe, okay?",
+      "I just want a calm corner to rest until this heals—cover me briefly."
+    ],
+    "hungry": [
+      "Mm... Getting quite hungry. Happen to carry any fish?",
+      "Long trails drain energy quietly—time for a small bite soon.",
+      "Hard to stay light on my feet on an empty stomach...",
+      "Cooked fish or even plain bread would help a lot right now, {player}."
+    ],
+    "greeting": [
+      "Hello, {player}... Glad to see you back here.",
+      "I spotted you coming from afar. Everything go smoothly?",
+      "Welcome back. Things grew a little too quiet without you around.",
+      "Here at last, {player}. Where are we wandering next?"
+    ],
+    "idle_player": [
+      "Standing quite still, {player}... Something on your mind?",
+      "I enjoy pauses like this—nice just listening to the breeze.",
+      "No rush at all. If you're resting, I'll keep quiet watch nearby.",
+      "Warm sunbeams feel lovely while you plan your next step."
+    ],
+    "command_follow": [
+      "Right behind you, {player}. Quiet as ever.",
+      "Understood, staying close. Lead wherever you like.",
+      "Mm, let's go. Roads always feel calmer beside you.",
+      "Following at a soft pace—I'll watch what slips behind us."
+    ],
+    "command_stop": [
+      "Alright, I'll stay right here and keep an eye on the area.",
+      "Understood—I'll find a comfortable spot here and wait.",
+      "I won't wander off. Return whenever you finish.",
+      "Watching quietly from this spot until you call."
+    ],
+    "command_home": [
+      "Okay, heading back home, {player}. Quiet and warm there.",
+      "Going home now. I'll look after things and rest by the hearth.",
+      "Understood, returning to our place. Drop by when you're free.",
+      "I'll slip back home safely and wait for you there."
+    ],
+    "command_home_set": [
+      "Cozy spot... I like it. Saved as home.",
+      "Good choice, {player}. Feels calm and safe right here.",
+      "Home point remembered—I won't lose the way back.",
+      "A peaceful corner to return to. Thank you."
+    ],
+    "command_nohome": [
+      "I don't have a home marked yet... Set one in Home Settings.",
+      "I'd head home, though I don't know where it is yet.",
+      "Assign a home area first, and I'll go right there.",
+      "No home coordinates saved—please pick a spot in the menu."
+    ],
+    "command_stay_on": [
+      "Alright, staying within our home area—calm and cozy here.",
+      "Understood, I won't cross the boundary. I'll rest quietly.",
+      "Quite happy staying indoors and keeping watch over home.",
+      "I'll curl up in a sunny spot by the doorway until you need me."
+    ],
+    "command_stay_off": [
+      "Alright, free to walk beside you again.",
+      "Ready for a stroll—staying cooped up too long gets dull anyway.",
+      "Good... Time to stretch out in fresh air.",
+      "Free roam is back on. Lead the way."
+    ],
+    "task_staged": [
+      "Task noted. Once autonomous gathering arrives, I'll handle it quietly.",
+      "Keeping that request in mind until the next AI step unlocks.",
+      "Understood... Looking forward to taking care of tasks myself in 1.4.",
+      "Remembered, {player}. I'll put it straight to work once auto-gathering lands."
+    ]
+  }
+}
