@@ -125,9 +125,9 @@ public final class SlimeGirlEntity extends SceneGirlEntity {
       "dress", "fhappy", "fly", "fly2", "idle", "jumpair", "jumpend", "jumpstart", "null", "run",
       "sit", "strip", "undress", "walk"
    );
-   private static final GirlAnimationSet ANIMATIONS = new GirlAnimationSet("slime", OWN_ANIMATIONS);
+   public static final GirlAnimationSet ANIMATIONS = new GirlAnimationSet("slime", OWN_ANIMATIONS);
    /** She ships no voice of her own, so every line falls back to Jenny. */
-   private static final GirlSoundSet SOUNDS = new GirlSoundSet("slime", Map.of());
+   public static final GirlSoundSet SOUNDS = new GirlSoundSet("slime", Map.of());
 
    /** {@code fn.N}: ticks spent on the ground since the last landing. */
    private int groundTicks;

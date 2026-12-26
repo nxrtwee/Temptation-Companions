@@ -23,6 +23,7 @@ public final class GirlRenderData {
    public static final DataTicket<Double> TUNE_SIDE = DataTicket.create("jenny_tune_side", Double.class);
    public static final DataTicket<Double> TUNE_VERTICAL = DataTicket.create("jenny_tune_vertical", Double.class);
    public static final DataTicket<Double> KOBOLD_SIDE_OFFSET = DataTicket.create("jenny_kobold_side_offset", Double.class);
+   public static final DataTicket<String> CUSTOM_PACK_ID = DataTicket.create("girl_custom_pack_id", String.class);
    /**
     * Whether the bee is carrying her satchel. The original showed that bone whenever the take she was
     * playing had "chest" in its name; the flag is the same thing said in a way the bone pass can read.

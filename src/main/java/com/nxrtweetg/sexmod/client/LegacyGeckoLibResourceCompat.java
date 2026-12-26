@@ -149,6 +149,7 @@ public final class LegacyGeckoLibResourceCompat {
          }
 
          if (models.isEmpty() && animations.isEmpty()) {
+            com.nxrtweetg.sexmod.client.packs.CustomPackRuntimeLoader.reloadAll(true);
             return;
          }
 

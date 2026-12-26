@@ -45,8 +45,8 @@ public final class EllieEntity extends SceneGirlEntity {
       Map.entry("mmm", 9), Map.entry("moan", 9), Map.entry("mommyhorny", 2),
       Map.entry("sadoh", 2), Map.entry("sigh", 2)
    );
-   private static final GirlAnimationSet ANIMATIONS = new GirlAnimationSet("ellie", OWN_ANIMATIONS);
-   private static final GirlSoundSet SOUNDS = new GirlSoundSet("ellie", OWN_SOUNDS);
+   public static final GirlAnimationSet ANIMATIONS = new GirlAnimationSet("ellie", OWN_ANIMATIONS);
+   public static final GirlSoundSet SOUNDS = new GirlSoundSet("ellie", OWN_SOUNDS);
 
    public EllieEntity(EntityType<? extends EllieEntity> entityType, Level world) {
       super(entityType, world, "Ellie");

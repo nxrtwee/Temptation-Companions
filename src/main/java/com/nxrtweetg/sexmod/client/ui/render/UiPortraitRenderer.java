@@ -1,0 +1,158 @@
+package com.nxrtweetg.sexmod.client.ui.render;
+
+import com.mojang.blaze3d.platform.Lighting;
+import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.GpuTextureView;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.nxrtweetg.sexmod.mixin.client.PictureInPictureRendererAccessor;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.render.TextureSetup;
+import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
+import net.minecraft.client.gui.render.state.GuiRenderState;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import org.joml.Matrix3x2f;
+import org.joml.Quaternionf;
+import org.joml.Quaternionfc;
+import org.joml.Vector3fc;
+
+@Environment(EnvType.CLIENT)
+public final class UiPortraitRenderer extends PictureInPictureRenderer<UiPortraitRenderState> {
+   private static final Matrix3x2f IDENTITY_POSE = new Matrix3x2f();
+   private static final int MAX_SLOTS = 24;
+
+   private static final class PortraitSlot {
+      GpuTexture texture;
+      GpuTextureView textureView;
+      GpuTexture depthTexture;
+      GpuTextureView depthTextureView;
+
+      void close() {
+         if (this.textureView != null) { this.textureView.close(); this.textureView = null; }
+         if (this.texture != null) { this.texture.close(); this.texture = null; }
+         if (this.depthTextureView != null) { this.depthTextureView.close(); this.depthTextureView = null; }
+         if (this.depthTexture != null) { this.depthTexture.close(); this.depthTexture = null; }
+      }
+   }
+
+   private final EntityRenderDispatcher entityRenderDispatcher;
+   private final Map<Long, PortraitSlot> slots = new LinkedHashMap<>(16, 0.75F, true) {
+      @Override
+      protected boolean removeEldestEntry(Map.Entry<Long, PortraitSlot> eldest) {
+         if (this.size() > MAX_SLOTS) {
+            eldest.getValue().close();
+            return true;
+         }
+         return false;
+      }
+   };
+
+   public UiPortraitRenderer(MultiBufferSource.BufferSource bufferSource, EntityRenderDispatcher entityRenderDispatcher) {
+      super(bufferSource);
+      this.entityRenderDispatcher = entityRenderDispatcher;
+   }
+
+   @Override
+   public void prepare(UiPortraitRenderState state, GuiRenderState guiRenderState, int guiScale) {
+      long key = (((long)state.x0() & 0xFFFFL) << 48)
+         | (((long)state.y0() & 0xFFFFL) << 32)
+         | (((long)state.x1() & 0xFFFFL) << 16)
+         | ((long)state.y1() & 0xFFFFL);
+      PortraitSlot slot = this.slots.computeIfAbsent(key, k -> new PortraitSlot());
+      PictureInPictureRendererAccessor acc = (PictureInPictureRendererAccessor)(Object)this;
+
+      acc.sexmod$setTexture(slot.texture);
+      acc.sexmod$setTextureView(slot.textureView);
+      acc.sexmod$setDepthTexture(slot.depthTexture);
+      acc.sexmod$setDepthTextureView(slot.depthTextureView);
+      try {
+         super.prepare(state, guiRenderState, guiScale);
+      } finally {
+         slot.texture = acc.sexmod$getTexture();
+         slot.textureView = acc.sexmod$getTextureView();
+         slot.depthTexture = acc.sexmod$getDepthTexture();
+         slot.depthTextureView = acc.sexmod$getDepthTextureView();
+      }
+   }
+
+   @Override
+   public void close() {
+      PictureInPictureRendererAccessor acc = (PictureInPictureRendererAccessor)(Object)this;
+      acc.sexmod$setTexture(null);
+      acc.sexmod$setTextureView(null);
+      acc.sexmod$setDepthTexture(null);
+      acc.sexmod$setDepthTextureView(null);
+      for (PortraitSlot slot : this.slots.values()) {
+         slot.close();
+      }
+      this.slots.clear();
+      super.close();
+   }
+
+   @Override
+   public Class<UiPortraitRenderState> getRenderStateClass() {
+      return UiPortraitRenderState.class;
+   }
+
+   @Override
+   protected void renderToTexture(UiPortraitRenderState state, PoseStack poseStack) {
+      Minecraft.getInstance().gameRenderer.getLighting().setupFor(Lighting.Entry.ENTITY_IN_UI);
+      Vector3fc t = state.translation();
+      poseStack.translate(t.x(), t.y(), t.z());
+      poseStack.mulPose(state.rotation());
+
+      Quaternionfc overrideAngle = state.overrideCameraAngle();
+      if (overrideAngle != null) {
+         this.entityRenderDispatcher.overrideCameraOrientation(overrideAngle.conjugate(new Quaternionf()).rotateY((float)Math.PI));
+      }
+
+      this.entityRenderDispatcher.setRenderShadow(false);
+      this.entityRenderDispatcher.render(state.renderState(), 0.0, 0.0, 0.0, poseStack, this.bufferSource, 15728880);
+      this.entityRenderDispatcher.setRenderShadow(true);
+   }
+
+   @Override
+   protected void blitTexture(UiPortraitRenderState state, GuiRenderState guiRenderState) {
+      GpuTextureView view = ((PictureInPictureRendererAccessor)(Object)this).sexmod$getTextureView();
+      if (view == null) {
+         return;
+      }
+      TextureSetup setup = TextureSetup.singleTexture(view);
+      float w = state.x1() - state.x0();
+      float h = state.y1() - state.y0();
+      guiRenderState.submitGuiElement(UiTexSdfElement.create(
+         UiPipelines.GUI_TEX_SDF_PREMULTIPLIED,
+         setup,
+         IDENTITY_POSE,
+         state.x0(),
+         state.y0(),
+         w,
+         h,
+         0.0F,
+         1.0F,
+         1.0F,
+         0.0F,
+         state.cornerRadius(),
+         state.vignetteStrength(),
+         0xFFFFFFFF,
+         0xFFFFFFFF,
+         0xFFFFFFFF,
+         0xFFFFFFFF,
+         state.scissorArea()
+      ));
+   }
+
+   @Override
+   protected float getTranslateY(int height, int guiScale) {
+      return height / 2.0F;
+   }
+
+   @Override
+   protected String getTextureLabel() {
+      return "sexmod_ui_portrait";
+   }
+}

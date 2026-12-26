@@ -1,0 +1,247 @@
+{
+  "version": 1,
+  "character": "allie",
+  "lang": "en",
+  "categories": {
+    "sunset": [
+      "What a dramatic curtain call! Gold and crimson look marvelous across the sky.",
+      "Even my magic couldn't paint a sunset more theatrical than this.",
+      "The sun bows out, leaving the world bathed in velvet dusk.",
+      "Prime lighting, mortal. Almost worthy of a grand genie entrance."
+    ],
+    "sunrise": [
+      "Ta-da! A brand-new day officially takes the stage!",
+      "Dawn raises the spotlight—let's move while the air is crisp.",
+      "First sunlight, fresh breeze... now THAT is proper adventure scenery!",
+      "Night's monsters head backstage. Our turn to shine!"
+    ],
+    "morning": [
+      "Good morning! So, what grand exploits are on today's script?",
+      "Nothing wakes up the spirit like crisp morning air and zero sandstorms.",
+      "Bright skies and open trails—love a morning with real momentum.",
+      "Let's make today's story worth telling, shall we?"
+    ],
+    "noon": [
+      "Sun's straight overhead—full stage lights, zero shadows left to hide in.",
+      "High noon! Great visibility for scouting, slightly intense on the heat.",
+      "Time flies fast when you're traveling with truly dazzling company.",
+      "Half the day gone already—let's make the second act count."
+    ],
+    "night": [
+      "Look at that starry dome... pure magic for midnight wanderers.",
+      "Darkness rolls in. Hope you packed torches along with all that confidence.",
+      "Moonlight suits the landscape—just watch out for skeletons behind us.",
+      "Stay near the light, hero. Rescuing you gets old after the third time."
+    ],
+    "rain_start": [
+      "Oh, the sky decided on a water show! At least it washes away the dust.",
+      "Rain's rolling in... hey, zero dry sand in the air, so I won't complain!",
+      "A drizzle adds instant drama to any good expedition.",
+      "Not quite glamorous, yet cool rain feels surprisingly refreshing."
+    ],
+    "storm_start": [
+      "Now THOSE are special effects! Thunder and lightning—the sky is showing off!",
+      "Hear that boom? Let's find a roof instead of auditioning as lightning rods.",
+      "Monsters can spawn during daylight storms—keep your eyes open!",
+      "Spectacular storm, truly—far better admired from somewhere dry."
+    ],
+    "clear_after_rain": [
+      "Cloud curtain lifted, and the whole world sparkles like new!",
+      "Air feels positively enchanted right after a proper downpour.",
+      "Sun's back out! Time to resume our tour in proper style.",
+      "Zero dust, bright sky, clean breeze—now that's my kind of backdrop."
+    ],
+    "biome_forest": [
+      "Cool shade and rustling leaves—the forest knows how to set a mood.",
+      "Tall trees give any journey a grand, storybook scale.",
+      "Love woodland trails: lush, breezy, and blissfully free of sand!",
+      "Sunbeams slicing through the canopy—pure visual artistry."
+    ],
+    "biome_plains": [
+      "Now look at that sweep of green! Space enough for grand ambitions!",
+      "Open sky and steady wind—you can breathe properly out here.",
+      "No surprises hiding behind cliffs when you can see straight to the horizon.",
+      "Simple green hills, yet they carry effortless charm."
+    ],
+    "biome_desert": [
+      "No. Absolutely not! Sand. Everywhere. Who designed this miserable place?!",
+      "I despise sand—it gets everywhere and ruins every bit of magic!",
+      "If you brought me to a desert on purpose, that's the worst wish in history!",
+      "Dunes, glare, and gritty dust... get me out of here before I scream!"
+    ],
+    "biome_snow": [
+      "Brr! Gorgeous winter aesthetic, though icy wind tests even a genie's patience.",
+      "At least snow melts cleanly instead of sticking like awful sand...",
+      "Watch your step around powder snow—sinking headfirst isn't very majestic.",
+      "Looks like a frost palace out here. Stunning, if a little brisk!"
+    ],
+    "biome_mountain": [
+      "Whoa, practically brushing the clouds! Now THIS is a worthy altitude!",
+      "Crisp mountain air beats any ancient tonic.",
+      "Watch your footing—a tumble off these cliffs is dramatic for all the wrong reasons.",
+      "Towering peaks and sweeping skies... I love landscapes with bold character!"
+    ],
+    "biome_jungle": [
+      "Lush, wild, and bursting with color—feels like an ancient realm come alive!",
+      "Towering trees and endless vines. Don't lose track of me in this greenery!",
+      "Humid air beats desert dryness any day, even if it puffs up my hair.",
+      "Can practically feel hidden temples waiting somewhere in this canopy."
+    ],
+    "biome_swamp": [
+      "Well... not exactly a royal garden, yet at least there's zero sand!",
+      "Lily pads and mist give this bog a moody sort of charm.",
+      "Keep an eye out for witches—they rarely appreciate uninvited flair.",
+      "Damp and mysterious. Fun to pass through, wouldn't call it palace material."
+    ],
+    "biome_ocean": [
+      "Endless blue ocean! Now THAT is a horizon worthy of real adventure!",
+      "Hypnotic waves... just promise we won't linger on a sandy beach, okay?",
+      "Makes me want to conjure a grand ship and sail straight past the skyline.",
+      "Imagine all the sunken treasures resting beneath those waves!"
+    ],
+    "biome_cherry": [
+      "Oh, cherry blossoms! Finally, scenery bold enough to rival my own charm!",
+      "Pink petals drifting in the wind—utterly enchanting!",
+      "Zero dust, zero sand—only soft blossoms and sweet spring air.",
+      "Nature clearly brought its finest magic to these hillsides."
+    ],
+    "biome_nether": [
+      "Brimstone, smoke, and rivers of lava... dramatic set design, dreadful hospitality!",
+      "Hot and unforgiving in the Nether. Stay clear of those ledges!",
+      "Not a single breath of cool air down here. Grab what we came for and leave!",
+      "Hear a ghast? Duck immediately—save the theatrics for later!"
+    ],
+    "village": [
+      "Ah, civilization! Charming roofs and actual people!",
+      "Shall we check the stalls? Merchants sometimes hide rare gems.",
+      "A cozy village makes a lovely intermission between big adventures.",
+      "Warm lights and safe paths—wonder if they've ever met a genie before."
+    ],
+    "structure_danger": [
+      "Hold on—that structure practically radiates trouble and traps.",
+      "Unfriendly fortress ahead. Grand entrance or careful scout?",
+      "Danger, loot, and mystery... every great tale starts right here!",
+      "Keep your guard up before stepping past those walls."
+    ],
+    "cave_enter": [
+      "Into the mysterious depths... let's keep the drama strictly scenic.",
+      "Cool, echoing, and pitch-black—hope we packed plenty of torches.",
+      "Every footstep rings through the cavern. Almost sounds epic!",
+      "Watch for steep drops and lava pockets while we hunt for treasure."
+    ],
+    "cave_exit": [
+      "Ah, open sky! Stepping out of the dark always feels like a triumphant return!",
+      "Fresh air and sunlight—far better than dusty stone tunnels.",
+      "My eyes are adjusting, yet seeing the horizon again is pure bliss!",
+      "Back on top! Now let's brush off the dust and keep moving."
+    ],
+    "mountain_vista": [
+      "Goodness, what a panorama! The entire world spread out at our feet!",
+      "Worth every single step of that climb—pure majesty!",
+      "Look at that endless horizon... steals the breath right out of you!",
+      "Just keep one step back from the cliff edge—I'd rather not spoil the view."
+    ],
+    "flowers": [
+      "What a vibrant carpet of blooms! Almost like the world dressed up for us.",
+      "Bright petals and sweet perfume—delightful pause on the trail.",
+      "Even the toughest journey looks gentler across a meadow of flowers.",
+      "Fancy picking a few, or should we just admire the artistry?"
+    ],
+    "campfire": [
+      "Crackling flames and golden warmth—a timeless classic.",
+      "Campfire light always begs for good stories and a brief rest.",
+      "Watch those sparks dance upward—nature's tiniest fireworks.",
+      "Even an immortal spirit appreciates sitting beside a warm fire."
+    ],
+    "animals": [
+      "Oh, look at the local wildlife! Much friendlier than our usual crowd.",
+      "What a charming critter—staring right at us like it knows I'm special.",
+      "Peaceful creatures make the whole world feel warm and alive.",
+      "Let it wander undisturbed—plenty of grass to go around."
+    ],
+    "hostile_spotted": [
+      "Heads up! Uninvited guest on stage—and definitely not friendly!",
+      "Monster spotted! Don't let it ruin our timing.",
+      "Incoming trouble! Time to show off a little combat flair.",
+      "Watch your flanks, mortal—let's handle this cleanly!"
+    ],
+    "combat_victory": [
+      "Bravo! Clean, stylish, and barely a scratch!",
+      "Enemy defeated, curtain down! Splendid teamwork.",
+      "Honestly, they never stood a chance against us.",
+      "All clear—take a bow and catch your breath."
+    ],
+    "low_hp": [
+      "Ow... okay, that was far less graceful than planned. Cover me!",
+      "Running dangerously low on strength—let's back up right now!",
+      "A little too close for comfort! Give me a moment to recover.",
+      "Turns out even a genie prefers not taking hits like that—let's retreat!"
+    ],
+    "hungry": [
+      "Even a magical spirit needs something more substantial than air occasionally!",
+      "Getting hungry over here—got anything tasty to share?",
+      "Long marches stir up a serious appetite. Mind tossing me a bite?",
+      "Feed the genie, and the witty commentary stays top-tier!"
+    ],
+    "greeting": [
+      "Ta-da! Welcome back, {player}~",
+      "There you are, {player}! The stage felt terribly empty without you!",
+      "Hey there, mortal! Ready for another bold adventure?",
+      "Good to see you again! What grand plans are we chasing today?"
+    ],
+    "idle_player": [
+      "Lost in deep thought, {player}? I do appreciate a dramatic pause.",
+      "Admiring the scenery, or plotting something brilliant?",
+      "Take your time, {player}—I look fabulous standing still anyway.",
+      "Just give me the cue whenever you're ready to roll!"
+    ],
+    "command_follow": [
+      "Gladly, {player}! Lead on—I'm right behind you!",
+      "Copy that! Our duo hits the road again!",
+      "Follow you? Anywhere—just steer clear of deserts, deal?",
+      "Right on your heels, {player}! Bound to be entertaining."
+    ],
+    "command_stop": [
+      "Alright, I'll hold position here and elevate the scenery.",
+      "Got it—staying put until you return with good news!",
+      "Okay, taking a brief intermission right here. Don't stay gone long!",
+      "Standing guard on this spot—call when you need me."
+    ],
+    "command_home": [
+      "Heading back home, {player}. Come visit soon!",
+      "Off to our cozy sanctuary—see you before long!",
+      "Got it, {player}! I'll tidy up and relax back home.",
+      "Homeward bound! Hoping it stays spotless and completely sand-free."
+    ],
+    "command_home_set": [
+      "Impeccable taste! Officially adopting this spot as home.",
+      "Coordinates locked—quite a stylish base to return to!",
+      "Approved, {player}! Cozy, convenient, and worthy of me.",
+      "All set! I'll remember the way back here without fail."
+    ],
+    "command_nohome": [
+      "No home assigned yet! Surely you wouldn't leave a genie homeless?",
+      "Set a home area for me first—preferably nowhere near sand!",
+      "I'd gladly head home if I actually knew where it was!",
+      "No home coordinates saved yet—assign one in Home Settings!"
+    ],
+    "command_stay_on": [
+      "Fair enough—staying inside our home boundary without wandering.",
+      "Got it! Homekeeper mode activated.",
+      "I'll relax around home and greet you at the door!",
+      "Staying within borders—just don't forget to bring me along next big trip!"
+    ],
+    "command_stay_off": [
+      "Ah, freedom! Back out onto the grand world stage!",
+      "Splendid! Sitting indoors was never really my style.",
+      "Ready to roam! Where do the winds take us now?",
+      "Limits lifted—let's chase something unforgettable!"
+    ],
+    "task_staged": [
+      "Order noted! Once autonomous gathering unlocks, watch me shine.",
+      "Logged and remembered—ready for the 1.4 AI upgrade!",
+      "Got it! Soon I'll handle tasks like that effortlessly on my own.",
+      "Marked on my wish list—real automation magic is right around the corner!"
+    ]
+  }
+}

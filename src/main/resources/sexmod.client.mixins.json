@@ -6,11 +6,15 @@
     "AnimationProcessorMixin",
     "BakedAnimationsAdapterMixin",
     "CameraMixin",
+    "EditBoxAccessor",
     "EntityRenderDispatcherMixin",
+    "GameRendererMixin",
+    "GuiRendererMixin",
     "ItemInHandRendererMixin",
     "KeyboardInputMixin",
     "MinecraftMixin",
-    "MolangQueriesMixin"
+    "MolangQueriesMixin",
+    "PictureInPictureRendererAccessor"
   ],
   "injectors": {
     "defaultRequire": 1
