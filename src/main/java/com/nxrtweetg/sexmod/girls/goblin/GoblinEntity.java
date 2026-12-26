@@ -43,8 +43,8 @@ public final class GoblinEntity extends SceneGirlEntity {
       "paizuri_slow", "paizuri_slow2", "paizuri_start", "pick_up_1person", "pick_up_3person", "running", "shoulder_idle",
       "sit", "stand_up", "throw_1person", "throw_3person", "thrown", "walk"
    );
-   private static final GirlAnimationSet ANIMATIONS = new GirlAnimationSet("goblin", OWN_ANIMATIONS);
-   private static final GirlSoundSet SOUNDS = new GirlSoundSet("goblin", Map.of(), Map.of(), false);
+   public static final GirlAnimationSet ANIMATIONS = new GirlAnimationSet("goblin", OWN_ANIMATIONS);
+   public static final GirlSoundSet SOUNDS = new GirlSoundSet("goblin", Map.of(), Map.of(), false);
 
    public GoblinEntity(EntityType<? extends GoblinEntity> entityType, Level world) {
       super(entityType, world, "Goblin");

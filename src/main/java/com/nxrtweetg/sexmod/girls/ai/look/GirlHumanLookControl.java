@@ -12,13 +12,17 @@ import net.minecraft.world.phys.Vec3;
  * instead of vanilla's constant-speed linear snapping.
  */
 public final class GirlHumanLookControl extends LookControl {
+   // Rig-safe vertical head pitch limits so companion hair/neck geometry never clips or looks extreme
+   public static final float MAX_PITCH_UP_DEG = 12.0F;   // negative xRot looks up
+   public static final float MAX_PITCH_DOWN_DEG = 10.0F; // positive xRot looks down
+
    private final GirlEntity girl;
    private float smoothYaw;
    private float smoothPitch;
    private float yawVelocity;
    private float pitchVelocity;
-   private float desiredSmoothTicks = 4.2F;
-   private float maxTickStep = 18.0F;
+   private float desiredSmoothTicks = 6.0F;
+   private float maxTickStep = 8.5F;
    private boolean initialized;
    private boolean allowMicroDrift = true;
 
@@ -35,8 +39,8 @@ public final class GirlHumanLookControl extends LookControl {
       this.wantedX = x;
       this.wantedY = y;
       this.wantedZ = z;
-      this.desiredSmoothTicks = Mth.clamp(smoothTicks, 1.5F, 12.0F);
-      this.maxTickStep = Mth.clamp(maxStepDeg, 4.0F, 36.0F);
+      this.desiredSmoothTicks = Math.clamp(smoothTicks, 2.0F, 14.0F);
+      this.maxTickStep = Math.clamp(maxStepDeg, 3.0F, 24.0F);
       this.allowMicroDrift = microDrift;
       this.lookAtCooldown = 4;
       this.yMaxRotSpeed = this.maxTickStep;
@@ -45,12 +49,12 @@ public final class GirlHumanLookControl extends LookControl {
 
    @Override
    public void setLookAt(Entity entity, float maxYawSpeed, float maxPitchSpeed) {
-      this.setHumanGaze(entity.getX(), entity.getEyeY(), entity.getZ(), 3.2F, Math.max(10.0F, maxYawSpeed), false);
+      this.setHumanGaze(entity.getX(), entity.getEyeY(), entity.getZ(), 5.2F, Math.clamp(maxYawSpeed, 4.0F, 10.0F), false);
    }
 
    @Override
    public void setLookAt(double x, double y, double z, float maxYawSpeed, float maxPitchSpeed) {
-      this.setHumanGaze(x, y, z, 3.2F, Math.max(10.0F, maxYawSpeed), false);
+      this.setHumanGaze(x, y, z, 5.2F, Math.clamp(maxYawSpeed, 4.0F, 10.0F), false);
    }
 
    @Override
@@ -86,18 +90,18 @@ public final class GirlHumanLookControl extends LookControl {
 
       if (this.allowMicroDrift && this.lookAtCooldown > 0) {
          double t = this.girl.tickCount + (this.girl.getId() * 17);
-         targetYaw += (float)(Math.sin(t * 0.055) * 0.65 + Math.sin(t * 0.023) * 0.35);
-         targetPitch += (float)(Math.cos(t * 0.047) * 0.45);
+         targetYaw += (float)(Math.sin(t * 0.045) * 0.45 + Math.sin(t * 0.019) * 0.25);
+         targetPitch += (float)(Math.cos(t * 0.038) * 0.30);
       }
 
-      targetPitch = Mth.clamp(targetPitch, -72.0F, 72.0F);
+      targetPitch = Math.clamp(targetPitch, -MAX_PITCH_UP_DEG, MAX_PITCH_DOWN_DEG);
 
       StepResult yawStep = smoothDampAngle(this.smoothYaw, targetYaw, this.yawVelocity, this.desiredSmoothTicks, this.maxTickStep);
-      StepResult pitchStep = smoothDampLinear(this.smoothPitch, targetPitch, this.pitchVelocity, this.desiredSmoothTicks, this.maxTickStep);
+      StepResult pitchStep = smoothDampLinear(this.smoothPitch, targetPitch, this.pitchVelocity, this.desiredSmoothTicks, this.maxTickStep * 0.65F);
 
       this.smoothYaw = Mth.wrapDegrees(yawStep.value);
       this.yawVelocity = yawStep.velocity;
-      this.smoothPitch = Mth.clamp(pitchStep.value, -75.0F, 75.0F);
+      this.smoothPitch = Math.clamp(pitchStep.value, -MAX_PITCH_UP_DEG, MAX_PITCH_DOWN_DEG);
       this.pitchVelocity = pitchStep.velocity;
 
       this.mob.yHeadRot = this.smoothYaw;
@@ -106,7 +110,7 @@ public final class GirlHumanLookControl extends LookControl {
 
    public void syncFromEntity() {
       this.smoothYaw = Mth.wrapDegrees(this.mob.yHeadRot);
-      this.smoothPitch = Mth.clamp(this.mob.getXRot(), -75.0F, 75.0F);
+      this.smoothPitch = Math.clamp(this.mob.getXRot(), -MAX_PITCH_UP_DEG, MAX_PITCH_DOWN_DEG);
       this.yawVelocity = 0.0F;
       this.pitchVelocity = 0.0F;
       this.initialized = true;
@@ -125,7 +129,7 @@ public final class GirlHumanLookControl extends LookControl {
 
       float change = current - target;
       float maxChange = maxStep * Math.max(1.2F, smoothTime * 0.85F);
-      change = Mth.clamp(change, -maxChange, maxChange);
+      change = Math.clamp(change, -maxChange, maxChange);
 
       float adjustedTarget = current - change;
       float temp = currentVelocity + omega * change;

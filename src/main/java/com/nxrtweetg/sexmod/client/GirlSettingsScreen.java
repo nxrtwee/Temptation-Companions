@@ -1,36 +1,54 @@
 package com.nxrtweetg.sexmod.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
+import com.nxrtweetg.sexmod.client.ui.font.UiFontWeight;
+import com.nxrtweetg.sexmod.client.ui.render.Ui2D;
+import com.nxrtweetg.sexmod.client.ui.render.UiTheme;
+import com.nxrtweetg.sexmod.client.ui.widget.UiGlassWidgets;
+import com.nxrtweetg.sexmod.client.ui.widget.UiIcons;
 import com.nxrtweetg.sexmod.config.SexmodConfig;
 import com.nxrtweetg.sexmod.girls.SceneGirlEntity;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.language.I18n;
-import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.network.chat.Component;
 
+/**
+ * Temptation Companions settings overlay (keybind Z) rendered with the shared Ui2D frosted-glass
+ * engine and Inter SDF font. Supports responsive auto-fit scaling and preserves all mod settings.
+ */
 @Environment(EnvType.CLIENT)
 public final class GirlSettingsScreen extends Screen {
-   private static final int PANEL_WIDTH = 340;
-   private static final int PANEL_HEIGHT = 328;
-   private static final int PADDING = 10;
-   private static final int ROW_HEIGHT = 18;
+   private static final float PANEL_W = 336.0F;
+   private static final float PANEL_H = 332.0F;
+   private static final float PAD = 13.0F;
+   private static final float ROW_H = 19.0F;
+   private static final float CHIP_W = 28.0F;
+   private static final float CHIP_GAP = 3.0F;
 
    private int selectedCharacterIndex = 0;
+   private float openAnim = 0.0F;
+   private float uiScale = 1.0F;
+   private float originX = 0.0F;
+   private float originY = 0.0F;
+
+   private final List<HitRect> hits = new ArrayList<>();
+   private float closeCx, closeCy, closeR = 9.5F;
 
    public GirlSettingsScreen() {
-      super(Component.literal("SexMod Settings"));
+      super(Component.literal("Settings"));
    }
 
    @Override
    protected void init() {
       this.clearWidgets();
-
       if (this.minecraft != null && this.minecraft.player != null) {
          Optional<SceneGirlEntity> owned = GirlSceneHud.findOwnedGirl(this.minecraft.player);
          if (owned.isPresent()) {
@@ -41,187 +59,212 @@ public final class GirlSettingsScreen extends Screen {
             }
          }
       }
+   }
 
-      int panelLeft = Math.max(16, (this.width - PANEL_WIDTH) / 2);
-      int panelTop = Math.max(6, (this.height - PANEL_HEIGHT) / 2);
-      int y = panelTop + 24;
+   @Override
+   public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float partialTick) {}
+   @Override
+   public void renderTransparentBackground(GuiGraphics context) {
+   }
 
-      int halfW = (PANEL_WIDTH - PADDING * 2 - 6) / 2;
+   @Override
+   public void render(GuiGraphics ctx, int mouseX, int mouseY, float partialTick) {
+      float delta = net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaTicks();
+      this.openAnim = Math.min(1.0F, this.openAnim + delta / 5.0F);
+      float ease = 1.0F - (float)Math.pow(1.0F - this.openAnim, 3.0);
 
-      // 1. Scene blackout toggle & Shading toggle (side by side)
-      Button fadeBtn = Button.builder(
-         Component.literal(I18n.get("settings.sexmod.blackout", SexmodConfig.isSceneFadeEnabled() ? "ON" : "OFF")),
-         b -> {
-            SexmodConfig.setSceneFadeEnabled(!SexmodConfig.isSceneFadeEnabled());
-            b.setMessage(Component.literal(I18n.get("settings.sexmod.blackout", SexmodConfig.isSceneFadeEnabled() ? "ON" : "OFF")));
-         }
-      ).bounds(panelLeft + PADDING, y, halfW, ROW_HEIGHT).build();
-      this.addRenderableWidget(fadeBtn);
+      int dimAlpha = Math.round(ease * 68.0F);
+      ctx.fill(0, 0, this.width, this.height, (dimAlpha << 24) | 0x0A0612);
 
-      Button shadingBtn = Button.builder(
-         Component.literal(I18n.get("settings.sexmod.shading", SexmodConfig.isFlatLitRenderingEnabled() ? I18n.get("settings.sexmod.shading.flat") : I18n.get("settings.sexmod.shading.shader_safe"))),
-         b -> {
-            SexmodConfig.setFlatLitRenderingEnabled(!SexmodConfig.isFlatLitRenderingEnabled());
-            b.setMessage(Component.literal(I18n.get("settings.sexmod.shading", SexmodConfig.isFlatLitRenderingEnabled() ? I18n.get("settings.sexmod.shading.flat") : I18n.get("settings.sexmod.shading.shader_safe"))));
-         }
-      ).bounds(panelLeft + PADDING + halfW + 6, y, halfW, ROW_HEIGHT).build();
-      this.addRenderableWidget(shadingBtn);
-      y += 21;
+      this.uiScale = Math.clamp(Math.min((this.width - 18.0F) / PANEL_W, (this.height - 14.0F) / PANEL_H), 0.58F, 1.0F);
+      this.originX = this.width * 0.5F;
+      this.originY = this.height * 0.5F;
+      float dmx = (float)((mouseX - this.originX) / this.uiScale);
+      float dmy = (float)((mouseY - this.originY) / this.uiScale);
 
-      // 2. Fade Duration row
-      int nudgeBtnW = 30;
-      int nudgeTotalW = (nudgeBtnW + 2) * 3 + nudgeBtnW;
-      int nudgeStartX = panelLeft + PANEL_WIDTH - PADDING - nudgeTotalW;
+      ctx.pose().pushMatrix();
+      ctx.pose().translate(this.originX, this.originY);
+      ctx.pose().scale(this.uiScale, this.uiScale);
 
-      this.addIntNudgeButtons(nudgeStartX, y, nudgeBtnW,
-         SexmodConfig::getFadeDurationTicks,
-         SexmodConfig::setFadeDurationTicks,
-         1, 2
+      float x = -PANEL_W * 0.5F;
+      float y = -PANEL_H * 0.5F + (1.0F - ease) * 10.0F;
+      float innerW = PANEL_W - PAD * 2.0F;
+      float halfW = (innerW - 6.0F) * 0.5F;
+
+      Ui2D.glassCard(
+         ctx, x, y, PANEL_W, PANEL_H, UiTheme.RADIUS_PANEL,
+         UiTheme.withAlpha(UiTheme.GLASS_BG_DARK_TOP, ease),
+         UiTheme.withAlpha(UiTheme.GLASS_BG_DARK_BOTTOM, ease),
+         UiTheme.withAlpha(UiTheme.BORDER_PINK, ease),
+         UiTheme.withAlpha(UiTheme.BORDER_VIOLET, ease),
+         UiTheme.withAlpha(UiTheme.GLOW_VIOLET, ease * 0.72F),
+         10.0F, 1.2F
       );
-      y += 21;
 
-      // 3. Fade Early Start row
-      this.addIntNudgeButtons(nudgeStartX, y, nudgeBtnW,
-         SexmodConfig::getFadeLeadTicks,
-         SexmodConfig::setFadeLeadTicks,
-         1, 2
-      );
-      y += 22;
+      this.hits.clear();
+      float curY = y + 11.0F;
 
-      // 4. All scenes toggle
-      Button allScenesBtn = Button.builder(
-         Component.literal(I18n.get("settings.sexmod.all_scenes", SexmodConfig.isAllScenesEnabled() ? "ON" : "OFF")),
-         b -> {
-            SexmodConfig.setAllScenesEnabled(!SexmodConfig.isAllScenesEnabled());
-            b.setMessage(Component.literal(I18n.get("settings.sexmod.all_scenes", SexmodConfig.isAllScenesEnabled() ? "ON" : "OFF")));
-         }
-      ).bounds(panelLeft + PADDING, y, PANEL_WIDTH - PADDING * 2, ROW_HEIGHT).build();
-      this.addRenderableWidget(allScenesBtn);
-      y += 20 + 22; // extra spacing for 2-line experimental notice
+      // Header
+      Ui2D.icon(ctx, UiIcons.GEAR, x + PAD, curY + 0.5F, 11.5F, 11.5F, UiTheme.withAlpha(UiTheme.ACCENT_PINK, ease));
+      Ui2D.text(ctx, UiFontWeight.BOLD, I18n.get("settings.sexmod.title"),
+         x + PAD + 16.0F, curY, 10.5F, UiTheme.withAlpha(UiTheme.TEXT_PRIMARY, ease), true);
 
-      // 5. Character Selector row
-      int btnW = 28;
-      int charDisplayW = PANEL_WIDTH - PADDING * 2 - btnW * 2 - 8;
-      Button prevCharBtn = Button.builder(Component.literal("<"), b -> {
-         this.selectedCharacterIndex = Math.floorMod(this.selectedCharacterIndex - 1, SexmodConfig.ALL_CHARACTERS.size());
-         this.rebuildWidgets();
-      }).bounds(panelLeft + PADDING, y, btnW, ROW_HEIGHT).build();
-      this.addRenderableWidget(prevCharBtn);
+      this.closeCx = x + PANEL_W - PAD - 8.5F;
+      this.closeCy = curY + 6.0F;
+      UiGlassWidgets.iconCircleButton(ctx, this.closeCx, this.closeCy, 9.0F, UiIcons.CLOSE, true, ease, dmx, dmy);
+      curY += 22.0F;
 
-      Button charNameBtn = Button.builder(Component.literal(this.currentCharDisplayName()), b -> {
-         this.selectedCharacterIndex = Math.floorMod(this.selectedCharacterIndex + 1, SexmodConfig.ALL_CHARACTERS.size());
-         this.rebuildWidgets();
-      }).bounds(panelLeft + PADDING + btnW + 4, y, charDisplayW, ROW_HEIGHT).build();
-      this.addRenderableWidget(charNameBtn);
+      // Toggles: Blackout & Shading
+      boolean fadeOn = SexmodConfig.isSceneFadeEnabled();
+      UiGlassWidgets.togglePill(ctx, x + PAD, curY, halfW, ROW_H,
+         I18n.get("settings.sexmod.blackout", fadeOn ? "ON" : "OFF"), fadeOn, ease, dmx, dmy);
+      this.hits.add(new HitRect(x + PAD, curY, halfW, ROW_H, () -> SexmodConfig.setSceneFadeEnabled(!SexmodConfig.isSceneFadeEnabled())));
 
-      Button nextCharBtn = Button.builder(Component.literal(">"), b -> {
-         this.selectedCharacterIndex = Math.floorMod(this.selectedCharacterIndex + 1, SexmodConfig.ALL_CHARACTERS.size());
-         this.rebuildWidgets();
-      }).bounds(panelLeft + PADDING + btnW + 4 + charDisplayW + 4, y, btnW, ROW_HEIGHT).build();
-      this.addRenderableWidget(nextCharBtn);
-      y += 22;
+      boolean flatLit = SexmodConfig.isFlatLitRenderingEnabled();
+      String shadingText = I18n.get("settings.sexmod.shading",
+         flatLit ? I18n.get("settings.sexmod.shading.flat") : I18n.get("settings.sexmod.shading.shader_safe"));
+      UiGlassWidgets.togglePill(ctx, x + PAD + halfW + 6.0F, curY, halfW, ROW_H, shadingText, flatLit, ease, dmx, dmy);
+      this.hits.add(new HitRect(x + PAD + halfW + 6.0F, curY, halfW, ROW_H,
+         () -> SexmodConfig.setFlatLitRenderingEnabled(!SexmodConfig.isFlatLitRenderingEnabled())));
+      curY += ROW_H + 5.0F;
 
-      // 6. Breasts Scale Controls
+      // Fade duration & early start nudge rows
+      int duration = SexmodConfig.getFadeDurationTicks();
+      int lead = SexmodConfig.getFadeLeadTicks();
+      this.drawIntNudgeRow(ctx, x + PAD, curY, innerW,
+         I18n.get("settings.sexmod.fade_duration", duration, duration / 20.0F),
+         SexmodConfig::getFadeDurationTicks, SexmodConfig::setFadeDurationTicks, 1, 2, ease, dmx, dmy);
+      curY += ROW_H + 4.0F;
+
+      this.drawIntNudgeRow(ctx, x + PAD, curY, innerW,
+         I18n.get("settings.sexmod.fade_lead", lead, lead / 20.0F),
+         SexmodConfig::getFadeLeadTicks, SexmodConfig::setFadeLeadTicks, 1, 2, ease, dmx, dmy);
+      curY += ROW_H + 6.0F;
+
+      // All scenes toggle + compact note
+      boolean allScenes = SexmodConfig.isAllScenesEnabled();
+      UiGlassWidgets.togglePill(ctx, x + PAD, curY, innerW, ROW_H,
+         I18n.get("settings.sexmod.all_scenes", allScenes ? "ON" : "OFF"), allScenes, ease, dmx, dmy);
+      this.hits.add(new HitRect(x + PAD, curY, innerW, ROW_H, () -> SexmodConfig.setAllScenesEnabled(!SexmodConfig.isAllScenesEnabled())));
+      curY += ROW_H + 4.0F;
+
+      Ui2D.text(ctx, UiFontWeight.REGULAR, I18n.get("settings.sexmod.all_scenes_note1"),
+         x + PAD + 2.0F, curY, 6.4F, UiTheme.withAlpha(UiTheme.STATUS_WARN, ease * 0.92F), false);
+      curY += 8.5F;
+      Ui2D.text(ctx, UiFontWeight.REGULAR, I18n.get("settings.sexmod.all_scenes_note2"),
+         x + PAD + 2.0F, curY, 6.4F, UiTheme.withAlpha(UiTheme.STATUS_WARN, ease * 0.92F), false);
+      curY += 12.0F;
+
+      // Character scale section
+      UiGlassWidgets.sectionHeader(ctx, x + PAD, curY, innerW, this.currentCharDisplayName(), ease);
+      curY += 14.0F;
+
+      float arrowW = 24.0F;
+      float nameW = innerW - arrowW * 2.0F - 8.0F;
+      UiGlassWidgets.miniChip(ctx, x + PAD, curY, arrowW, ROW_H, "<", true, ease, dmx, dmy);
+      this.hits.add(new HitRect(x + PAD, curY, arrowW, ROW_H,
+         () -> this.selectedCharacterIndex = Math.floorMod(this.selectedCharacterIndex - 1, SexmodConfig.ALL_CHARACTERS.size())));
+
+      UiGlassWidgets.pillButton(ctx, x + PAD + arrowW + 4.0F, curY, nameW, ROW_H,
+         this.currentCharDisplayName(), false, true, ease, dmx, dmy);
+      this.hits.add(new HitRect(x + PAD + arrowW + 4.0F, curY, nameW, ROW_H,
+         () -> this.selectedCharacterIndex = Math.floorMod(this.selectedCharacterIndex + 1, SexmodConfig.ALL_CHARACTERS.size())));
+
+      float nextX = x + PAD + arrowW + 4.0F + nameW + 4.0F;
+      UiGlassWidgets.miniChip(ctx, nextX, curY, arrowW, ROW_H, ">", true, ease, dmx, dmy);
+      this.hits.add(new HitRect(nextX, curY, arrowW, ROW_H,
+         () -> this.selectedCharacterIndex = Math.floorMod(this.selectedCharacterIndex + 1, SexmodConfig.ALL_CHARACTERS.size())));
+      curY += ROW_H + 5.0F;
+
       String charId = this.currentCharId();
-      this.addFloatNudgeButtons(nudgeStartX, y, nudgeBtnW,
-         () -> SexmodConfig.getBreastScale(charId),
-         val -> SexmodConfig.setBreastScale(charId, val)
-      );
-      y += 21;
+      this.drawFloatNudgeRow(ctx, x + PAD, curY, innerW,
+         I18n.get("settings.sexmod.breasts", SexmodConfig.getBreastScale(charId)),
+         () -> SexmodConfig.getBreastScale(charId), val -> SexmodConfig.setBreastScale(charId, val), ease, dmx, dmy);
+      curY += ROW_H + 4.0F;
 
-      // 7. Booty Scale Controls
-      this.addFloatNudgeButtons(nudgeStartX, y, nudgeBtnW,
-         () -> SexmodConfig.getBootyScale(charId),
-         val -> SexmodConfig.setBootyScale(charId, val)
-      );
-      y += 21;
+      this.drawFloatNudgeRow(ctx, x + PAD, curY, innerW,
+         I18n.get("settings.sexmod.booty", SexmodConfig.getBootyScale(charId)),
+         () -> SexmodConfig.getBootyScale(charId), val -> SexmodConfig.setBootyScale(charId, val), ease, dmx, dmy);
+      curY += ROW_H + 4.0F;
 
-      // 8. Overall Size Controls
-      this.addFloatNudgeButtons(nudgeStartX, y, nudgeBtnW,
-         () -> SexmodConfig.getGirlScale(charId),
-         val -> SexmodConfig.setGirlScale(charId, val)
-      );
-      y += 23;
+      this.drawFloatNudgeRow(ctx, x + PAD, curY, innerW,
+         I18n.get("settings.sexmod.size", SexmodConfig.getGirlScale(charId)),
+         () -> SexmodConfig.getGirlScale(charId), val -> SexmodConfig.setGirlScale(charId, val), ease, dmx, dmy);
+      curY += ROW_H + 7.0F;
 
-      // 9. Reset buttons
-      Button resetCharBtn = Button.builder(Component.literal(I18n.get("settings.sexmod.reset_char")), b -> {
-         SexmodConfig.resetCharacter(charId);
-         this.rebuildWidgets();
-      }).bounds(panelLeft + PADDING, y, halfW, ROW_HEIGHT).build();
-      this.addRenderableWidget(resetCharBtn);
+      // Reset char / Reset all
+      UiGlassWidgets.pillButton(ctx, x + PAD, curY, halfW, ROW_H, I18n.get("settings.sexmod.reset_char"), false, true, ease, dmx, dmy);
+      this.hits.add(new HitRect(x + PAD, curY, halfW, ROW_H, () -> SexmodConfig.resetCharacter(charId)));
 
-      Button resetAllBtn = Button.builder(Component.literal(I18n.get("settings.sexmod.reset_all")), b -> {
-         SexmodConfig.resetAll();
-         this.rebuildWidgets();
-      }).bounds(panelLeft + PADDING + halfW + 6, y, halfW, ROW_HEIGHT).build();
-      this.addRenderableWidget(resetAllBtn);
-      y += 22;
+      UiGlassWidgets.pillButton(ctx, x + PAD + halfW + 6.0F, curY, halfW, ROW_H, I18n.get("settings.sexmod.reset_all"), false, true, ease, dmx, dmy);
+      this.hits.add(new HitRect(x + PAD + halfW + 6.0F, curY, halfW, ROW_H, SexmodConfig::resetAll));
+      curY += ROW_H + 5.0F;
 
-      // 9.1 Home settings button
-      Button homeSettingsBtn = Button.builder(Component.literal(I18n.get("gui.sexmod.home.title")), b -> {
+      // Home Settings & Resource-Pack Importer side by side
+      UiGlassWidgets.pillButton(ctx, x + PAD, curY, halfW, ROW_H, I18n.get("gui.sexmod.home.title"), false, true, ease, dmx, dmy);
+      this.hits.add(new HitRect(x + PAD, curY, halfW, ROW_H, () -> {
          if (this.minecraft != null) {
             this.minecraft.setScreen(new GirlHomeSettingsScreen(null, this));
          }
-      }).bounds(panelLeft + PADDING, y, PANEL_WIDTH - PADDING * 2, ROW_HEIGHT).build();
-      this.addRenderableWidget(homeSettingsBtn);
-      y += 21;
+      }));
+      UiGlassWidgets.pillButton(ctx, x + PAD + halfW + 6.0F, curY, halfW, ROW_H, I18n.get("settings.sexmod.import_packs"), false, true, ease, dmx, dmy);
+      this.hits.add(new HitRect(x + PAD + halfW + 6.0F, curY, halfW, ROW_H, () -> {
+         if (this.minecraft != null) {
+            this.minecraft.setScreen(new com.nxrtweetg.sexmod.client.packs.ResourcePackImportScreen(this));
+         }
+      }));
+      curY += ROW_H + 5.0F;
 
-      // 10. Close button
-      Button closeBtn = Button.builder(Component.literal(I18n.get("settings.sexmod.done")), b -> this.onClose())
-         .bounds(panelLeft + PADDING, y, PANEL_WIDTH - PADDING * 2, ROW_HEIGHT).build();
-      this.addRenderableWidget(closeBtn);
+      UiGlassWidgets.pillButton(ctx, x + PAD, curY, innerW, 20.0F, I18n.get("settings.sexmod.done"), true, true, ease, dmx, dmy);
+      this.hits.add(new HitRect(x + PAD, curY, innerW, 20.0F, this::onClose));
+
+      ctx.pose().popMatrix();
    }
 
-   private void addIntNudgeButtons(int startX, int y, int width, java.util.function.Supplier<Integer> getter, java.util.function.Consumer<Integer> setter, int step1, int step2) {
-      Button m2 = Button.builder(Component.literal("-" + step2), b -> {
-         setter.accept(getter.get() - step2);
-         this.rebuildWidgets();
-      }).bounds(startX, y, width, ROW_HEIGHT).build();
-      this.addRenderableWidget(m2);
+   private void drawIntNudgeRow(
+      GuiGraphics ctx, float x, float y, float w, String label,
+      Supplier<Integer> getter, Consumer<Integer> setter, int s1, int s2,
+      float alpha, float dmx, float dmy
+   ) {
+      float chipBlockW = CHIP_W * 4.0F + CHIP_GAP * 3.0F;
+      float startX = x + w - chipBlockW;
+      Ui2D.roundedRect(ctx, x, y, w, ROW_H, 5.5F, UiTheme.withAlpha(0x521C1528, alpha));
+      Ui2D.roundedBorder(ctx, x, y, w, ROW_H, 5.5F, 0.65F, UiTheme.withAlpha(0x30C49AFF, alpha));
+      String fit = Ui2D.ellipsis(UiFontWeight.MEDIUM, label, 7.2F, startX - x - 12.0F);
+      Ui2D.text(ctx, UiFontWeight.MEDIUM, fit, x + 7.0F, y + (ROW_H - 7.2F) * 0.5F - 0.5F,
+         7.2F, UiTheme.withAlpha(UiTheme.TEXT_PRIMARY, alpha), false);
 
-      Button m1 = Button.builder(Component.literal("-" + step1), b -> {
-         setter.accept(getter.get() - step1);
-         this.rebuildWidgets();
-      }).bounds(startX + width + 2, y, width, ROW_HEIGHT).build();
-      this.addRenderableWidget(m1);
-
-      Button p1 = Button.builder(Component.literal("+" + step1), b -> {
-         setter.accept(getter.get() + step1);
-         this.rebuildWidgets();
-      }).bounds(startX + (width + 2) * 2, y, width, ROW_HEIGHT).build();
-      this.addRenderableWidget(p1);
-
-      Button p2 = Button.builder(Component.literal("+" + step2), b -> {
-         setter.accept(getter.get() + step2);
-         this.rebuildWidgets();
-      }).bounds(startX + (width + 2) * 3, y, width, ROW_HEIGHT).build();
-      this.addRenderableWidget(p2);
+      String[] labels = {"-" + s2, "-" + s1, "+" + s1, "+" + s2};
+      int[] deltas = {-s2, -s1, s1, s2};
+      for (int i = 0; i < 4; i++) {
+         float cx = startX + i * (CHIP_W + CHIP_GAP);
+         int d = deltas[i];
+         UiGlassWidgets.miniChip(ctx, cx, y + 1.5F, CHIP_W, ROW_H - 3.0F, labels[i], true, alpha, dmx, dmy);
+         this.hits.add(new HitRect(cx, y + 1.5F, CHIP_W, ROW_H - 3.0F, () -> setter.accept(getter.get() + d)));
+      }
    }
 
-   private void addFloatNudgeButtons(int startX, int y, int width, java.util.function.Supplier<Float> getter, java.util.function.Consumer<Float> setter) {
-      Button m10 = Button.builder(Component.literal("-0.1"), b -> {
-         setter.accept(getter.get() - 0.10F);
-         this.rebuildWidgets();
-      }).bounds(startX, y, width, ROW_HEIGHT).build();
-      this.addRenderableWidget(m10);
+   private void drawFloatNudgeRow(
+      GuiGraphics ctx, float x, float y, float w, String label,
+      Supplier<Float> getter, Consumer<Float> setter,
+      float alpha, float dmx, float dmy
+   ) {
+      float chipBlockW = CHIP_W * 4.0F + CHIP_GAP * 3.0F;
+      float startX = x + w - chipBlockW;
+      Ui2D.roundedRect(ctx, x, y, w, ROW_H, 5.5F, UiTheme.withAlpha(0x521C1528, alpha));
+      Ui2D.roundedBorder(ctx, x, y, w, ROW_H, 5.5F, 0.65F, UiTheme.withAlpha(0x30C49AFF, alpha));
+      String fit = Ui2D.ellipsis(UiFontWeight.MEDIUM, label, 7.2F, startX - x - 12.0F);
+      Ui2D.text(ctx, UiFontWeight.MEDIUM, fit, x + 7.0F, y + (ROW_H - 7.2F) * 0.5F - 0.5F,
+         7.2F, UiTheme.withAlpha(UiTheme.TEXT_PRIMARY, alpha), false);
 
-      Button m05 = Button.builder(Component.literal("-0.05"), b -> {
-         setter.accept(getter.get() - 0.05F);
-         this.rebuildWidgets();
-      }).bounds(startX + width + 2, y, width, ROW_HEIGHT).build();
-      this.addRenderableWidget(m05);
-
-      Button p05 = Button.builder(Component.literal("+0.05"), b -> {
-         setter.accept(getter.get() + 0.05F);
-         this.rebuildWidgets();
-      }).bounds(startX + (width + 2) * 2, y, width, ROW_HEIGHT).build();
-      this.addRenderableWidget(p05);
-
-      Button p10 = Button.builder(Component.literal("+0.1"), b -> {
-         setter.accept(getter.get() + 0.10F);
-         this.rebuildWidgets();
-      }).bounds(startX + (width + 2) * 3, y, width, ROW_HEIGHT).build();
-      this.addRenderableWidget(p10);
+      String[] labels = {"-0.1", "-.05", "+.05", "+0.1"};
+      float[] deltas = {-0.10F, -0.05F, 0.05F, 0.10F};
+      for (int i = 0; i < 4; i++) {
+         float cx = startX + i * (CHIP_W + CHIP_GAP);
+         float d = deltas[i];
+         UiGlassWidgets.miniChip(ctx, cx, y + 1.5F, CHIP_W, ROW_H - 3.0F, labels[i], true, alpha, dmx, dmy);
+         this.hits.add(new HitRect(cx, y + 1.5F, CHIP_W, ROW_H - 3.0F, () -> setter.accept(getter.get() + d)));
+      }
    }
 
    private String currentCharId() {
@@ -235,46 +278,24 @@ public final class GirlSettingsScreen extends Screen {
    }
 
    @Override
-   public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
-      int panelLeft = Math.max(16, (this.width - PANEL_WIDTH) / 2);
-      int panelTop = Math.max(6, (this.height - PANEL_HEIGHT) / 2);
+   public boolean mouseClicked(double mouseX, double mouseY, int button) {
+      if (!(button == 0)) {
+         return super.mouseClicked(mouseX, mouseY, button);
+      }
+      double mx = (mouseX - this.originX) / this.uiScale;
+      double my = (mouseY - this.originY) / this.uiScale;
 
-      // Dark translucent background plate
-      context.fill(panelLeft, panelTop, panelLeft + PANEL_WIDTH, panelTop + PANEL_HEIGHT, 0xD810121A);
-      // Border outline
-      context.fill(panelLeft, panelTop, panelLeft + PANEL_WIDTH, panelTop + 1, 0xFF4A4E69);
-      context.fill(panelLeft, panelTop + PANEL_HEIGHT - 1, panelLeft + PANEL_WIDTH, panelTop + PANEL_HEIGHT, 0xFF4A4E69);
-      context.fill(panelLeft, panelTop, panelLeft + 1, panelTop + PANEL_HEIGHT, 0xFF4A4E69);
-      context.fill(panelLeft + PANEL_WIDTH - 1, panelTop, panelLeft + PANEL_WIDTH, panelTop + PANEL_HEIGHT, 0xFF4A4E69);
-
-      // Title
-      context.drawString(this.font, Component.literal(I18n.get("settings.sexmod.title")), panelLeft + PADDING, panelTop + 7, 0xFFE0E0E0);
-
-      // Fade duration and early start labels
-      int duration = SexmodConfig.getFadeDurationTicks();
-      int lead = SexmodConfig.getFadeLeadTicks();
-      String durStr = I18n.get("settings.sexmod.fade_duration", duration, duration / 20.0F);
-      String leadStr = I18n.get("settings.sexmod.fade_lead", lead, lead / 20.0F);
-      context.drawString(this.font, Component.literal(durStr), panelLeft + PADDING, panelTop + 66 + 5, 0xFFFFFFFF);
-      context.drawString(this.font, Component.literal(leadStr), panelLeft + PADDING, panelTop + 87 + 5, 0xFFFFFFFF);
-
-      // Notice for "All Scenes for All Girls"
-      String note1 = I18n.get("settings.sexmod.all_scenes_note1");
-      String note2 = I18n.get("settings.sexmod.all_scenes_note2");
-      context.drawString(this.font, Component.literal("§6" + note1), panelLeft + PADDING, panelTop + 129, 0xFFE0E0E0);
-      context.drawString(this.font, Component.literal("§6" + note2), panelLeft + PADDING, panelTop + 138, 0xFFE0E0E0);
-
-      // Labels for current scales
-      String charId = this.currentCharId();
-      float bScale = SexmodConfig.getBreastScale(charId);
-      float btScale = SexmodConfig.getBootyScale(charId);
-      float gScale = SexmodConfig.getGirlScale(charId);
-
-      context.drawString(this.font, Component.literal(I18n.get("settings.sexmod.breasts", bScale)), panelLeft + PADDING, panelTop + 173 + 5, 0xFFFFFFFF);
-      context.drawString(this.font, Component.literal(I18n.get("settings.sexmod.booty", btScale)), panelLeft + PADDING, panelTop + 194 + 5, 0xFFFFFFFF);
-      context.drawString(this.font, Component.literal(I18n.get("settings.sexmod.size", gScale)), panelLeft + PADDING, panelTop + 215 + 5, 0xFFFFFFFF);
-
-      super.render(context, mouseX, mouseY, delta);
+      if (UiGlassWidgets.circleHovered(mx, my, this.closeCx, this.closeCy, this.closeR)) {
+         this.onClose();
+         return true;
+      }
+      for (HitRect hit : this.hits) {
+         if (Ui2D.isHovered(mx, my, hit.x, hit.y, hit.w, hit.h)) {
+            hit.onClick.run();
+            return true;
+         }
+      }
+      return super.mouseClicked(mouseX, mouseY, button);
    }
 
    @Override
@@ -291,8 +312,10 @@ public final class GirlSettingsScreen extends Screen {
       return false;
    }
 
-   /** The screen draws its own panel; the 1.21.6+ menu blur sits in renderBackground. */
-   @Override
-   public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta) {
+   public boolean isInGameUi() {
+      return true;
+   }
+
+   private record HitRect(float x, float y, float w, float h, Runnable onClick) {
    }
 }

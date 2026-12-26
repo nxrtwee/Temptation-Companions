@@ -1,0 +1,247 @@
+{
+  "version": 1,
+  "character": "slime",
+  "lang": "en",
+  "categories": {
+    "sunset": [
+      "Ooh, look! The sunset is making me shimmer gold all over!",
+      "Sunsets are so pretty... I'd bounce all the way into those clouds if I could.",
+      "The air is cooling down already. Evening feels so gentle.",
+      "Everything looks warm and amber right now. What a sweet sky."
+    ],
+    "sunrise": [
+      "Boing! Morning light is here—hello, new day!",
+      "Ooh, morning dew! Everything looks so cool and shiny!",
+      "The eastern sky is glowing pink. Today feels full of surprises!",
+      "Fresh dawn air wakes me right up! Ready to bounce along?"
+    ],
+    "morning": [
+      "Good morning! I'm all rested and bouncy for today!",
+      "Everything feels crisp and sparkling before the sun gets high.",
+      "Love cool morning hours—so easy to travel right now!",
+      "Where are we hopping off to first today?"
+    ],
+    "noon": [
+      "Sun's straight overhead... getting a bit toasty out here!",
+      "Proper midday! Maybe we can find some cool shade soon?",
+      "Everything is super bright right now—no monsters hiding in the open.",
+      "Midday heat makes me miss a nice puddle, just a little."
+    ],
+    "night": [
+      "Whoa, look at all those stars! Moonlight makes me glow a tiny bit!",
+      "Night air feels nice and cool, though we should still watch our backs.",
+      "Stay near the torches, okay? Skeletons love sneaking around at night.",
+      "So quiet out here... just breeze and cricket sounds."
+    ],
+    "rain_start": [
+      "Yay, rain! Best weather in the whole world!",
+      "Plip-plop! Cool raindrops feel amazing!",
+      "Everything is getting shiny and wet—I feel super bouncy now!",
+      "The sky is sharing fresh water with us! Let's enjoy it!"
+    ],
+    "storm_start": [
+      "Eek! That thunder nearly made me splash everywhere!",
+      "I love the rain, really, but lightning is way too loud!",
+      "Let's duck under a roof until the storm calms down.",
+      "Stay alert—monsters can appear during thunderstorms even in daylight!"
+    ],
+    "clear_after_rain": [
+      "Rain stopped, and it left puddles behind! Double win!",
+      "Air smells so clean and fresh right after a shower.",
+      "Look at the droplets sparkling on every single leaf!",
+      "All rinsed off and happy! Where to next?"
+    ],
+    "biome_forest": [
+      "Ooh, cool shade under the leaves! Feels so nice here.",
+      "Smells like moss and fresh bark—very cozy!",
+      "No scorching sun under this canopy! I love forests.",
+      "Just keep an eye on the dark shadows between the trees."
+    ],
+    "biome_plains": [
+      "So much open room to bounce around!",
+      "Grass tickles when I hop through it—hehe!",
+      "You can spot everything coming from miles away out here.",
+      "Wide green fields make traveling feel effortless."
+    ],
+    "biome_desert": [
+      "Ugh, it's way too dry and hot out here... I'm starting to feel crispy!",
+      "Sand keeps sticking to me everywhere! Can we leave soon?",
+      "Not a single puddle in sight... how does anything survive here?",
+      "Watch out for cacti—they're spiky and I'm very squishy!"
+    ],
+    "biome_snow": [
+      "Brr! Snow is freezing—I'm getting thick and sluggish!",
+      "Snowflakes tickle when they land on me without melting right away.",
+      "Watch out for powder snow—don't let either of us sink in!",
+      "Looks pretty in white, though a warm fire sounds wonderful right now."
+    ],
+    "biome_mountain": [
+      "Whoa, we're way up high! The clouds look so close!",
+      "Careful on the ledges—I really don't want to bounce down a cliff.",
+      "Mountain air is crisp and cool, even if climbing wears me out.",
+      "Everything below looks like tiny toy blocks from up here!"
+    ],
+    "biome_jungle": [
+      "Ooh, humid and lush! This air feels wonderful!",
+      "So many huge leaves and vines—stick close so we don't get separated!",
+      "Listen! Think there are parrots chatting up in the treetops?",
+      "I could soak in this warm jungle mist all afternoon!"
+    ],
+    "biome_swamp": [
+      "Ohhh, a swamp! Now THIS is my kind of cozy weather!",
+      "Cool dark water, lily pads, and soft mud—pure bliss!",
+      "Squish-squish! Even wild slimes hang out around here sometimes!",
+      "Just steer clear of witches—everything else here is dreamy!"
+    ],
+    "biome_ocean": [
+      "The ocean! So much water—I almost melted from excitement!",
+      "Salty sea spray feels so refreshing!",
+      "Could watch these endless blue waves roll in all day.",
+      "Wonder what shiny things are resting down on the seafloor?"
+    ],
+    "biome_cherry": [
+      "Aww, pink petals floating everywhere! A few even stuck to me, hehe!",
+      "Smells like eternal spring in here—so dreamy!",
+      "Can we slow down for a moment? These trees are magical!",
+      "This might actually be the prettiest grove we've ever seen."
+    ],
+    "biome_nether": [
+      "Oh no, oh no... it's hotter than a furnace in here! I'm gonna evaporate!",
+      "Lava everywhere! Please don't walk too close to the edge!",
+      "Zero water, zero breeze... let's grab what we need and leave fast!",
+      "This dry heat is making me lose my bounce—stay close to me!"
+    ],
+    "village": [
+      "Ooh, a village! Cozy lights and neat little gardens!",
+      "Villagers look so busy walking around and tending crops.",
+      "Love stopping near a village well—nice and cool!",
+      "Feels much safer around friendly houses and paths."
+    ],
+    "structure_danger": [
+      "Ooh... I've got a bad feeling about that place ahead.",
+      "Slow down! Definitely looks like trouble waiting inside.",
+      "Could be traps or raiders—stay ready before we peek in!",
+      "Let's scout around the outside first instead of rushing."
+    ],
+    "cave_enter": [
+      "Ooh, cool underground air! Listen to that echo!",
+      "Dark and damp down here—at least there's zero sunburn!",
+      "Keep plenty of torches handy so we don't lose the way back.",
+      "Watch your step for sudden drops and lava pockets!"
+    ],
+    "cave_exit": [
+      "Sunlight! Nice to see open sky and grass again!",
+      "Caves were neat, yet fresh surface air feels way better!",
+      "Whew, made it back out! Time to shake off the cave dust.",
+      "Soft grass feels much nicer under me than jagged stone."
+    ],
+    "mountain_vista": [
+      "Whoa! Look at that view—we can see the whole world!",
+      "Forests, rivers, and clouds all spread out below us!",
+      "Takes my breath away... just please stay one step back from the drop!",
+      "Every bit of that climb was totally worth this view."
+    ],
+    "flowers": [
+      "Ooh, bright flowers! The pollen tickles a little, hehe!",
+      "Spotting a colorful meadow always cheers me right up.",
+      "Bees must love patches like this—smells so sweet!",
+      "Should we bring a few back to brighten up home?"
+    ],
+    "campfire": [
+      "Campfire crackles are so cozy... I'll just sit a polite distance back!",
+      "Warm embers feel lovely, as long as I don't bounce too close to the flames.",
+      "Soft firelight makes any camp feel safe and homey.",
+      "Love watching tiny sparks float up into the evening sky."
+    ],
+    "animals": [
+      "Aww, look at that cute critter! Hello, fluffy friend!",
+      "Hehe, it's tilting its head at me like I'm a bouncy green jelly!",
+      "Peaceful animals wandering by always make the world feel alive.",
+      "Let's not startle it—let it graze in peace."
+    ],
+    "hostile_spotted": [
+      "Eek! Hostile mob ahead!",
+      "Watch out, trouble's coming right at us!",
+      "I see one! Don't let it sneak around behind you!",
+      "Stay sharp—I've got your back as best I can!"
+    ],
+    "combat_victory": [
+      "Whew... we did it! Are you okay?",
+      "Yay! Barely even lost my shape that time!",
+      "All clear now—time to catch our breath.",
+      "Glad we're sticking together out here!"
+    ],
+    "low_hp": [
+      "Ow... that hurt! I'm barely holding my shape together...",
+      "Please cover me—I need a safe spot to patch up!",
+      "One more hit like that and I'll splash everywhere... let's back up!",
+      "Don't leave me behind, okay? I need a moment to heal."
+    ],
+    "hungry": [
+      "Something's rumbling inside me... oh! I'm getting hungry!",
+      "Running low on bounce energy—got any snacks handy?",
+      "Could really use a bite to eat before we walk much further!",
+      "Long trips burn through energy fast. Mind sharing some food?"
+    ],
+    "greeting": [
+      "Oh, {player}! Hi, hi! I missed you so much!",
+      "Boing! Glad you're back, {player}!",
+      "Hey there! It was way too quiet around here without you.",
+      "Yay, you're here! Ready for another adventure?"
+    ],
+    "idle_player": [
+      "Deep in thought, {player}? I'll just bob quietly beside you.",
+      "Taking a breather? Sounds nice—no rush at all.",
+      "Just say the word whenever you're ready to move, {player}!",
+      "Enjoying the breeze? I'm watching the clouds drift by too."
+    ],
+    "command_follow": [
+      "Boing-boing! Right behind you, {player}!",
+      "Got it! Staying close and keeping pace!",
+      "Yay, road trip! Lead the way!",
+      "Okay, {player}! I won't let you out of my sight."
+    ],
+    "command_stop": [
+      "Okay, I'll wait right here for you!",
+      "Got it—staying put like a good little droplet.",
+      "I won't wander off! Hurry back soon, okay?",
+      "Holding right here. Call me whenever you need me!"
+    ],
+    "command_home": [
+      "Okay, {player}, hopping back home! Visit soon!",
+      "Heading home now—nice and cool back there!",
+      "On my way to our cozy spot!",
+      "See you at home! I'll keep an eye on the place."
+    ],
+    "command_home_set": [
+      "Yay, is this our home now? I love it!",
+      "Memorized! I'll bounce straight back here from now on.",
+      "Such a comfy spot! Thanks, {player}!",
+      "Home coordinates saved—never getting lost now!"
+    ],
+    "command_nohome": [
+      "Oh no, I don't have a home yet...",
+      "Set a home spot for me first, and I'll hop right over!",
+      "Nowhere to bounce back to yet—pick a home area for me!",
+      "Show me where home is in the menu so I know where to go!"
+    ],
+    "command_stay_on": [
+      "Okay, staying inside our home area! Cozy mode on!",
+      "Got it—not a single hop outside the boundary.",
+      "I'll relax at home and keep watch till you visit!",
+      "Home stays comfy and safe—I'll stay right here."
+    ],
+    "command_stay_off": [
+      "Yay, free to bounce along with you again!",
+      "Finally back on the trail! Sitting still was getting tough.",
+      "Freedom! Where are we exploring next?",
+      "Missed splashing through puddles together—let's go!"
+    ],
+    "task_staged": [
+      "Noted! Once autonomous gathering unlocks, I'm jumping right on it!",
+      "Got it—keeping that order safe until 1.4 AI lands!",
+      "I'll remember that task! Can't wait to pitch in on my own.",
+      "Marked down in my bouncy little brain!"
+    ]
+  }
+}

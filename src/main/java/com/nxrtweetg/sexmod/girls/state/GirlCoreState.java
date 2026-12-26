@@ -23,6 +23,9 @@ public final class GirlCoreState {
    private UUID activePlayerId;
    /** Player she follows around, the original's "master" data parameter. */
    private UUID masterId;
+   /** Permanent owner binding (NEVER cleared by stopfollowme or gohome). */
+   private UUID ownerId;
+   private String ownerName = "";
    private BlockPos homePos;
    private boolean goingHome;
 
@@ -168,6 +171,26 @@ public final class GirlCoreState {
 
    public boolean hasMaster() {
       return this.masterId != null;
+   }
+
+   public UUID ownerId() {
+      return this.ownerId;
+   }
+
+   public void setOwnerId(UUID ownerId) {
+      this.ownerId = ownerId;
+   }
+
+   public String ownerName() {
+      return this.ownerName;
+   }
+
+   public void setOwnerName(String ownerName) {
+      this.ownerName = ownerName != null ? ownerName : "";
+   }
+
+   public boolean hasOwner() {
+      return this.ownerId != null;
    }
 
    public BlockPos homePos() {

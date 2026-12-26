@@ -20,9 +20,6 @@ public final class ModItems {
    public static final List<Item> ALL_ITEMS = new ArrayList<>();
 
    public static final Item ALLIES_LAMP = register("allies_lamp", AllieLampItem::new);
-   public static final Item GALATH_COIN = register("galath_coin", GalathCoinItem::new);
-   public static final Item DRAGON_STAFF = register("dragon_staff", DragonStaffItem::new);
-   public static final Item TRIBE_EGG = register("tribe_egg", TribeEggItem::new);
    public static final Item LASSO = register("lasso", LassoItem::new);
 
    public static final Item JENNY_SPAWN_EGG = register("jenny_spawn_egg", p -> new GirlSpawnEggItem(ModEntities.JENNY, p));

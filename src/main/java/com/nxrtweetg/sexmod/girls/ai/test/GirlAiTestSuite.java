@@ -22,7 +22,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * In-game test scenarios triggered via {@code /sexmod test <suite> [character]} for verifying
+ * In-game test scenarios triggered via {@code /tc test <suite> [character]} for verifying
  * obstacle pathfinding, bunny-hop/edge-jumps, crafting, smelting, cheap-block gathering,
  * hold-mining, and dropped-item reaction.
  */

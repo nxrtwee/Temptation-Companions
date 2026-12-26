@@ -177,6 +177,7 @@ public final class GirlEntityRenderer extends GeoEntityRenderer<SceneGirlEntity,
       float partialTick = partialTickObj != null ? partialTickObj : 1.0F;
       renderState.addGeckolibData(DataTickets.IS_MOVING, isDisplacing(animatable));
       renderState.addGeckolibData(GirlRenderData.CHARACTER, animatable.characterId());
+      renderState.addGeckolibData(GirlRenderData.CUSTOM_PACK_ID, animatable.customPackId());
       GirlSceneAction action = animatable.trackedActiveAction().orElse(null);
       if (action != null) {
          renderState.addGeckolibData(GirlRenderData.ACTIVE_ACTION, action);
@@ -312,6 +313,17 @@ public final class GirlEntityRenderer extends GeoEntityRenderer<SceneGirlEntity,
       double offset = entity.nameplateYOffset() + (facefuck ? FACEFUCK_NAMEPLATE_Y_OFFSET : 0.0);
       if (offset != 0.0 && renderState.nameTagAttachment != null) {
          renderState.nameTagAttachment = renderState.nameTagAttachment.add(0.0, offset, 0.0);
+      }
+      // Show owner nickname in quotes on nametag ONLY in LAN or multiplayer servers
+      if (renderState.nameTag != null
+         && com.nxrtweetg.sexmod.client.ui.widget.UiCompanionText.isMultiplayerSession()) {
+         String ownerName = entity.trackedOwnerName();
+         if (ownerName != null && !ownerName.isEmpty()) {
+            renderState.nameTag = renderState.nameTag.copy().append(
+               net.minecraft.network.chat.Component.literal(" \"" + ownerName + "\"")
+                  .withStyle(net.minecraft.ChatFormatting.GRAY)
+            );
+         }
       }
    }
 
@@ -449,10 +461,10 @@ public final class GirlEntityRenderer extends GeoEntityRenderer<SceneGirlEntity,
     */
    private static void applyHeadRotation(BakedGeoModel model, GirlGeoRenderState renderState, String character, GirlScenePhase phase) {
       if (phase == GirlScenePhase.IDLE || phase == GirlScenePhase.WALKING) {
-         float headPitch = (float) Math.toRadians(Mth.clamp(-renderState.xRot, -85.0F, 85.0F));
-         float headYaw = (float) Math.toRadians(Mth.clamp(-renderState.yRot, -85.0F, 85.0F));
-         bone(model, "head").ifPresent(bone -> {
-            bone.setRotX(bone.getRotX() + headPitch);
+         // Rig-safe head clamps: prevents extreme upward/downward tilt or over-twisted necks on all 13 models
+         float headPitch = (float) Math.toRadians(Math.clamp(-renderState.xRot, -10.5F, 12.5F));
+         float headYaw = (float) Math.toRadians(Math.clamp(-renderState.yRot, -48.0F, 48.0F));
+         bone(model, "head").ifPresent(bone -> {            bone.setRotX(bone.getRotX() + headPitch);
             bone.setRotY(bone.getRotY() + headYaw);
          });
          if ("hikari".equals(character) || "sora".equals(character)) {
