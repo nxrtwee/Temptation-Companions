@@ -1,5 +1,6 @@
 package com.nxrtweetg.sexmod.mixin.client;
 
+import com.nxrtweetg.sexmod.client.GirlPreviewCameraController;
 import com.nxrtweetg.sexmod.client.GirlSceneCameraState;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -20,10 +21,20 @@ public abstract class CameraMixin {
    @Shadow
    protected abstract void setPosition(Vec3 pos);
 
+   @Shadow
+   protected abstract void setRotation(float yaw, float pitch);
+
    @Inject(method = "setup", at = @At("TAIL"))
-   private void sexmod$applyFirstPersonSceneCamera(
+   private void sexmod$applyCustomCameras(
       Level level, Entity focused, boolean detached, boolean thirdPerson, float partialTick, CallbackInfo ci
    ) {
+      GirlPreviewCameraController.CameraPose preview = GirlPreviewCameraController.computeOrbitPose(partialTick);
+      if (preview != null) {
+         this.setPosition(preview.pos());
+         this.setRotation(preview.yaw(), preview.pitch());
+         return;
+      }
+
       if (!Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
          return;
       }

@@ -62,8 +62,8 @@ public final class BiaEntity extends SceneGirlEntity {
       "sadoh", "huh",
       "sigh", "breath"
    );
-   private static final GirlAnimationSet ANIMATIONS = new GirlAnimationSet("bia", OWN_ANIMATIONS);
-   private static final GirlSoundSet SOUNDS = new GirlSoundSet("bia", OWN_SOUNDS, SOUND_SUBSTITUTES);
+   public static final GirlAnimationSet ANIMATIONS = new GirlAnimationSet("bia", OWN_ANIMATIONS);
+   public static final GirlSoundSet SOUNDS = new GirlSoundSet("bia", OWN_SOUNDS, SOUND_SUBSTITUTES);
    /** The scene she was asked for at the end of the talk, played out once she has answered. */
    private GirlSceneAction pendingTalkAction;
 
@@ -309,7 +309,6 @@ public final class BiaEntity extends SceneGirlEntity {
 
       this.pendingTalkAction = null;
       this.beginCustomInteraction(player, actionId);
-      player.displayClientMessage(Component.literal("Started " + this.getName().getString() + " action: " + actionId), false);
       return true;
    }
 
