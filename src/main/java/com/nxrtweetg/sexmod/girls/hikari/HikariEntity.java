@@ -46,8 +46,8 @@ public final class HikariEntity extends SceneGirlEntity {
       "sigh", "breath"
    );
 
-   private static final GirlAnimationSet ANIMATIONS = new GirlAnimationSet("hikari", OWN_ANIMATIONS);
-   private static final GirlSoundSet SOUNDS = new GirlSoundSet("hikari", OWN_SOUNDS, SOUND_SUBSTITUTES, false);
+   public static final GirlAnimationSet ANIMATIONS = new GirlAnimationSet("hikari", OWN_ANIMATIONS);
+   public static final GirlSoundSet SOUNDS = new GirlSoundSet("hikari", OWN_SOUNDS, SOUND_SUBSTITUTES, false);
    private static final EnumSet<GirlSceneAction> SCENE_ACTIONS = EnumSet.of(GirlSceneAction.STRIP);
 
    public HikariEntity(EntityType<? extends HikariEntity> entityType, Level world) {

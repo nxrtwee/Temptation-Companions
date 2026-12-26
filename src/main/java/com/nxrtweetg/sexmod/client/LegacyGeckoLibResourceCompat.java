@@ -148,6 +148,7 @@ public final class LegacyGeckoLibResourceCompat {
       @Override
       protected void apply(PreparedLegacyResources prepared, SharedState sharedState) {
          if (prepared.models.isEmpty() && prepared.animations.isEmpty()) {
+            com.nxrtweetg.sexmod.client.packs.CustomPackRuntimeLoader.reloadAll(true);
             return;
          }
 
@@ -158,6 +159,8 @@ public final class LegacyGeckoLibResourceCompat {
 
          setGeckoLibCache("MODELS", new BakedModelCache(mergedModels));
          setGeckoLibCache("ANIMATIONS", new BakedAnimationCache(mergedAnimations));
+
+         com.nxrtweetg.sexmod.client.packs.CustomPackRuntimeLoader.reloadAll(true);
 
          SexmodMod.LOGGER.info(
             "Loaded legacy resource-pack compatibility entries: {} models, {} animations",

@@ -4,10 +4,14 @@
   "compatibilityLevel": "JAVA_25",
   "client": [
     "CameraMixin",
+    "EditBoxAccessor",
     "EntityRenderDispatcherMixin",
+    "GameRendererMixin",
+    "GuiRendererMixin",
     "ItemInHandRendererMixin",
     "KeyboardInputMixin",
     "MinecraftMixin",
+    "PictureInPictureRendererAccessor",
     "RenderPassMixin",
     "RenderTypeInvoker"
   ],

@@ -71,11 +71,29 @@ public final class GirlGeoModel extends GeoModel<SceneGirlEntity> {
 
    @Override
    public Identifier getModelResource(GeoRenderState renderState) {
-      return this.modelSlots[this.resolveSlot(renderState)];
+      String customId = renderState.getOrDefaultGeckolibData(GirlRenderData.CUSTOM_PACK_ID, "");
+      com.nxrtweetg.sexmod.client.packs.CustomPackRuntimeLoader.LoadedPackAssets assets =
+         customId != null && !customId.isEmpty()
+            ? com.nxrtweetg.sexmod.client.packs.CustomPackRuntimeLoader.assetsFor(customId)
+            : com.nxrtweetg.sexmod.client.packs.CustomPackRuntimeLoader.activeProfileAssetsFor(this.character);
+      Identifier fallback = this.modelSlots[this.resolveSlot(renderState)];
+      if (assets != null) {
+         int variant = renderState.getOrDefaultGeckolibData(GirlRenderData.MODEL_VARIANT, 1);
+         return assets.modelForVariant(variant, fallback);
+      }
+      return fallback;
    }
 
    @Override
    public Identifier getTextureResource(GeoRenderState renderState) {
+      String customId = renderState.getOrDefaultGeckolibData(GirlRenderData.CUSTOM_PACK_ID, "");
+      com.nxrtweetg.sexmod.client.packs.CustomPackRuntimeLoader.LoadedPackAssets assets =
+         customId != null && !customId.isEmpty()
+            ? com.nxrtweetg.sexmod.client.packs.CustomPackRuntimeLoader.assetsFor(customId)
+            : com.nxrtweetg.sexmod.client.packs.CustomPackRuntimeLoader.activeProfileAssetsFor(this.character);
+      if (assets != null && assets.textureId() != null) {
+         return assets.textureId();
+      }
       if ("goblin".equals(this.character)) {
          return this.resolveSlot(renderState) == 0 ? GOBLIN_TEXTURE : GOBLIN_ARMORED_TEXTURE;
       }
@@ -92,11 +110,26 @@ public final class GirlGeoModel extends GeoModel<SceneGirlEntity> {
 
    @Override
    public Identifier getAnimationResource(SceneGirlEntity animatable) {
+      String customId = animatable != null ? animatable.customPackId() : "";
+      com.nxrtweetg.sexmod.client.packs.CustomPackRuntimeLoader.LoadedPackAssets assets =
+         customId != null && !customId.isEmpty()
+            ? com.nxrtweetg.sexmod.client.packs.CustomPackRuntimeLoader.assetsFor(customId)
+            : com.nxrtweetg.sexmod.client.packs.CustomPackRuntimeLoader.activeProfileAssetsFor(this.character);
+      if (assets != null && assets.animId() != null) {
+         return assets.animId();
+      }
       return this.animations;
    }
 
    @Override
    public Identifier[] getAnimationResourceFallbacks(SceneGirlEntity animatable) {
+      String customId = animatable != null ? animatable.customPackId() : "";
+      if (customId != null && !customId.isEmpty()) {
+         Identifier[] out = new Identifier[this.animationFallbacks.length + 1];
+         out[0] = this.animations;
+         System.arraycopy(this.animationFallbacks, 0, out, 1, this.animationFallbacks.length);
+         return out;
+      }
       return this.animationFallbacks;
    }
 }

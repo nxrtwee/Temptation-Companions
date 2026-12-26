@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "character": "common",
+  "lang": "en",
+  "categories": {
+    "command_follow": [
+      "Alright, I'm right behind you.",
+      "Got it, staying close.",
+      "Sure thing, let's go.",
+      "On my way, {player}."
+    ],
+    "command_stop": [
+      "Okay, I'll wait right here.",
+      "Got it, staying put.",
+      "Alright, I won't wander off."
+    ],
+    "command_home": [
+      "Heading home now.",
+      "Alright, I'll go back home. See you soon.",
+      "On my way home."
+    ],
+    "command_home_set": [
+      "Got it, I'll remember this place as home.",
+      "Nice, home is set right here."
+    ],
+    "command_nohome": [
+      "I don't have a home set yet.",
+      "Set a home for me first."
+    ],
+    "command_stay_on": [
+      "I'll stay inside my home area.",
+      "Okay, staying home."
+    ],
+    "command_stay_off": [
+      "Got it, I can follow you again.",
+      "Free to travel again."
+    ],
+    "task_staged": [
+      "Order noted. Autonomous gathering will arrive soon.",
+      "Got it, keeping that request in mind."
+    ],
+    "gather_start": [
+      "Alright, I'm on it!",
+      "Sure thing, I'll help out.",
+      "Got it, I'll be back with supplies soon."
+    ],
+    "gather_start_wood": [
+      "Okay, I'll go chop some wood!",
+      "Sure, grabbing a batch of logs for you.",
+      "On it—be right back with timber."
+    ],
+    "gather_start_stone": [
+      "Alright, I'll mine some stone.",
+      "Got it, gathering stone nearby!",
+      "Sure, heading out with my pickaxe."
+    ],
+    "gather_start_ore": [
+      "Okay, I'll look for ore nearby!",
+      "Got it, checking for exposed veins.",
+      "Sure thing, hunting for ore."
+    ],
+    "gather_start_plants": [
+      "Alright, I'll gather some plants.",
+      "Sure, picking crops and flowers nearby!",
+      "On it—be right back with greens."
+    ],
+    "gather_start_food": [
+      "Okay, I'll track down some food!",
+      "Got it, bringing back something to eat.",
+      "Sure thing, looking for food nearby."
+    ],
+    "gather_done": [
+      "All done! Here's what I gathered.",
+      "Back with everything—take it!",
+      "Finished! Dropping the haul for you."
+    ],
+    "gather_empty": [
+      "I couldn't find any of that nearby...",
+      "Looked around, nothing matching in range."
+    ],
+    "gather_full": [
+      "My bag is full! Bringing back what I got.",
+      "No more room in my satchel—heading back!"
+    ],
+    "gather_no_tool": [
+      "I need a pickaxe for that! Mind handing me one?",
+      "Can't mine that without a pickaxe."
+    ]
+  }
+}

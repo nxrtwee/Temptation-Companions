@@ -70,6 +70,12 @@ public abstract class GirlEntity extends PathfinderMob implements ContainerUser 
    private static final EntityDataAccessor<Optional<UUID>> TRACKED_MASTER = SynchedEntityData.defineId(
       GirlEntity.class, ModDataSerializers.OPTIONAL_UUID
    );
+   private static final EntityDataAccessor<Optional<UUID>> TRACKED_OWNER = SynchedEntityData.defineId(
+      GirlEntity.class, ModDataSerializers.OPTIONAL_UUID
+   );
+   private static final EntityDataAccessor<String> TRACKED_OWNER_NAME = SynchedEntityData.defineId(
+      GirlEntity.class, EntityDataSerializers.STRING
+   );
    private static final EntityDataAccessor<Boolean> TRACKED_TAMED_BY_LASSO = SynchedEntityData.defineId(GirlEntity.class, EntityDataSerializers.BOOLEAN);
    private static final EntityDataAccessor<Boolean> TRACKED_STAYING_AT_HOME = SynchedEntityData.defineId(GirlEntity.class, EntityDataSerializers.BOOLEAN);
    private static final EntityDataAccessor<String> TRACKED_ASSIGNED_HOME = SynchedEntityData.defineId(GirlEntity.class, EntityDataSerializers.STRING);
@@ -108,6 +114,8 @@ public abstract class GirlEntity extends PathfinderMob implements ContainerUser 
       builder.define(TRACKED_ATTACK_VARIANT, 0);
       builder.define(TRACKED_HAS_MASTER, false);
       builder.define(TRACKED_MASTER, Optional.empty());
+      builder.define(TRACKED_OWNER, Optional.empty());
+      builder.define(TRACKED_OWNER_NAME, "");
       builder.define(TRACKED_TAMED_BY_LASSO, false);
       builder.define(TRACKED_STAYING_AT_HOME, false);
       builder.define(TRACKED_ASSIGNED_HOME, "");
@@ -305,8 +313,15 @@ public abstract class GirlEntity extends PathfinderMob implements ContainerUser 
       return this.hasActiveInteraction();
    }
 
-   /** Opens the equipment screen; the original routed this through a Forge GUI handler. */
+   /** Opens the equipment screen; strictly owner-only when bound. */
    public void openEquipmentScreen(ServerPlayer player) {
+      if (this.hasOwner() && !this.isOwner(player)) {
+         com.nxrtweetg.sexmod.network.CompanionNotify.toastKey(
+            player, this, "toast.sexmod.not_owner", this.ownerName(),
+            com.nxrtweetg.sexmod.network.CompanionToastPayload.KIND_WARN
+         );
+         return;
+      }
       player.openMenu(new GirlEquipmentMenuProvider(this));
    }
 
@@ -394,13 +409,20 @@ public abstract class GirlEntity extends PathfinderMob implements ContainerUser 
       return this.coreState.hasMaster() ? this.level().getPlayerByUUID(this.coreState.masterId()) : null;
    }
 
-   /** The follow/home commands from the girl menu; the original kept these on the "master" parameter. */
+   /** The follow/home commands from the girl menu; permanently keeps {@code ownerId} intact. */
    public void startFollowing(Player player) {
+      if (player == null) {
+         return;
+      }
+      if (!this.coreState.hasOwner()) {
+         this.bindOwner(player.getUUID(), player.getName().getString());
+      }
       this.coreState.setMasterId(player.getUUID());
       this.coreState.setGoingHome(false);
       this.syncHasMaster();
    }
 
+   /** Stops following WITHOUT unbinding permanent ownership. */
    public void stopFollowing() {
       this.coreState.setMasterId(null);
       this.syncHasMaster();
@@ -410,6 +432,40 @@ public abstract class GirlEntity extends PathfinderMob implements ContainerUser 
       this.coreState.setMasterId(null);
       this.coreState.setGoingHome(this.coreState.homePos() != null);
       this.syncHasMaster();
+   }
+
+   public void bindOwner(UUID ownerId, String ownerName) {
+      this.coreState.setOwnerId(ownerId);
+      this.coreState.setOwnerName(ownerName != null ? ownerName : "");
+      this.syncOwner();
+   }
+
+   public boolean hasOwner() {
+      return this.level().isClientSide() ? this.entityData.get(TRACKED_OWNER).isPresent() : this.coreState.hasOwner();
+   }
+
+   public UUID ownerId() {
+      return this.level().isClientSide() ? this.entityData.get(TRACKED_OWNER).orElse(null) : this.coreState.ownerId();
+   }
+
+   public String ownerName() {
+      return this.level().isClientSide() ? this.entityData.get(TRACKED_OWNER_NAME) : this.coreState.ownerName();
+   }
+
+   public Optional<UUID> trackedOwnerId() {
+      return this.entityData.get(TRACKED_OWNER);
+   }
+
+   public String trackedOwnerName() {
+      return this.entityData.get(TRACKED_OWNER_NAME);
+   }
+
+   public boolean isOwner(Player player) {
+      if (player == null) {
+         return false;
+      }
+      UUID oid = this.ownerId();
+      return oid != null && player.getUUID().equals(oid);
    }
 
    public void setHomeHere() {
@@ -422,6 +478,11 @@ public abstract class GirlEntity extends PathfinderMob implements ContainerUser 
       this.entityData.set(TRACKED_MASTER, Optional.ofNullable(this.coreState.masterId()));
    }
 
+   private void syncOwner() {
+      this.entityData.set(TRACKED_OWNER, Optional.ofNullable(this.coreState.ownerId()));
+      this.entityData.set(TRACKED_OWNER_NAME, this.coreState.ownerName());
+   }
+
    public boolean trackedHasMaster() {
       return this.entityData.get(TRACKED_HAS_MASTER);
    }
@@ -431,9 +492,15 @@ public abstract class GirlEntity extends PathfinderMob implements ContainerUser 
       return this.entityData.get(TRACKED_MASTER);
    }
 
-   /** Answerable on either side, which the price table and the name plate both need. */
+   /** Answerable on either side, which the price table, menu toggle, and name plate all need. */
    public boolean isMasterOf(Player player) {
-      return player != null && this.trackedMasterId().filter(player.getUUID()::equals).isPresent();
+      if (player == null) {
+         return false;
+      }
+      if (this.level().isClientSide()) {
+         return this.trackedMasterId().filter(player.getUUID()::equals).isPresent();
+      }
+      return this.coreState.hasMaster() && player.getUUID().equals(this.coreState.masterId());
    }
 
    /**
@@ -492,6 +559,8 @@ public abstract class GirlEntity extends PathfinderMob implements ContainerUser 
       output.putString("FollowUpAction", this.coreState.followUpAction().name());
       output.storeNullable("ActivePlayerId", UUIDUtil.CODEC, this.coreState.activePlayerId());
       output.storeNullable("MasterId", UUIDUtil.CODEC, this.coreState.masterId());
+      output.storeNullable("OwnerId", UUIDUtil.CODEC, this.coreState.ownerId());
+      output.putString("OwnerName", this.coreState.ownerName());
       output.storeNullable("HomePos", BlockPos.CODEC, this.coreState.homePos());
       output.putBoolean("GoingHome", this.coreState.isGoingHome());
       output.putBoolean("TamedByLasso", this.tamedByLasso);
@@ -547,7 +616,15 @@ public abstract class GirlEntity extends PathfinderMob implements ContainerUser 
       input.getString("FollowUpAction").ifPresent(name -> this.coreState.setFollowUpAction(GirlFollowUpAction.valueOf(name)));
       this.coreState.setActivePlayerId(input.read("ActivePlayerId", UUIDUtil.CODEC).orElse(null));
       this.coreState.setMasterId(input.read("MasterId", UUIDUtil.CODEC).orElse(null));
+      UUID loadedOwner = input.read("OwnerId", UUIDUtil.CODEC).orElse(null);
+      if (loadedOwner == null && this.coreState.masterId() != null) {
+         // Migrate legacy saves where only MasterId existed
+         loadedOwner = this.coreState.masterId();
+      }
+      this.coreState.setOwnerId(loadedOwner);
+      this.coreState.setOwnerName(input.getStringOr("OwnerName", ""));
       this.syncHasMaster();
+      this.syncOwner();
       this.coreState.setHomePos(input.read("HomePos", BlockPos.CODEC).orElse(null));
       this.coreState.setGoingHome(input.getBooleanOr("GoingHome", false));
       this.setTamedByLasso(input.getBooleanOr("TamedByLasso", false));
@@ -624,6 +701,20 @@ public abstract class GirlEntity extends PathfinderMob implements ContainerUser 
       }
 
       if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+         // Rescue bound companions from void instead of permanently losing them
+         if (this.coreState.hasOwner() && source.is(net.minecraft.world.damagesource.DamageTypes.FELL_OUT_OF_WORLD)) {
+            Player owner = world.getPlayerByUUID(this.coreState.ownerId());
+            if (owner != null) {
+               this.teleportTo(owner.getX(), owner.getY() + 1.0, owner.getZ());
+            } else if (this.coreState.homePos() != null) {
+               BlockPos hp = this.coreState.homePos();
+               this.teleportTo(hp.getX() + 0.5, hp.getY() + 1.0, hp.getZ() + 0.5);
+            }
+            this.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+            this.fallDistance = 0.0;
+            this.enterDownedState(world);
+            return false;
+         }
          return super.hurtServer(world, source, amount);
       }
 
@@ -668,38 +759,30 @@ public abstract class GirlEntity extends PathfinderMob implements ContainerUser 
          }
       }
 
-      if (this.isTamedByLasso()) {
-         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
-            return super.hurtServer(world, source, amount);
-         }
-         // Immortal: health cannot drop below 1.0F, but still plays hurt animation/sound/reaction
-         if (this.getHealth() - amount <= 1.0F) {
-            this.setHealth(amount + 1.0F);
-         }
-         boolean damaged = super.hurtServer(world, source, amount);
-         if (this.getHealth() < 1.0F) {
-            this.setHealth(1.0F);
-         }
-         return damaged;
-      }
-
-      if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
-         return super.hurtServer(world, source, amount);
-      }
-
       if (this.isDowned()) {
          return false;
       }
 
-      if (amount >= this.getHealth() && this.coreState.hasMaster()) {
-         this.setActivity(GirlActivity.DOWNED);
-         this.setHealth(1.0F);
-         this.setTarget(null);
-         this.getNavigation().stop();
+      // All bound companions (ownerId / masterId / lasso) are immortal: lethal damage enters wounded (DOWNED) state!
+      if (amount >= this.getHealth() && (this.coreState.hasOwner() || this.coreState.hasMaster() || this.isTamedByLasso())) {
+         this.enterDownedState(world);
          return true;
       }
 
       return super.hurtServer(world, source, amount);
+   }
+
+   private void enterDownedState(ServerLevel world) {
+      this.setActivity(GirlActivity.DOWNED);
+      this.setHealth(1.0F);
+      this.setTarget(null);
+      this.getNavigation().stop();
+      if (this.coreState.hasOwner() && world.getPlayerByUUID(this.coreState.ownerId()) instanceof ServerPlayer sp) {
+         com.nxrtweetg.sexmod.network.CompanionNotify.toastKey(
+            sp, this, "toast.sexmod.wounded", this.getName().getString(),
+            com.nxrtweetg.sexmod.network.CompanionToastPayload.KIND_WARN
+         );
+      }
    }
 
    private java.util.UUID interactingPlayerId = null;
@@ -749,6 +832,12 @@ public abstract class GirlEntity extends PathfinderMob implements ContainerUser 
             } else {
                this.getNavigation().stop();
                this.setDeltaMovement(this.getDeltaMovement().multiply(0.0, 1.0, 0.0));
+               // Turn shoulders smoothly toward the interacting player on the authoritative server tick
+               float wantYaw = (float)(net.minecraft.util.Mth.atan2(interactor.getZ() - this.getZ(), interactor.getX() - this.getX()) * (180.0 / Math.PI)) - 90.0F;
+               float bodyDiff = net.minecraft.util.Mth.wrapDegrees(wantYaw - this.yBodyRot);
+               float step = Math.clamp(bodyDiff * 0.30F, -16.0F, 16.0F);
+               this.yBodyRot = net.minecraft.util.Mth.wrapDegrees(this.yBodyRot + step);
+               this.setYRot(this.yBodyRot);
             }
          }
 
@@ -763,7 +852,7 @@ public abstract class GirlEntity extends PathfinderMob implements ContainerUser 
             }
          }
 
-         if (!this.returningToLasso && this.isTamedByLasso() && !this.isStayingAtHome()) {
+         if (!this.returningToLasso && this.isTamedByLasso() && !this.isStayingAtHome() && !this.coreState.hasOwner()) {
             Player master = this.master();
             if (master instanceof ServerPlayer serverPlayer && serverPlayer.level() != this.level()) {
                this.returningToLasso = true;
@@ -774,6 +863,19 @@ public abstract class GirlEntity extends PathfinderMob implements ContainerUser 
 
          this.aiBrain.tickAlwaysServer(serverlevel);
          this.tickRegeneration(serverlevel);
+         // Keep master follow-state and permanent owner synched data strictly aligned with authoritative coreState
+         boolean hasMasterNow = this.coreState.hasMaster();
+         if (this.entityData.get(TRACKED_HAS_MASTER) != hasMasterNow
+            || !java.util.Objects.equals(this.entityData.get(TRACKED_MASTER).orElse(null), this.coreState.masterId())) {
+            this.syncHasMaster();
+         }
+         if (!java.util.Objects.equals(this.entityData.get(TRACKED_OWNER).orElse(null), this.coreState.ownerId())
+            || !this.entityData.get(TRACKED_OWNER_NAME).equals(this.coreState.ownerName())) {
+            this.syncOwner();
+         }
+         if (this.coreState.hasOwner() && this.tickCount % 40 == 0) {
+            com.nxrtweetg.sexmod.data.CompanionOwnershipData.get(serverlevel).updateCompanionLocation(this.coreState.ownerId(), this);
+         }
          float hungerNow = this.aiBrain.context().hunger();
          if (Math.abs(this.entityData.get(TRACKED_HUNGER) - hungerNow) >= 0.05F) {
             this.entityData.set(TRACKED_HUNGER, hungerNow);
@@ -807,7 +909,7 @@ public abstract class GirlEntity extends PathfinderMob implements ContainerUser 
    @Override
    public void remove(RemovalReason reason) {
       super.remove(reason);
-      if (!this.returningToLasso && this.isTamedByLasso() && !this.isStayingAtHome()) {
+      if (!this.returningToLasso && this.isTamedByLasso() && !this.isStayingAtHome() && !this.coreState.hasOwner()) {
          if (reason == RemovalReason.UNLOADED_TO_CHUNK || reason == RemovalReason.UNLOADED_WITH_PLAYER) {
             Player master = this.master();
             if (master instanceof ServerPlayer serverPlayer) {
@@ -824,8 +926,8 @@ public abstract class GirlEntity extends PathfinderMob implements ContainerUser 
     * rather than on SceneGirlEntity so no subclass can be left downed and invulnerable forever.
     */
    private void tickRegeneration(ServerLevel world) {
-      // Losing her master while downed would otherwise strand her: invulnerable with no way back up.
-      if (this.isDowned() && !this.coreState.hasMaster()) {
+      // Unbound entities should not stay downed forever
+      if (this.isDowned() && !this.coreState.hasOwner() && !this.coreState.hasMaster()) {
          this.reviveFromDowned();
       }
 
@@ -834,12 +936,14 @@ public abstract class GirlEntity extends PathfinderMob implements ContainerUser 
       if (!this.isDowned()) {
          return;
       }
-      if (this.tickCount % 80 != 0 || this.getHealth() == this.getMaxHealth()) {
+      if (this.tickCount % 60 != 0 || this.getHealth() >= this.getMaxHealth()) {
          return;
       }
 
       boolean threatened = !world.getEntitiesOfClass(Monster.class, this.getBoundingBox().inflate(7.0, 1.0, 7.0)).isEmpty();
-      float healed = threatened ? 1.0F : 4.0F;
+      Player owner = this.coreState.hasOwner() ? world.getPlayerByUUID(this.coreState.ownerId()) : null;
+      boolean ownerClose = owner != null && this.distanceToSqr(owner) <= 36.0;
+      float healed = (threatened ? 1.5F : 3.5F) + (ownerClose ? 2.0F : 0.0F);
 
       this.heal(healed);
       world.sendParticles(

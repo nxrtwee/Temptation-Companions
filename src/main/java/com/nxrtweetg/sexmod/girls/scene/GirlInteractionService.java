@@ -1,10 +1,11 @@
 package com.nxrtweetg.sexmod.girls.scene;
 
 import com.nxrtweetg.sexmod.girls.SceneGirlEntity;
+import com.nxrtweetg.sexmod.network.CompanionNotify;
+import com.nxrtweetg.sexmod.network.CompanionToastPayload;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -24,7 +25,7 @@ public final class GirlInteractionService {
    public static boolean tryBeginInteraction(ServerPlayer player, GirlSceneAction action) {
       Optional<SceneGirlEntity> optional = findNearestGirl(player, 8.0);
       if (optional.isEmpty()) {
-         player.sendSystemMessage(Component.literal("No girl found nearby."));
+         CompanionNotify.toastKey(player, -1, "", "toast.sexmod.no_girl_nearby", "", CompanionToastPayload.KIND_WARN);
          return false;
       } else {
          return tryBeginInteraction(player, optional.get(), action);
@@ -33,14 +34,19 @@ public final class GirlInteractionService {
 
    public static boolean tryBeginInteraction(ServerPlayer player, SceneGirlEntity girl, GirlSceneAction action) {
       if (!action.enabled()) {
-         player.sendSystemMessage(Component.literal("That scene is not available."));
+         CompanionNotify.toastKey(player, girl, "toast.sexmod.scene_unavailable", "", CompanionToastPayload.KIND_WARN);
          return false;
       }
 
       // A girl who sells nothing cannot be asked for anything: the original gives her no interaction
       // handler at all, and her scenes start from her own tick.
       if (!girl.hasInteractionMenu()) {
-         player.sendSystemMessage(Component.literal(girl.getName().getString() + " does not deal with you."));
+         CompanionNotify.toastKey(player, girl, "toast.sexmod.does_not_interact", girl.getName().getString(), CompanionToastPayload.KIND_WARN);
+         return false;
+      }
+
+      if (girl.hasOwner() && !girl.isOwner(player)) {
+         CompanionNotify.toastKey(player, girl, "toast.sexmod.not_owner", girl.ownerName(), CompanionToastPayload.KIND_WARN);
          return false;
       }
 
@@ -53,9 +59,7 @@ public final class GirlInteractionService {
       if (variant.isPresent()) {
          Optional<GirlBedTable.Anchor> anchor = GirlBedTable.find(girl, variant.get());
          if (anchor.isEmpty()) {
-            player.sendSystemMessage(
-               Component.literal("<" + name + "> ").append(Component.translatable(girl.dialogueKey(variant.get().failureDialogueKey())))
-            );
+            CompanionNotify.dialogueKey(player, girl, girl.dialogueKey(variant.get().failureDialogueKey()));
             return false;
          }
 
@@ -64,21 +68,22 @@ public final class GirlInteractionService {
          girl.clearSceneBedAnchor();
       }
 
-      int paymentAmount = girl.hasPaymentPhase(action) ? girl.paymentAmountFor(action) : 0;
+      // Dressing back up (nude -> dressed) is always free across all companions
+      boolean freeDressUp = action == GirlSceneAction.STRIP && girl.isNudeModel();
+      int paymentAmount = (!freeDressUp && girl.hasPaymentPhase(action)) ? girl.paymentAmountFor(action) : 0;
       if (paymentAmount > 0 && !GirlPayment.charge(player, new net.minecraft.world.item.ItemStack(girl.paymentItemFor(action).item(), paymentAmount))) {
-         player.sendSystemMessage(Component.literal("<" + name + "> you cannot afford that..."));
+         CompanionNotify.dialogueKey(player, girl, girl.dialogueKey("cannotafford"));
          return false;
       }
 
       girl.beginInteraction(player, action);
-      player.sendSystemMessage(Component.literal("Started " + name + " action: " + action.legacyId()));
       return true;
    }
 
    public static boolean canInteract(ServerPlayer player, SceneGirlEntity girl) {
       String name = girl.getName().getString();
       if (!girl.isAlive()) {
-         player.sendSystemMessage(Component.literal(name + " is no longer available."));
+         CompanionNotify.toastKey(player, girl, "toast.sexmod.companion_unavailable", "", CompanionToastPayload.KIND_WARN);
          return false;
       }
 
@@ -87,17 +92,17 @@ public final class GirlInteractionService {
       }
 
       if (girl.coreState().activePlayerId() != null && !girl.coreState().activePlayerId().equals(player.getUUID())) {
-         player.sendSystemMessage(Component.literal(name + " is already busy."));
+         CompanionNotify.toastKey(player, girl, "toast.sexmod.already_busy", name, CompanionToastPayload.KIND_INFO);
          return false;
       }
 
       if (girl.coreState().activePlayerId() != null && girl.coreState().activePlayerId().equals(player.getUUID()) && girl.hasActiveScene()) {
-         player.sendSystemMessage(Component.literal("Finish or reset the current scene before starting another one."));
+         CompanionNotify.toastKey(player, girl, "toast.sexmod.finish_scene_first", "", CompanionToastPayload.KIND_WARN);
          return false;
       }
 
       if (player.distanceToSqr(girl) > 64.0) {
-         player.sendSystemMessage(Component.literal("You are too far away from " + name + "."));
+         CompanionNotify.toastKey(player, girl, "toast.sexmod.too_far", name, CompanionToastPayload.KIND_WARN);
          return false;
       }
       return true;
