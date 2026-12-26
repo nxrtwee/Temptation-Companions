@@ -4,6 +4,36 @@ All notable changes to **Temptation Companions** are documented in this file.
 
 ---
 
+## [1.4] - 2026-12-26 - Temptation Companions 1.4
+
+### Frosted-Glass 2D Renderer & Full UI Redesign
+* **Custom SDF / Dual-Kawase Frosted-Glass 2D Renderer** with **Inter** TTF/SDF typography, soft ambient glows, and head-centered live 3D portraits:
+  * Unified visual design across **all 11 builds** (`26.4.1`–`1.21.1` Fabric and `1.21.1` NeoForge), including RenderPearl/Vulkan (`26.4.1`–`26.3`), OpenGL/RenderPipeline (`26.2`–`1.21.7`), and a standalone **OpenGL 3.3 Core** backend (`UiGlBackend`, `UiBackdropBlur`, `UiSdfFont`, `UiPortraitRenderer`) on `1.21.4`, `1.21.1` Fabric, and `1.21.1` NeoForge.
+* **All Screens Migrated**: Welcome onboarding, Variant C right-anchored Interaction Sidebar, Status & live orbit-camera preview (`V`, no distance limit), 27-slot Backpack, Mod Settings (`Z`), Scene Tuning (`N`), Home Settings (including Inter-rendered names/coordinates), Hybrid Resource Pack Importer, `HornyMeter` + `SHIFT`/`SPACE` key prompts, dialogue bubbles above hotbar, and compact toast notifications.
+
+### Hybrid Resource Pack Importer
+* **In-Game `.zip` Pack Importer** (folder scan in `packs/` + OS file picker, accessible from Settings `Z` and the Interaction header button):
+  * Supports importing legacy `1.12.2` and modern `.zip` packs as either a **profile override** or a **standalone entity** (`CustomCompanionEntity`), with protected ZIP handling, palette-PNG-to-RGBA conversion, custom display names, base rig/voice selection, scene mapping, and animation duration synchronization.
+
+### Onboarding, Ownership & Multiplayer
+* **Removed Legacy WorldGen & Items**: removed mod structure generation, chaotic world spawns, `Dragon Staff`, `Galath Coin`, and `Tribe Egg`.
+* **3-Step Welcome Screen**: pauses singleplayer time and guides players through choosing their permanent starter companion (**1 companion per player**).
+* **Immortality & Multiplayer Safety**: companions stay bound after "Stop following", enter a wounded/downed state instead of dying permanently, display owner tags in multiplayer, and restrict commands/inventory/scenes from non-owners.
+
+### Dialogue System, AI Refactor & Bug Fixes
+* **13 Personal Dialogue Banks (RU + EN)** replacing chat spam with contextual HUD bubbles reacting to time of day, weather, biomes, surroundings, and commands.
+* **Natural Movement & Head Rotation**: eliminated robotic left/right sprint stepping, aggressive head snapping, and extreme pitch angles during jumping or sky gazing.
+* **Enhanced Gathering Orders**: `Wood`, `Stone`, `Ore`, `Food`, and `Plants` (`Flowers` / `Crops` with automatic replanting), ~2–3 minute timer with graceful last-target completion, and natural look-around pauses.
+* **Fixed State Bugs**: `dressed → nude` paid / `nude → dressed` free with "Dress" label & persistence across reloads; follow state sync across reloads; Windows `InvalidPathException` in `SexmodHomeData` (`sexmod:homes` → `sexmod_homes`); `ui_kawase_blur.vsh` self-contained vertex shader on `26.2`; `1.21.8` Kawase dummy VBO & portrait yaw tickets; `1.21.4`–`1.21.1` FBO redirect and screen-space portrait matrix.
+* **Rebrand & Commands**: UI branding updated to **Temptation Companions**, root command renamed `/sexmod` → **`/tc`** (added `/tc custom list|spawn`).
+* **Documentation & Showcase**: main `README.md` switched to Russian (with English `README.en.md`), old `README.ru.md` removed, and 7 showcase banners added in `docs/images/`.
+
+### Full 11-Version Lineup
+* Added **Minecraft `26.4.1` (Fabric)** (`GeckoLib 5.6`, Fabric API `0.170.0+26.4.1`, Java `25`).
+* Verified `Universal14TestRunner` (`11/11 PASSED`) and visual parity screenshots across all **11 branches** (`26.4.1`, `26.4`, `26.3`, `26.2`, `26.1.2`, `1.21.11`, `1.21.8`, `1.21.7`, `1.21.4`, `1.21.1` Fabric, and `1.21.1` NeoForge).
+
+---
+
 ## [1.3] - 2026-12-13 - Temptation Companions 1.3
 
 ### New Companions
