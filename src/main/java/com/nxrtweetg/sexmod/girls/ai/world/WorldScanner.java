@@ -85,9 +85,50 @@ public final class WorldScanner {
       return null;
    }
 
+   /** Finds the nearest non-trapped chest/barrel with available space inside the given home territory. */
+   public static BlockEntity findNearestStorageInHome(
+      ServerLevel level, com.nxrtweetg.sexmod.home.GirlHomeRegion home, BlockPos center, GirlAiContext context
+   ) {
+      if (home == null) {
+         return null;
+      }
+      long time = level.getGameTime();
+      int minChunkX = home.minX() >> 4;
+      int maxChunkX = home.maxX() >> 4;
+      int minChunkZ = home.minZ() >> 4;
+      int maxChunkZ = home.maxZ() >> 4;
+      BlockEntity best = null;
+      double bestDist = Double.MAX_VALUE;
+
+      for (int cx = minChunkX; cx <= maxChunkX; cx++) {
+         for (int cz = minChunkZ; cz <= maxChunkZ; cz++) {
+            if (!level.hasChunk(cx, cz)) {
+               continue;
+            }
+            LevelChunk chunk = level.getChunk(cx, cz);
+            for (BlockEntity be : chunk.getBlockEntities().values()) {
+               if (be.isRemoved() || !home.contains(be.getBlockPos()) || context.isBlockBlacklisted(be.getBlockPos(), time)) {
+                  continue;
+               }
+               if ((be instanceof ChestBlockEntity && !(be instanceof TrappedChestBlockEntity)) || be instanceof BarrelBlockEntity) {
+                  if (be instanceof Container container && hasRoomInContainer(container)) {
+                     double d = be.getBlockPos().distSqr(center);
+                     if (d < bestDist) {
+                        bestDist = d;
+                        best = be;
+                     }
+                  }
+               }
+            }
+         }
+      }
+      return best;
+   }
+
    private static boolean hasRoomInContainer(Container container) {
       for (int i = 0; i < container.getContainerSize(); i++) {
-         if (container.getItem(i).isEmpty()) {
+         net.minecraft.world.item.ItemStack s = container.getItem(i);
+         if (s.isEmpty() || s.getCount() < Math.min(s.getMaxStackSize(), container.getMaxStackSize())) {
             return true;
          }
       }

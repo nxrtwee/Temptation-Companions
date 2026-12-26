@@ -5,11 +5,15 @@
   "client": [
     "AnimationPointMixin",
     "CameraMixin",
+    "EditBoxAccessor",
     "EntityRenderDispatcherMixin",
+    "GameRendererMixin",
+    "GuiRendererMixin",
     "ItemInHandRendererMixin",
     "KeyboardInputMixin",
     "MathParserMixin",
     "MinecraftMixin",
+    "PictureInPictureRendererAccessor",
     "RenderPassMixin",
     "RenderTypeInvoker"
   ],

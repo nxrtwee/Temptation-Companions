@@ -108,8 +108,9 @@ public final class LassoItem extends Item {
       }
 
       player.level().playSound(null, player.blockPosition(), SoundEvents.LEAD_TIED, SoundSource.PLAYERS, 1.0F, 1.2F);
-      player.sendSystemMessage(
-         Component.translatable("chat.sexmod.lasso.returned", girl.getName().getString()).withStyle(ChatFormatting.YELLOW)
+      com.nxrtweetg.sexmod.network.CompanionNotify.toastKey(
+         player, girl, "chat.sexmod.lasso.returned", girl.getName().getString(),
+         com.nxrtweetg.sexmod.network.CompanionToastPayload.KIND_WARN
       );
 
       girl.discard();
@@ -129,6 +130,16 @@ public final class LassoItem extends Item {
 
       if (hasGirl(stack)) {
          return InteractionResult.PASS;
+      }
+
+      if (girl.hasOwner() && !girl.isOwner(player)) {
+         if (!player.level().isClientSide() && player instanceof ServerPlayer sp) {
+            com.nxrtweetg.sexmod.network.CompanionNotify.toastKey(
+               sp, girl, "toast.sexmod.not_owner", girl.ownerName(),
+               com.nxrtweetg.sexmod.network.CompanionToastPayload.KIND_WARN
+            );
+         }
+         return InteractionResult.FAIL;
       }
 
       Level level = player.level();
@@ -187,12 +198,27 @@ public final class LassoItem extends Item {
                girl.setYBodyRot(yaw);
                girl.setYHeadRot(yaw);
 
-               girl.setPersistenceRequired();
-               girl.setStayingAtHome(false);
-               if (player != null) {
-                  girl.startFollowing(player);
-               }
-               girl.setTamedByLasso(true);
+                girl.setPersistenceRequired();
+                girl.setStayingAtHome(false);
+                if (player instanceof ServerPlayer sp) {
+                   var ownership = com.nxrtweetg.sexmod.data.CompanionOwnershipData.get(serverLevel);
+                   var rec = ownership.getRecord(sp.getUUID());
+                   if (rec != null && rec.companionId != null && !rec.companionId.equals(girl.getUUID())
+                      && ownership.findLoadedCompanion(serverLevel.getServer(), sp.getUUID()) != null) {
+                      com.nxrtweetg.sexmod.network.CompanionNotify.toastKey(
+                         sp, -1, "", "toast.sexmod.one_companion_limit", "",
+                         com.nxrtweetg.sexmod.network.CompanionToastPayload.KIND_WARN
+                      );
+                      return InteractionResult.FAIL;
+                   }
+                   if (!girl.hasOwner()) {
+                      ownership.bindCompanion(sp, girl);
+                   }
+                   if (girl.isOwner(sp)) {
+                      girl.startFollowing(sp);
+                   }
+                }
+                girl.setTamedByLasso(true);
 
                serverLevel.addFreshEntity(girl);
 

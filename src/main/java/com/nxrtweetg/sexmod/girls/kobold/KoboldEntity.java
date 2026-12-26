@@ -48,7 +48,7 @@ public final class KoboldEntity extends SceneGirlEntity {
       Map.entry(GirlAnimationRole.KOBOLD_ANAL_FAST, "analHard"),
       Map.entry(GirlAnimationRole.KOBOLD_ANAL_CUM, "analCum")
    );
-   private static final GirlAnimationSet ANIMATIONS = new GirlAnimationSet("kobold", OWN_ANIMATIONS, ALIASES);
+   public static final GirlAnimationSet ANIMATIONS = new GirlAnimationSet("kobold", OWN_ANIMATIONS, ALIASES);
    private static final Map<String, Integer> OWN_SOUNDS = Map.ofEntries(
       Map.entry("bjmoan", 10),
       Map.entry("giggle", 4),
@@ -72,7 +72,7 @@ public final class KoboldEntity extends SceneGirlEntity {
       "sadoh", "sad",
       "happyoh", "giggle"
    );
-   private static final GirlSoundSet SOUNDS = new GirlSoundSet("kobold", OWN_SOUNDS, SOUND_SUBSTITUTES);
+   public static final GirlSoundSet SOUNDS = new GirlSoundSet("kobold", OWN_SOUNDS, SOUND_SUBSTITUTES);
 
    public KoboldEntity(EntityType<? extends KoboldEntity> entityType, Level world) {
       super(entityType, world, "Kobold");

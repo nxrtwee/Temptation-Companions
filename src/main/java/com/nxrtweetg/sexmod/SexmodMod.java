@@ -9,7 +9,6 @@ import com.nxrtweetg.sexmod.item.ModItems;
 import com.nxrtweetg.sexmod.item.ModPotions;
 import com.nxrtweetg.sexmod.network.SexmodNetworking;
 import com.nxrtweetg.sexmod.girls.SceneGirlEntity;
-import com.nxrtweetg.sexmod.worldgen.SexmodWorldGen;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.world.level.block.BedBlock;
@@ -29,7 +28,6 @@ public final class SexmodMod implements ModInitializer {
       ModEffects.register();
       ModItems.register();
       ModPotions.register();
-      SexmodWorldGen.register();
       GirlMenuTypes.register();
       SexmodNetworking.register();
       SexmodCommands.register();
