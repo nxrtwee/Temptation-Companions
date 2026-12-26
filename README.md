@@ -1,128 +1,183 @@
-# Temptation Companions
+<p align="center">
+  <img src="docs/images/00_hero_banner.png" alt="Temptation Companions 1.4" width="100%" />
+</p>
 
-Adult companion NPCs for **Minecraft 26.4, 26.3, 26.2, 26.1.2, 1.21.11, 1.21.8, 1.21.7, 1.21.4, 1.21.1** (Fabric) and **Minecraft 1.21.1** (NeoForge). Spawn a companion, talk her into a scene from her menu, pay her, and the mod takes over with a fully animated, camera-directed scene.
+<h1 align="center">Temptation Companions</h1>
 
-> **18+ only.** This mod adds explicit adult content. Do not install it if you are a minor, and do
-> not put it on a server where minors play.
+<p align="center">
+  <b>Взрослые NPC-компаньонки для Minecraft 1.21.1 — 26.4.1 (Fabric и NeoForge)</b><br/>
+  Полностью переработанный frosted-glass 2D-интерфейс, живые реплики, гибридный импорт ресурспаков и умный ИИ-спутник.
+</p>
 
-Status: **Release 1.3.** Complete roster of 13 companions (now including **Hikari** and **Sora**), modular smart companion AI with 27-slot backpack & autonomous survival, simplified scene/camera director, crisp `32x32` pixel-art spawn eggs, shader support, multiplayer sync, and unified parity across all 10 Fabric & NeoForge builds.
+<p align="center">
+  <b>English documentation:</b> <a href="README.en.md">README.en.md</a>
+</p>
 
-## Features
+> [!CAUTION]
+> **Только 18+.** Мод содержит откровенный контент для взрослых. Не устанавливайте его, если вы несовершеннолетний, и не добавляйте на серверы, где играют дети.
 
-- **13 Companions** — Jenny, Ellie, Bia, Luna, Slime Girl, Allie (The Genie), Bee, Goblin, Kobold, Galath, Manglelie, **Hikari**, and **Sora**, each with her own 3D model, voice lines, animations, and unique scenes.
-- **Custom Items & Mechanics**:
-  - **Allie's Lamp** — generates as rare loot in Nether Fortresses and Bastions. Summons Allie in a puff of smoke; holds statically in hand with player skin dynamic texturing in first-person; Allie vanishes cleanly upon climax or cancellation.
-  - **Lasso** — tame and lead companions anywhere. Automatically disengages "Stay at home" mode; one-time companions (Allie, Bee, Slime) are protected from accidental taming.
-  - **Dragon Staff & Galath Coin** — majestic staff topped with an authentic animated Ender Crystal and custom currency for royal dragon payments.
-  - **Horny Potions** — normal, splash, lingering, and tipped arrows available directly in the mod's creative tab.
-  - **Custom Spawn Eggs** — unified, handcrafted `32x32` true pixel-art chibi spawn egg icons for all 13 companions.
-- **Modular Smart Companion AI & Inventory**:
-  - **Smart Pathfinding & Navigation** — A* obstacle avoidance, step/gap jumping, bridging, swimming, and human-like gaze/head tracking.
-  - **Autonomous Survival & Utility** — companion hunger & HP regeneration simulation, eating food, crafting utilities, furnace smelting, chest depositing, pickup, and home bed protection.
-  - **27-Slot Companion Backpack** — full companion inventory screen (`6` equipment slots + `27` backpack slots) with auto-equip, shield blocking, Totem of Undying saves, jump-crit combat, and creeper hit-and-backoff logic.
-  - **Companion Stats HUD (`V`)** — transient bottom-right card showing nearby companion HP and hunger bars.
-  - **Direct Bed Approach & Graceful Home Return** — companions walk straight to beds when no payment is needed and play an Ender Pearl animation before returning home.
-- **Animated Scenes & Simplified Camera** — approach, payment, intro, paced active phase, and climax, driven server-side for multiplayer sync, with clean native first-person perspective camera anchoring and phase fade overlay.
-- **Interaction Menu** — categorized scenes, real-time price indicators, universal commands, and equipment/backpack viewing.
-- **"All Scenes for All Girls" Toggle** — unlock any scene across companions with smart fallback alignments.
-- **In-Game Tuning Panel (`N`) & Settings (`Z`)** — fine-tune camera angles, pair offsets, body scaling, blackout fade timing, and Flat-Lit vs. Shader-Safe rendering.
-- **English and Russian** localisation.
+---
 
-## Requirements
+## Что нового в 1.4
+
+**Релиз 1.4** — крупнейшее визуальное и архитектурное обновление мода, полностью перенесённое на все **11 сборок** (`26.4.1`–`1.21.1` Fabric и `1.21.1` NeoForge) с единым внешним видом:
+
+- **Собственный 2D-рендер в стиле frosted-glass** — размытие фона (Dual-Kawase Blur), SDF-формы с мягким свечением, чёткий шрифт **Inter** (TTF/SDF) и живые 3D-портреты с привязкой к голове персонажа. На старых версиях (`1.21.4`, `1.21.1` Fabric и `1.21.1` NeoForge) работает автономный OpenGL 3.3 Core бэкенд, дающий тот же самый визуал, что и на `26.4.1`.
+- **Единый дизайн всех экранов** — переведены приветственный экран, меню взаимодействия, статус с вращаемой камерой мира, рюкзак, настройки мода (`Z`), подгонка сцены (`N`), настройка домов, импорт ресурспаков, шкала `HornyMeter` с подсказками `SHIFT`/`SPACE`, диалоговые облачка и компактные уведомления.
+- **Гибридный импорт ресурспаков прямо из игры** — подключайте старые `1.12.2` и новые `.zip`-паки как **замену профиля** существующей девушки или как **отдельную новую энтити** (`CustomCompanionEntity`), с авточтением защищённых архивов, конвертацией палитровых PNG и синхронизацией длительности анимаций.
+- **Приветственный онбординг вместо старого WorldGen** — полностью убраны генерация структур, хаотичный спавн по миру и устаревшие предметы (`Посох дракона`, `Монета Галат`, `Яйцо племени`). При первом входе в мир игра ставится на паузу и предлагает выбрать постоянного спутника.
+- **Жёсткая привязка, бессмертие и мультиплеер** — **1 спутник на игрока**. Персонаж не теряется после «Перестань следовать за мной», не погибает (переходит в состояние ранения и восстанавливается), а чужие игроки не могут отдавать ему приказы, открывать инвентарь или запускать сцены.
+- **Живые реплики вместо спама в чате** — 13 персональных библиотек фраз (RU + EN) с реакциями на время суток, погоду, биомы, окружение и команды.
+- **Переработка ИИ-движения, сбора и команд** — убраны роботизированные шаги и резкие рывки головы, добавлен поиск ресурсов с таймером (~2–3 минуты с плавной доработкой последней цели), подселение грядок при сборе растений (`Цветы` / `Грядки`) и естественное осматривание перед стартом и выдачей лута.
+- **Переименование бренда и команд** — везде в интерфейсе используется **Temptation Companions**, а корневая команда заменена с `/sexmod` на **`/tc`**.
+
+---
+
+## Обзор экранов и персонажей
+
+### Приветствие и выбор спутника
+При создании мира открывается пошаговый экран с описанием механик и обязательным выбором спутника. В одиночной игре время мира на время выбора ставится на паузу.
+
+![Приветственный экран и выбор спутника](docs/images/01_welcome_flow.png)
+
+### Новое меню взаимодействия (Вариант C)
+Компактная стеклянная панель закреплена с правого края — живой персонаж в мире всегда остаётся на виду. Включает круглый 3D-портрет и три вкладки: **Взаимодействие**, **Команды** и **Сцены** (сетка `3×2` с пагинацией и переключателем «Все сцены»).
+
+![Новое меню взаимодействия](docs/images/02_interaction_menu.png)
+
+### Гибридный импорт ресурспаков
+Открывается из настроек (`Z`) или прямо из кнопки сетки в шапке меню взаимодействия. Поддерживается сканирование папки `packs/` и выбор `.zip`-архива в любом месте на ПК, переименование персонажа, выбор базового рига/голоса, привязка обнаруженных сцен и кнопка **«Спавн»** для отдельных энтити.
+
+![Гибридный импорт ресурспаков](docs/images/05_rp_importer.png)
+
+### Настройки, подгонка сцен и дома
+Все служебные экраны приведены к единому стилю со шрифтом **Inter**, размытием и подсветкой активных переключателей. В настройках домов координаты и названия регионов также рендерятся собственным шрифтом.
+
+![Настройки, подгонка сцен и дома](docs/images/03_settings_and_homes.png)
+
+### Инвентарь, `HornyMeter` и живые реплики
+Расширенный инвентарь (`6` слотов экипировки + `27` слотов рюкзака), переработанная шкала прогресса с плавными подсказками `SHIFT` и `SPACE`, а также облачка диалогов над хотбаром (синяя рамка для игрока, розовая — для спутницы).
+
+![Инвентарь, HornyMeter и живые реплики](docs/images/04_hud_and_inventory.png)
+
+### Полный ростер — 13 компаньонок
+Каждая компаньонка обладает собственной 3D-моделью, озвучкой, уникальными сценами, вариантами наряда (`dressed` / `nude`) и персональным банком реплик на русском и английском языках:
+**Jenny**, **Ellie**, **Bia**, **Luna**, **Slime**, **Allie**, **Bee**, **Kobold**, **Goblin**, **Galath**, **Manglelie**, **Hikari** и **Sora**.
+
+![Полный ростер — 13 компаньонок](docs/images/06_companions_roster.png)
+
+---
+
+## Совместимость и требования
 
 > [!IMPORTANT]
-> **Strict GeckoLib Version Requirements:**
-> Due to internal parser and renderer changes across GeckoLib releases, use the exact GeckoLib build for your Minecraft version:
-> * **Minecraft 26.4 (Fabric)**: GeckoLib **`5.6-alpha-1`** (`geckolib-fabric-26.4-5.6-alpha-1.jar`), Java `25`
-> * **Minecraft 26.3 (Fabric)**: GeckoLib **`5.5.7`** (`geckolib-fabric-26.3-5.5.7.jar`), Java `25`
-> * **Minecraft 26.2 (Fabric)**: GeckoLib **`5.5.3`** (`geckolib-fabric-26.2-5.5.3.jar`), Java `25`
-> * **Minecraft 26.1.2 (Fabric)**: GeckoLib **`5.5.2`** (`geckolib-fabric-26.1.2-5.5.2.jar`), Java `25`
-> * **Minecraft 1.21.11 (Fabric)**: GeckoLib **`5.4.5`** (`geckolib-fabric-1.21.11-5.4.5.jar`), Java `21`
-> * **Minecraft 1.21.8 (Fabric)**: GeckoLib **`5.2.2`** (`geckolib-fabric-1.21.8-5.2.2.jar`), Java `21`
-> * **Minecraft 1.21.7 (Fabric)**: GeckoLib **`5.2.1`** (`geckolib-fabric-1.21.7-5.2.1.jar`), Java `21`
-> * **Minecraft 1.21.4 (Fabric)**: GeckoLib **`4.8.5`** (`geckolib-fabric-1.21.4-4.8.5.jar`), Java `21`
-> * **Minecraft 1.21.1 (Fabric)**: GeckoLib **`4.9.3`** (`geckolib-fabric-1.21.1-4.9.3.jar`), Java `21`
-> * **Minecraft 1.21.1 (NeoForge)**: GeckoLib **`4.9.3+`** (`geckolib-neoforge-1.21.1-4.9.3.jar`), Java `21`
+> **Строгие требования к версии GeckoLib:**
+> Из-за внутренних различий парсера и рендера между версиями GeckoLib устанавливайте **точную** сборку для вашей версии Minecraft.
 
-| Minecraft | Loader | Core Library | GeckoLib | Java | Release Jar |
+| Minecraft | Загрузчик | API | GeckoLib | Java | Релизный JAR |
 |---|---|---|---|---|---|
-| `26.4` | Fabric `>= 0.20.1` | Fabric API (`26.4`) | **`5.6-alpha-1`** | `25` | `temptation-companions-1.3-fabric-26.4.jar` |
-| `26.3` | Fabric `>= 0.19.5` | Fabric API (`26.3`) | **`5.5.7`** | `25` | `temptation-companions-1.3-fabric-26.3.jar` |
-| `26.2` | Fabric `>= 0.19.3` | Fabric API (`26.2`) | **`5.5.3`** | `25` | `temptation-companions-1.3-fabric-26.2.jar` |
-| `26.1.2` | Fabric `>= 0.19.3` | Fabric API (`26.1.2`) | **`5.5.2`** | `25` | `temptation-companions-1.3-fabric-26.1.2.jar` |
-| `1.21.11` | Fabric `>= 0.19.3` | Fabric API (`1.21.11`) | **`5.4.5`** | `21` | `temptation-companions-1.3-fabric-1.21.11.jar` |
-| `1.21.8` | Fabric `>= 0.19.3` | Fabric API (`1.21.8`) | **`5.2.2`** | `21` | `temptation-companions-1.3-fabric-1.21.8.jar` |
-| `1.21.7` | Fabric `>= 0.19.3` | Fabric API (`1.21.7`) | **`5.2.1`** | `21` | `temptation-companions-1.3-fabric-1.21.7.jar` |
-| `1.21.4` | Fabric `>= 0.19.3` | Fabric API (`1.21.4`) | **`4.8.5`** | `21` | `temptation-companions-1.3-fabric-1.21.4.jar` |
-| `1.21.1` | Fabric `>= 0.19.3` | Fabric API (`1.21.1`) | **`4.9.3`** | `21` | `temptation-companions-1.3-fabric-1.21.1.jar` |
-| `1.21.1` | NeoForge `>= 21.1` | — | **`4.9.3+`** | `21` | `temptation-companions-1.3-neoforge-1.21.1.jar` |
+| `26.4.1` | Fabric `>= 0.20.0` | Fabric API (`0.170.0+26.4.1`) | **`5.6`** | `25` | `temptation-companions-1.4-fabric-26.4.1.jar` |
+| `26.4` | Fabric `>= 0.20.1` | Fabric API (`0.169.4+26.4`) | **`5.6-alpha-1`** | `25` | `temptation-companions-1.4-fabric-26.4.jar` |
+| `26.3` | Fabric `>= 0.19.5` | Fabric API (`0.170.0+26.3`) | **`5.5.7`** | `25` | `temptation-companions-1.4-fabric-26.3.jar` |
+| `26.2` | Fabric `>= 0.19.3` | Fabric API (`0.161.2+26.2`) | **`5.5.3`** | `25` | `temptation-companions-1.4-fabric-26.2.jar` |
+| `26.1.2` | Fabric `>= 0.19.3` | Fabric API (`0.155.5+26.1.2`) | **`5.5.2`** | `25` | `temptation-companions-1.4-fabric-26.1.2.jar` |
+| `1.21.11` | Fabric `>= 0.19.3` | Fabric API (`0.141.7+1.21.11`) | **`5.4.5`** | `21` | `temptation-companions-1.4-fabric-1.21.11.jar` |
+| `1.21.8` | Fabric `>= 0.19.3` | Fabric API (`0.136.1+1.21.8`) | **`5.2.2`** | `21` | `temptation-companions-1.4-fabric-1.21.8.jar` |
+| `1.21.7` | Fabric `>= 0.19.3` | Fabric API (`0.129.0+1.21.7`) | **`5.2.1`** | `21` | `temptation-companions-1.4-fabric-1.21.7.jar` |
+| `1.21.4` | Fabric `>= 0.19.3` | Fabric API (`0.119.4+1.21.4`) | **`4.8.5`** | `21` | `temptation-companions-1.4-fabric-1.21.4.jar` |
+| `1.21.1` | Fabric `>= 0.19.3` | Fabric API (`0.116.19+1.21.1`) | **`4.9.3`** | `21` | `temptation-companions-1.4-fabric-1.21.1.jar` |
+| `1.21.1` | NeoForge `>= 21.1` | — | **`4.9.3+`** | `21` | `temptation-companions-1.4-neoforge-1.21.1.jar` |
 
-## Installation
+---
 
-1. Install **Fabric Loader** (for Fabric builds) or **NeoForge** (for `1.21.1` NeoForge).
-2. Download the matching jar for your Minecraft version from [Releases](https://github.com/nxrtwee/Temptation-Companions/releases).
-3. Drop **Fabric API** (on Fabric builds), the matching **GeckoLib** jar (see strict requirements above), and the Temptation Companions jar into your `.minecraft/mods` folder.
-4. Launch the game.
+## Установка
 
-## Getting started
+1. Установите **Fabric Loader** (для Fabric-сборок) или **NeoForge** (для `1.21.1` NeoForge).
+2. Скачайте нужный `.jar` для вашей версии Minecraft со страницы [Релизов](https://github.com/nxrtwee/Temptation-Companions/releases).
+3. Поместите в папку `.minecraft/mods`:
+   - `temptation-companions-1.4-*.jar`;
+   - точную версию **GeckoLib** из таблицы выше;
+   - **Fabric API** (только для сборок Fabric).
+4. Запустите игру с нужной версией Java (`21` для `1.21.x`, `25` для `26.x`).
 
-Companions can be spawned via their dedicated creative tab spawn eggs, found in the wild (such as finding
-Allie's Lamp in Nether chests), or spawned via commands:
+---
 
-```
-/sexmod spawn jenny
-```
+## Управление и команды
 
-Right-click a companion to open her menu, choose a category, and select a scene (ensure you have the
-required payment in your inventory). Some scenes occur on a bed — if one is nearby, she will guide you there.
+### Клавиши
 
-Use `/sexmod scene <name>` to quickly preview a scene with the nearest companion.
-
-## Controls
-
-| Key | Action |
+| Клавиша | Действие |
 |---|---|
-| **Shift** | Set pace during active scene — tap or hold |
-| **Space** | Finish / Climax (only when horny meter is full) |
-| **X** | End scene |
-| **N** | Open scene tuning panel |
-| **Z** | Open mod settings |
-| **V** | Show nearby companion HP & hunger HUD |
+| **ПКМ по компаньонке** | Открыть меню взаимодействия (взаимодействие, команды, сцены) |
+| **Shift + ПКМ** | Открыть инвентарь и рюкзак (`27` слотов + `6` слотов экипировки) |
+| **Shift** *(в сцене)* | Задать темп — нажатием или удержанием |
+| **Space** *(в сцене)* | Финал (активно при полном `HornyMeter`) |
+| **X** | Прервать / завершить сцену |
+| **N** | Панель подгонки камеры, позиции и размеров сцены |
+| **Z** | Настройки мода (шейдинг, фейды, пропорции, дома, импорт паков) |
+| **V** | Окно статуса и предпросмотра с вращаемой камерой (без лимита дистанции) |
 
-All keybindings can be customized in Options → Controls → Temptation Companions.
+Все клавиши можно переназначить в **Настройки → Управление → Temptation Companions**.
 
-## Configuration
+### Команды (`/tc`)
 
-In-game tuning is automatically saved to `.minecraft/config/`:
-- `sexmod-settings.properties` — mod toggles, shading mode, and fade duration
-- `sexmod-camera.json` — camera angles and offsets per scene phase
-- `sexmod-<girl>-scene-layout.properties` — character placement and distance
-- `sexmod-<girl>-scene-body.properties` — character proportions
+| Команда | Описание |
+|---|---|
+| `/tc spawn <персонаж>` | Призвать компаньонку (например, `/tc spawn jenny`) |
+| `/tc scene <название>` | Быстро запустить сцену с ближайшей компаньонкой |
+| `/tc custom list` | Список импортированных пользовательских ресурспаков |
+| `/tc custom spawn <packId>` | Призвать кастомного персонажа из отдельного ресурспака |
+| `/tc sethome <pos1> <pos2> <name>` | Создать домашнюю зону |
+| `/tc delhome <name>` | Удалить домашнюю зону |
+| `/tc listhomes` | Показать список всех сохранённых домов |
+| `/tc showhome <name>` | Подсветить границы дома частицами |
+
+---
+
+## Возможности ИИ и механики
+
+- **Добыча и сбор по командам** — `Добывай дерево`, `Добывай камень`, `Добывай руду`, `Добывай еду` и `Собирай растения` (с подменю **Цветы** / **Грядки** и автоматической засадкой семян обратно). Каждое задание выполняется в пределах ~2–3 минут с плавной доработкой последней цели и постепенной выдачей добытого лута игроку.
+- **Автономное выживание** — симуляция голода и здоровья, автопитание, крафт базовых утилит, переплавка в печи, складывание вещей в сундуки, подбор предметов, блок щитом, спасение Тотемом бессмертия и криты в прыжке.
+- **Состояние «Одеться / Раздеться»** — переход `dressed → nude` оплачивается по стандартным правилам, возврат `nude → dressed` бесплатный; текущее состояние и режим следования полностью сохраняются при перезаходе в мир.
+- **Вращаемый предпросмотр (`V`)** — работает даже если спутница далеко от игрока (сервер автоматически удерживает чанк через region ticket на время просмотра).
+- **Мультиплеер** — у каждой компаньонки над ником отображается владелец; другие игроки видят урезанное меню без команд, инвентаря и сцен.
+- **Предметы** — **Лампа Элли** (призыв джинна Элли), **Лассо** (приручение и ведение за собой), **Зелья похоти** (обычное, взрывное, оседающее и стрела) и **13 пиксельных `32×32` яиц призыва**.
+
+---
+
+## Конфигурация
+
+Настройки сохраняются автоматически в `.minecraft/config/`:
+- `sexmod-settings.properties` — переключатели, режим освещения и длительность затемнения;
+- `sexmod-camera.json` — ракурсы камеры по фазам сцен;
+- `sexmod-<girl>-scene-layout.properties` — смещения и дистанции персонажей;
+- `sexmod-<girl>-scene-body.properties` — индивидуальные пропорции моделей;
+- `temptation_companions/packs/` — импортированные пользовательские ресурспаки и их метаданные.
 
 > [!NOTE]
-> **Camera and Scene Tuning:**
-> Default scene framing and camera positions are pre-configured. However, due to differences in companion models, player FOV, and custom perspectives, certain scenes or phases may require manual adjustment via the **N** key tuning panel. The default values may not be optimal for every setup and can be freely fine-tuned in-game.
+> **Подгонка камеры и сцен:** базовые ракурсы уже настроены, однако из-за разного роста моделей, FOV и пользовательских перспектив отдельные сцены могут потребовать ручной подгонки через клавишу **N**.
 
 > [!NOTE]
-> **Shaders & Iris Compatibility:**
-> The mod is fully compatible with Iris/Oculus shaders and vanilla lighting. Shaders are automatically detected at runtime, seamlessly switching companion rendering to the standard shader-safe cutout pipeline for full dynamic lighting, shadows, and PBR. You can also toggle between Flat-Lit and Shader-Safe rendering manually in the mod settings menu (**Z**).
+> **Шейдеры (Iris / Oculus):** мод автоматически определяет активные шейдеры и переключает рендер на Shader-Safe пайплайн с корректными тенями и динамическим освещением. При желании режим **Flat-Lit / Shader-Safe** можно переключить вручную в настройках (**Z**).
 
-## Building from source
+---
+
+## Сборка из исходников
 
 ```bash
 git clone https://github.com/nxrtwee/Temptation-Companions
 cd Temptation-Companions
-./gradlew build
+./gradlew assemble -Pmod_version=1.4 -x test
 ```
 
-The compiled jar will be located in `build/libs/`.
+Готовый `.jar` появится в папке `build/libs/`.
 
-*Note: For Fabric branches, place the matching GeckoLib jar in `libs/` (for example `geckolib-fabric-26.2-5.5.3.jar` or `geckolib-fabric-26.4-5.6-alpha-1.jar`). NeoForge `1.21.1` resolves GeckoLib automatically via Maven.*
+*Примечание: для Fabric-веток положите соответствующий `.jar` GeckoLib в папку `libs/`. Ветка `1.21.1-neoforge` подтягивает GeckoLib автоматически через Maven.*
 
-## Credits and license
+---
 
-This is an independent modern Fabric & NeoForge port and continuation of the classic companion mod. The code in
-this repository is open for community enjoyment under the repository license. Original character designs,
-rigs, animations, and voice lines remain the property of their respective creators.
+## Авторство и лицензия
 
-Russian documentation: [README.ru.md](README.ru.md).
+Независимый современный порт и развитие классического мода на компаньонок для Fabric и NeoForge. Код в репозитории распространяется согласно лицензии проекта. Оригинальные модели персонажей, риги, анимации и озвучка принадлежат их первоначальным авторам.
+
+Данный проект **не является форком** [Pleasure Horizons](https://github.com/WitherAce/Pleasure-Horizons) и не имеет с ним ничего общего: весь код написан самостоятельно. Совпадать могут только классические ассеты оригинального мода, которые также не принадлежат Pleasure Horizons.
