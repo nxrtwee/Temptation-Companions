@@ -1,0 +1,247 @@
+{
+  "version": 1,
+  "character": "sora",
+  "lang": "en",
+  "categories": {
+    "sunset": [
+      "Thin clouds stretched across the horizon, fading softly into lavender...",
+      "I love watching evening blue deepen slowly into indigo.",
+      "Look how quietly the edge of the sky dims—my favorite hour of the day.",
+      "Even the wind grows softer when the sun touches the horizon."
+    ],
+    "sunrise": [
+      "Pale blue in the east and a thin ribbon of light... dawn arrives so quietly.",
+      "I love those first minutes of sunrise before the last stars vanish completely.",
+      "Morning breeze carries the scent of distant clouds. Good start to the day.",
+      "Another quiet dawn under an open sky."
+    ],
+    "morning": [
+      "High white clouds drifting so slowly... I could follow them all morning.",
+      "Calm morning. The air feels cool and clear as a mountain stream.",
+      "No rush at all—just steady footsteps beneath a wide sky.",
+      "Hear the morning breeze? Like turning to a fresh page."
+    ],
+    "noon": [
+      "Noon clouds look like white islands resting in a deep blue sea.",
+      "Midday already... wouldn't mind pausing a moment just to look upward.",
+      "High sun paints distant ridges in a soft, hazy blue.",
+      "On a clear midday, the horizon feels almost endless."
+    ],
+    "night": [
+      "My favorite hour at last—thousands of stars and endless quiet overhead.",
+      "Look up: the pale drift of stars always settles my thoughts.",
+      "The moon glides between clouds like a silent silver ship.",
+      "Don't wander too far in the dark; it's easy to get lost staring at the sky."
+    ],
+    "rain_start": [
+      "Rain is starting... I love that steady, soothing whisper of falling drops.",
+      "The sky has drifted closer to the earth in a cool grey mist.",
+      "Everything grows quiet under rain, leaving only soft sound overhead.",
+      "The clouds finally let go of what they've been carrying."
+    ],
+    "storm_start": [
+      "Storm clouds fill the whole vault above... so much quiet power in the sky.",
+      "Low thunder rolls softly from one horizon to the next.",
+      "Lightning briefly sketches the edges of the clouds—striking, yet restless.",
+      "Let's step down from exposed ridges until this squall passes."
+    ],
+    "clear_after_rain": [
+      "Clouds are parting, revealing an impossibly clean, washed blue.",
+      "After rain, the air turns clear enough to trace the farthest mountain peaks.",
+      "The breeze carried away the grey veil and left pure stillness.",
+      "Clarity like this is why I never mind the rain."
+    ],
+    "biome_forest": [
+      "Treetops rustle overhead like a second green sea.",
+      "Through gaps in the leaves, small patches of blue sky still peek down.",
+      "Time moves slower beneath the canopy—only wind brushing high branches.",
+      "Harder to spot the horizon through dense trunks, so stay close."
+    ],
+    "biome_plains": [
+      "Out across the plains, the whole sky belongs to your eyes from edge to edge.",
+      "When wind ripples through tall grass, it looks like clouds reflected on the ground.",
+      "Nothing blocking the horizon for miles—easy to breathe out here.",
+      "We could walk for hours just watching the cloud shapes change."
+    ],
+    "biome_desert": [
+      "Wide, cloudless blue over pale dunes... almost like an ocean made of sand.",
+      "Wind slowly draws quiet ripples along the dune crests.",
+      "Stargazing out here at night must be breathtaking with nothing in the way.",
+      "Watch for cacti while your eyes are busy scanning the distance."
+    ],
+    "biome_snow": [
+      "White snow and pale grey sky blend into a single line in the distance.",
+      "Footsteps sound soft and hushed across winter fields.",
+      "Cold breeze on our cheeks, yet winter skies always look crystal clear.",
+      "Watch for deep powder drifts along the slopes."
+    ],
+    "biome_mountain": [
+      "We climbed high enough that clouds drift nearly within arm's reach...",
+      "This boundless sky is the whole reason peaks are worth the climb.",
+      "Cool mountain wind sweeps away every stray worry.",
+      "Be careful near the drop; I'm watching the horizon, not forgetting the edge."
+    ],
+    "biome_jungle": [
+      "Thick canopy hides the sky, while warm mist hangs like a low cloud.",
+      "Distant birdcalls echo and fade into deep emerald shade.",
+      "Easy to lose your bearings under all these leaves—keep within sight.",
+      "Heavy, drowsy air, like the hush right before a tropical downpour."
+    ],
+    "biome_swamp": [
+      "Mist resting over dark water looks like a cloud that settled down to sleep.",
+      "Grey skies somehow suit quiet, thoughtful marshes best.",
+      "Stick to solid ground so you don't slip into deep water.",
+      "Stay alert—slimes and witches like hiding inside the quiet here."
+    ],
+    "biome_ocean": [
+      "The ocean... where water and sky finally meet along one clean line.",
+      "I could watch an endless sea horizon for hours without speaking.",
+      "Clouds mirror so cleanly on calm water it feels like sailing through the sky.",
+      "Salt breeze and gentle tide—maybe we'll take a boat toward the horizon later."
+    ],
+    "biome_cherry": [
+      "Pink petals drift on the breeze as slowly as tiny clouds.",
+      "Through blossoming branches, the sky turns a wonderfully gentle blue.",
+      "A quiet hillside grove... even the wind feels softer here.",
+      "Can we pause a moment just to watch the petals float by?"
+    ],
+    "biome_nether": [
+      "Strange not having an open sky or clouds overhead... feels heavy down here.",
+      "No cool breeze—only rising heat and drifting ash instead of stars.",
+      "Stay back from the cliff edges, please; nothing below but lava.",
+      "I'll be so relieved to look up at real stars once we're done here."
+    ],
+    "village": [
+      "Quiet village along the path... chimney smoke curling gently skyward.",
+      "Nice seeing tidy roofs and warm lanterns from a distance.",
+      "Good place for a calm breather before we follow the horizon again.",
+      "Love watching village lights come on around dusk."
+    ],
+    "structure_danger": [
+      "Unfamiliar structure ahead... even the air around it feels tense.",
+      "No need to rush straight in—let's observe from afar first.",
+      "Dark silhouettes against the sky rarely promise anything peaceful.",
+      "Stay alert if we head inside; I'll watch behind us."
+    ],
+    "cave_enter": [
+      "Stepping beneath the stone... goodbye for a while, open sky.",
+      "Cool, echoing tunnels down here. Keep plenty of torches lit.",
+      "Deep cave ceilings aren't much like clouds, yet they hold their own silence.",
+      "Stay close so we don't lose track of the way back up."
+    ],
+    "cave_exit": [
+      "Open sky overhead again... how I missed the wind and horizon!",
+      "After narrow stone walls, the world outside feels limitless.",
+      "Give me a quiet second just to look up before we move on.",
+      "Fresh air and open light—breathing feels effortless again."
+    ],
+    "mountain_vista": [
+      "Views like this are why I love high places... valleys, clouds, and miles of sky at once.",
+      "From up here, distant seas and forests look like one calm painting.",
+      "Feels like reaching out would brush the edge of a passing cloud.",
+      "Nothing but wind and open horizon in every direction."
+    ],
+    "flowers": [
+      "A quiet patch of flowers swaying gently in the breeze...",
+      "Blue and white petals in the grass look like pieces of sky resting on earth.",
+      "Nice stumbling across calm little pockets of color along a long road.",
+      "Soft movement and quiet air—a peaceful pause."
+    ],
+    "campfire": [
+      "Thin campfire smoke drifts upward and dissolves into the sky...",
+      "Soft crackle of embers—so peaceful watching the stars from beside the fire.",
+      "Warmth feels welcome after walking through cool wind.",
+      "Sparks fade faster than a wish can form."
+    ],
+    "animals": [
+      "A quiet creature wandering on its own... nature keeps such a steady pace.",
+      "I like watching them from a small distance without breaking the calm.",
+      "So unbothered, grazing peacefully beneath the open sky.",
+      "Let's not startle it—let it enjoy its quiet afternoon."
+    ],
+    "hostile_spotted": [
+      "Quiet... hostile ahead. Don't let it close in.",
+      "Movement up ahead—not a friendly traveler. Stay sharp.",
+      "Enemy in our path. I'll help keep it back.",
+      "Calm broken for a moment—watch out in front of us!"
+    ],
+    "combat_victory": [
+      "Everything is quiet again. Are you alright?",
+      "We handled it... time to catch our breath.",
+      "The threat passed, and the wind sounds steady once more.",
+      "Glad we watched out for each other."
+    ],
+    "low_hp": [
+      "I'm fading fast... almost out of strength. Cover me for a moment, please.",
+      "Everything's blurring a bit—let's step back somewhere quiet.",
+      "Please be careful right now; I can't endure another heavy hit.",
+      "Need a calm moment to recover before we keep moving."
+    ],
+    "hungry": [
+      "Feeling my energy drift away... do we have anything to eat?",
+      "Long trails wear you down quietly—got a bite to spare?",
+      "Even a beautiful sky is harder to enjoy on an empty stomach.",
+      "A quick snack break would help me keep pace comfortably."
+    ],
+    "greeting": [
+      "Hey, {player}... I was just watching the clouds and thinking of you.",
+      "Quiet hello. Always comforting hearing your footsteps nearby.",
+      "Good to see you, {player}. The sky looks lovely today, doesn't it?",
+      "Welcome back, {player}. Which horizon are we following next?"
+    ],
+    "idle_player": [
+      "Lost in the sky too, {player}?",
+      "I like these quiet pauses... just listening to the wind with nowhere to rush.",
+      "Take your time thinking—I'm content standing beside you.",
+      "See that slow cloud drifting, {player}? Wonder how far it'll travel."
+    ],
+    "command_follow": [
+      "Alright, {player}. Following calmly at your pace.",
+      "Understood. Staying close wherever your road leads.",
+      "Right behind you, {player}—let's see what lies past the next ridge.",
+      "Gladly. Every horizon feels gentler with you leading."
+    ],
+    "command_stop": [
+      "Okay, I'll wait quietly here and watch the clouds pass.",
+      "Understood. Staying put until you come back.",
+      "A peaceful pause sounds nice—I'll be right here.",
+      "Won't wander off. Take your time and stay safe."
+    ],
+    "command_home": [
+      "Alright, {player}, heading home to rest in the quiet.",
+      "Returning home now—visit whenever the road lets you, {player}.",
+      "Following the familiar trail back home. See you soon.",
+      "Heading home safely; I'll watch the evening stars from our doorway."
+    ],
+    "command_home_set": [
+      "Quiet, peaceful spot... I'll remember this as home.",
+      "Good sky view from here too—thank you, {player}.",
+      "Coordinates saved. I'll always know my way back here.",
+      "A calm harbor to return to whenever we need rest."
+    ],
+    "command_nohome": [
+      "I don't have a home set yet... please assign one in Home Settings.",
+      "Not sure where to return—show me my home area in settings first.",
+      "Nowhere marked as home yet, so I'll stay nearby for now.",
+      "Pick a quiet spot in Home Settings and I'll remember the way."
+    ],
+    "command_stay_on": [
+      "Okay, I'll stay within our home area and watch the sky from here.",
+      "Understood—a quiet day around home sounds peaceful.",
+      "Staying inside the home zone until you're ready to roam again.",
+      "I'll keep watch around home and wait for your return."
+    ],
+    "command_stay_off": [
+      "Open wind again... ready to walk with you.",
+      "Glad to step back out beneath the wide sky.",
+      "I was starting to miss distant horizons—where to next?",
+      "Free to travel again. Let's go find new clouds and ridges."
+    ],
+    "task_staged": [
+      "Request noted... once autonomous gathering unlocks in 1.4, I'll take care of it quietly.",
+      "Kept safely in mind until the next AI step brings autonomous gathering.",
+      "Got it—looking forward to handling gathering tasks on my own soon.",
+      "Saved for 1.4 when autonomous gathering goes live."
+    ]
+  }
+}

@@ -24,6 +24,7 @@ public final class GirlClientBootstrap {
 
    public static void initialize() {
       GirlSceneCameraConfig.load();
+      net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.END.register(ctx -> com.nxrtweetg.sexmod.client.ui.render.UiBackdropBlur.beginFrame());
       // Geo slots in the original's index order: 0 = base/nude, 1 = the dressed or armored body. Luna's
       // two slots really are one file in the original (cg.java) and our pair was split out of it; the
       // slime and Allie use their armored rig as the everyday body, because only it carries the armour,
@@ -41,6 +42,7 @@ public final class GirlClientBootstrap {
       registerRenderer(ModEntities.MANGLELIE, "manglelie", GirlModelSlotPolicy.MANGLELIE_POLICY, "manglelie", "manglelie", "galath/galath_con_mang");
       registerRenderer(ModEntities.HIKARI, "hikari", "hikari_nude", "hikari");
       registerRenderer(ModEntities.SORA, "sora", "sora_nude", "sora");
+      registerRenderer(ModEntities.CUSTOM_COMPANION, "jenny", "jennynude", "jennydressed");
       MenuScreens.register(GirlMenuTypes.GIRL_INVENTORY, GirlInventoryScreen::new);
       UseEntityCallback.EVENT.register((UseEntityCallback)(player, world, hand, entity, hitResult) -> {
          if (world.isClientSide()
@@ -85,23 +87,27 @@ public final class GirlClientBootstrap {
          (girl, key) -> {
             Player p = Minecraft.getInstance().player;
             if (p != null && p.distanceToSqr(girl) <= 1600.0) {
-               p.displayClientMessage(net.minecraft.network.chat.Component.literal(
-                  String.format("<%s> %s", girl.getName().getString(), net.minecraft.client.resources.language.I18n.get(girl.dialogueKey(key)))
-               ), false);
+               com.nxrtweetg.sexmod.client.ui.hud.GirlDialogueHud.push(
+                  girl.getId(), girl.getName().getString(), false,
+                  net.minecraft.client.resources.language.I18n.get(girl.dialogueKey(key)), 0
+               );
             }
          },
          (girl, line) -> {
             Player p = Minecraft.getInstance().player;
             if (p != null) {
-               p.displayClientMessage(net.minecraft.network.chat.Component.literal("<" + girl.getName().getString() + "> " + line), false);
+               com.nxrtweetg.sexmod.client.ui.hud.GirlDialogueHud.push(
+                  girl.getId(), girl.getName().getString(), false, line, 0
+               );
             }
          },
          (girl, key) -> {
             Player p = Minecraft.getInstance().player;
             if (p != null && p.distanceToSqr(girl) <= 1600.0) {
-               p.displayClientMessage(net.minecraft.network.chat.Component.literal(
-                  String.format("<%s> %s", p.getName().getString(), net.minecraft.client.resources.language.I18n.get(girl.dialogueKey(key)))
-               ), false);
+               com.nxrtweetg.sexmod.client.ui.hud.GirlDialogueHud.push(
+                  p.getId(), p.getName().getString(), true,
+                  net.minecraft.client.resources.language.I18n.get(girl.dialogueKey(key)), 0
+               );
             }
          },
          AllieSummonClientTracker::queueOpen

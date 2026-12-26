@@ -136,7 +136,8 @@ public final class SmartPathfinder {
                continue;
             }
 
-            double tentativeG = current.g + step.cost();
+            double turnPenalty = directionChangePenalty(current.incomingStep, step);
+            double tentativeG = current.g + step.cost() + turnPenalty;
             SearchNode existing = allNodes.get(step.to());
             if (existing != null) {
                if (existing.closed || tentativeG >= existing.g - 1e-4) {
@@ -461,6 +462,29 @@ public final class SmartPathfinder {
          }
       }
       return world.isSolidSupport(supportPos);
+   }
+
+   private static double directionChangePenalty(PathStep prev, PathStep next) {
+      if (prev == null || next == null || prev.type() != MoveType.WALK || next.type() != MoveType.WALK) {
+         return 0.0;
+      }
+      double pdx = prev.to().getX() - prev.from().getX();
+      double pdz = prev.to().getZ() - prev.from().getZ();
+      double ndx = next.to().getX() - next.from().getX();
+      double ndz = next.to().getZ() - next.from().getZ();
+      double pl = Math.sqrt(pdx * pdx + pdz * pdz);
+      double nl = Math.sqrt(ndx * ndx + ndz * ndz);
+      if (pl < 1e-4 || nl < 1e-4) {
+         return 0.0;
+      }
+      double dot = (pdx * ndx + pdz * ndz) / (pl * nl);
+      if (dot > 0.96) {
+         return 0.0;
+      }
+      if (dot > 0.65) {
+         return 0.14; // mild bias against unnecessary 45-degree weaving
+      }
+      return 0.36; // strong bias against 90-degree staircase zig-zags
    }
 
    private static double heuristic(BlockPos from, BlockPos to) {
