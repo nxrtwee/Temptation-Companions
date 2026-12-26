@@ -12,7 +12,8 @@ public final class GirlSceneStarter {
       girl.coreState().setActivePlayerId(player.getUUID());
       // Use girl.paymentItemFor/paymentAmountFor so per-character overrides (e.g. Luna's fish) apply
       girl.coreState().setPaymentItem(girl.paymentItemFor(action));
-      girl.coreState().setPaymentItemsAmount(girl.paymentAmountFor(action));
+      boolean freeDressUp = action == GirlSceneAction.STRIP && girl.isNudeModel();
+      girl.coreState().setPaymentItemsAmount(freeDressUp ? 0 : girl.paymentAmountFor(action));
       girl.coreState().setFollowUpAction(action.followUpAction());
       girl.coreState().setShouldBeAtTarget(false);
       girl.coreState().setShouldBeAtTargetYaw(false);

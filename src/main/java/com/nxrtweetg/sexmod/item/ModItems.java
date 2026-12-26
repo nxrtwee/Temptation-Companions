@@ -23,9 +23,6 @@ public final class ModItems {
    public static final List<DeferredItem<? extends Item>> ALL_ITEMS = new ArrayList<>();
 
    public static final DeferredItem<AllieLampItem> ALLIES_LAMP = register("allies_lamp", AllieLampItem::new);
-   public static final DeferredItem<GalathCoinItem> GALATH_COIN = register("galath_coin", GalathCoinItem::new);
-   public static final DeferredItem<DragonStaffItem> DRAGON_STAFF = register("dragon_staff", DragonStaffItem::new);
-   public static final DeferredItem<TribeEggItem> TRIBE_EGG = register("tribe_egg", TribeEggItem::new);
    public static final DeferredItem<LassoItem> LASSO = register("lasso", LassoItem::new);
 
    public static final DeferredItem<GirlSpawnEggItem> JENNY_SPAWN_EGG = register("jenny_spawn_egg", p -> new GirlSpawnEggItem(ModEntities.JENNY, p));

@@ -14,6 +14,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
@@ -30,9 +31,16 @@ public final class GirlClientBootstrap {
       );
       modEventBus.addListener(GirlSceneInputController::registerKeyMappings);
 
+      NeoForge.EVENT_BUS.addListener((RenderLevelStageEvent event) -> {
+         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL) {
+            com.nxrtweetg.sexmod.client.ui.render.UiBackdropBlur.beginFrame();
+         }
+      });
+
       NeoForge.EVENT_BUS.addListener((PlayerInteractEvent.EntityInteract event) -> {
          if (event.getLevel().isClientSide()
             && event.getHand() == InteractionHand.MAIN_HAND
+            && !event.getEntity().isShiftKeyDown()
             && event.getTarget() instanceof SceneGirlEntity girl
             && girl.hasInteractionMenu()
             && girl.trackedScenePhase() == com.nxrtweetg.sexmod.girls.scene.GirlScenePhase.IDLE
@@ -45,7 +53,6 @@ public final class GirlClientBootstrap {
       });
 
       GirlSceneHud.register(modEventBus);
-      // GirlDebugHud.register();  // Debug HUD hidden — numpad fade editor still active via GirlSceneInputController
       GirlSceneInputController.register();
       GirlSceneCameraController.register();
       GirlSceneCameraTuner.register();
@@ -72,23 +79,27 @@ public final class GirlClientBootstrap {
          (girl, key) -> {
             net.minecraft.world.entity.player.Player p = Minecraft.getInstance().player;
             if (p != null && p.distanceToSqr(girl) <= 1600.0) {
-               p.displayClientMessage(net.minecraft.network.chat.Component.literal(
-                  String.format("<%s> %s", girl.getName().getString(), net.minecraft.client.resources.language.I18n.get(girl.dialogueKey(key)))
-               ), false);
+               com.nxrtweetg.sexmod.client.ui.hud.GirlDialogueHud.push(
+                  girl.getId(), girl.getName().getString(), false,
+                  net.minecraft.client.resources.language.I18n.get(girl.dialogueKey(key)), 0
+               );
             }
          },
          (girl, line) -> {
             net.minecraft.world.entity.player.Player p = Minecraft.getInstance().player;
             if (p != null) {
-               p.displayClientMessage(net.minecraft.network.chat.Component.literal("<" + girl.getName().getString() + "> " + line), false);
+               com.nxrtweetg.sexmod.client.ui.hud.GirlDialogueHud.push(
+                  girl.getId(), girl.getName().getString(), false, line, 0
+               );
             }
          },
          (girl, key) -> {
             net.minecraft.world.entity.player.Player p = Minecraft.getInstance().player;
             if (p != null && p.distanceToSqr(girl) <= 1600.0) {
-               p.displayClientMessage(net.minecraft.network.chat.Component.literal(
-                  String.format("<%s> %s", p.getName().getString(), net.minecraft.client.resources.language.I18n.get(girl.dialogueKey(key)))
-               ), false);
+               com.nxrtweetg.sexmod.client.ui.hud.GirlDialogueHud.push(
+                  p.getId(), p.getName().getString(), true,
+                  net.minecraft.client.resources.language.I18n.get(girl.dialogueKey(key)), 0
+               );
             }
          },
          AllieSummonClientTracker::queueOpen
@@ -109,6 +120,7 @@ public final class GirlClientBootstrap {
       registerRenderer(event, ModEntities.MANGLELIE, "manglelie", GirlModelSlotPolicy.MANGLELIE_POLICY, "manglelie", "manglelie", "galath/galath_con_mang");
       registerRenderer(event, ModEntities.HIKARI, "hikari", "hikari_nude", "hikari");
       registerRenderer(event, ModEntities.SORA, "sora", "sora_nude", "sora");
+      registerRenderer(event, ModEntities.CUSTOM_COMPANION, "jenny", "jennynude", "jennydressed");
    }
 
    private static void registerRenderer(

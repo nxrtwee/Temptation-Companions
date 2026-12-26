@@ -50,8 +50,8 @@ public final class LunaEntity extends SceneGirlEntity {
       "bjmoan", "horninya",
       "aftersessionmoan", "moan"
    );
-   private static final GirlAnimationSet ANIMATIONS = new GirlAnimationSet("cat", OWN_ANIMATIONS);
-   private static final GirlSoundSet SOUNDS = new GirlSoundSet("luna", OWN_SOUNDS, SOUND_SUBSTITUTES);
+   public static final GirlAnimationSet ANIMATIONS = new GirlAnimationSet("cat", OWN_ANIMATIONS);
+   public static final GirlSoundSet SOUNDS = new GirlSoundSet("luna", OWN_SOUNDS, SOUND_SUBSTITUTES);
    private boolean clientIdle2;
 
    public LunaEntity(EntityType<? extends LunaEntity> entityType, Level world) {
@@ -236,7 +236,6 @@ public final class LunaEntity extends SceneGirlEntity {
       }
 
       this.beginCustomInteraction(player, HEAD_PAT);
-      player.displayClientMessage(Component.literal("Started " + this.getName().getString() + " action: " + HEAD_PAT), false);
       return true;
    }
 }

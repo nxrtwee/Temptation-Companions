@@ -7,6 +7,7 @@ import com.nxrtweetg.sexmod.girls.ai.behavior.GirlHomeKeepTask;
 import com.nxrtweetg.sexmod.girls.ai.behavior.GirlPickupItemTask;
 import com.nxrtweetg.sexmod.girls.ai.behavior.GirlSurvivalTask;
 import com.nxrtweetg.sexmod.girls.ai.combat.GirlCombatTask;
+import com.nxrtweetg.sexmod.girls.ai.dialogue.GirlDialogueController;
 import com.nxrtweetg.sexmod.girls.ai.inventory.GirlInventoryManager;
 import com.nxrtweetg.sexmod.girls.ai.look.GirlGazeDirector;
 import com.nxrtweetg.sexmod.girls.ai.look.GirlHumanLookControl;
@@ -18,6 +19,7 @@ import com.nxrtweetg.sexmod.girls.ai.world.CraftUtilityTask;
 import com.nxrtweetg.sexmod.girls.ai.world.EatAndCareTask;
 import com.nxrtweetg.sexmod.girls.ai.world.FurnaceCookingTask;
 import com.nxrtweetg.sexmod.girls.ai.world.GatherCheapBlocksTask;
+import com.nxrtweetg.sexmod.girls.ai.world.GirlGatherOrderTask;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -35,6 +37,8 @@ public final class GirlAiBrain {
    private final RouteExecutor routeExecutor;
    private final GirlGazeDirector gazeDirector;
    private final GirlVisor visor;
+   private final GirlDialogueController dialogueController;
+   private GirlGatherOrderTask gatherOrderTask;
    private final List<GirlAiTask> tasks = new ArrayList<>();
 
    private GirlAiTask activeTask;
@@ -46,12 +50,15 @@ public final class GirlAiBrain {
       this.routeExecutor = new RouteExecutor(girl, this.inventoryManager, this.context);
       this.visor = new GirlVisor(girl);
       this.gazeDirector = new GirlGazeDirector(girl, this.context, this.visor);
+      this.dialogueController = new GirlDialogueController(girl, this.context, this.visor, this.gazeDirector);
 
       if (this.capabilities.fullAutonomousAi()) {
          this.tasks.add(new GirlSurvivalTask(girl));
          this.tasks.add(new GirlTestDirectiveTask(girl, this.inventoryManager, this.context, this.routeExecutor));
          this.tasks.add(new GirlCombatTask(girl, this.inventoryManager, this.context, this.routeExecutor));
          this.tasks.add(new EatAndCareTask(girl, this.inventoryManager, this.context));
+         this.gatherOrderTask = new GirlGatherOrderTask(girl, this.inventoryManager, this.context, this.routeExecutor);
+         this.tasks.add(this.gatherOrderTask);
          this.tasks.add(new GirlHomeKeepTask(girl, this.inventoryManager, this.context, this.routeExecutor));
          this.tasks.add(new GirlFollowCatchupTask(girl, this.inventoryManager, this.context, this.routeExecutor));
          this.tasks.add(new GatherCheapBlocksTask(girl, this.inventoryManager, this.context, this.routeExecutor));
@@ -88,11 +95,20 @@ public final class GirlAiBrain {
       return this.gazeDirector;
    }
 
+   public GirlDialogueController dialogueController() {
+      return this.dialogueController;
+   }
+
+   public GirlGatherOrderTask gatherOrderTask() {
+      return this.gatherOrderTask;
+   }
+
    public void tickAlwaysServer(ServerLevel level) {
       this.context.tickCooldowns(level.getGameTime());
       if (!this.girl.hasActiveScene() && !this.girl.isDowned()) {
          this.visor.tick(level);
          this.context.updateElevationAndMasterMemory(this.girl.getBlockY(), this.girl.master(), this.visor.snapshot());
+         this.dialogueController.tick(level);
       }
 
       if (this.capabilities.inventoryEnabled() && !this.girl.hasActiveScene() && !this.girl.isDowned()) {
@@ -127,6 +143,21 @@ public final class GirlAiBrain {
       if (this.girl.hasActiveScene() || this.girl.isDowned() || this.girl.isInteractingWithMenu() || this.girl.coreState().isGoingHome()) {
          this.stopActiveTask();
          return;
+      }
+
+      // Brief natural stop-and-look pause during scenic/discovery remarks (yields to danger or far catch-up)
+      if (this.gazeDirector.isReactionPausing() && !this.visor.snapshot().hasHostilesInSight()) {
+         net.minecraft.world.entity.player.Player master = this.girl.master();
+         boolean masterFar = master != null && this.girl.distanceToSqr(master) > 100.0;
+         String activeId = this.activeTask != null ? this.activeTask.id() : "";
+         boolean urgent = "combat".equals(activeId) || "survival".equals(activeId) || "eat_and_care".equals(activeId)
+            || this.activeTask instanceof GirlGatherOrderTask
+            || (this.gatherOrderTask != null && this.gatherOrderTask.hasActiveOrder());
+         if (!masterFar && !urgent) {
+            this.girl.getNavigation().stop();
+            this.context.setActivePathLookTarget(null);
+            return;
+         }
       }
 
       // Do not interrupt an in-progress block break unless survival hazard occurs

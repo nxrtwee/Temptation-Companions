@@ -4,6 +4,7 @@ import com.nxrtweetg.sexmod.SexmodMod;
 import com.nxrtweetg.sexmod.girls.allie.AllieEntity;
 import com.nxrtweetg.sexmod.girls.bee.BeeEntity;
 import com.nxrtweetg.sexmod.girls.bia.BiaEntity;
+import com.nxrtweetg.sexmod.girls.custom.CustomCompanionEntity;
 import com.nxrtweetg.sexmod.girls.ellie.EllieEntity;
 import com.nxrtweetg.sexmod.girls.galath.GalathEntity;
 import com.nxrtweetg.sexmod.girls.goblin.GoblinEntity;
@@ -34,7 +35,6 @@ public final class ModEntities {
    private static final boolean ENABLE_BEE = true;
    private static final boolean ENABLE_GALATH = true;
    private static final boolean ENABLE_MANGLELIE = true;
-   /** What vanilla would work out from the 1.95 hit box on its own; spelled out so the slime can differ. */
    private static final float DEFAULT_EYE_HEIGHT = 1.95F * 0.85F;
    private static final float DEFAULT_WIDTH = 0.6F;
    private static final float DEFAULT_HEIGHT = 1.95F;
@@ -45,19 +45,17 @@ public final class ModEntities {
    public static final DeferredHolder<EntityType<?>, EntityType<EllieEntity>> ELLIE = register("ellie", EllieEntity::new);
    public static final DeferredHolder<EntityType<?>, EntityType<BiaEntity>> BIA = register("bia", BiaEntity::new);
    public static final DeferredHolder<EntityType<?>, EntityType<LunaEntity>> LUNA = register("luna", LunaEntity::new);
-   /** {@code fn}'s builder lowers her eyes to 1.6: she is the same height but her head sits inside her. */
    public static final DeferredHolder<EntityType<?>, EntityType<SlimeGirlEntity>> SLIME = registerOptional("slime", SlimeGirlEntity::new, ENABLE_SLIME, 1.6F);
    public static final DeferredHolder<EntityType<?>, EntityType<AllieEntity>> ALLIE = registerOptional("allie", AllieEntity::new, ENABLE_ALLIE);
    public static final DeferredHolder<EntityType<?>, EntityType<KoboldEntity>> KOBOLD = registerOptional("kobold", KoboldEntity::new, ENABLE_KOBOLD);
-   /** {@code fz}'s {@code setSize(0.3f, 1.5f)}: she is a head shorter than the girls and half as wide. */
    public static final DeferredHolder<EntityType<?>, EntityType<BeeEntity>> BEE = registerOptional("bee", BeeEntity::new, ENABLE_BEE, 0.3F, 1.5F, 1.5F * 0.85F);
    public static final DeferredHolder<EntityType<?>, EntityType<GoblinEntity>> GOBLIN = registerOptional("goblin", GoblinEntity::new, ENABLE_GOBLIN);
    public static final DeferredHolder<EntityType<?>, EntityType<GalathEntity>> GALATH = registerOptional("galath", GalathEntity::new, ENABLE_GALATH);
    public static final DeferredHolder<EntityType<?>, EntityType<ManglelieEntity>> MANGLELIE = registerOptional("manglelie", ManglelieEntity::new, ENABLE_MANGLELIE);
    public static final DeferredHolder<EntityType<?>, EntityType<HikariEntity>> HIKARI = register("hikari", HikariEntity::new);
    public static final DeferredHolder<EntityType<?>, EntityType<SoraEntity>> SORA = register("sora", SoraEntity::new);
+   public static final DeferredHolder<EntityType<?>, EntityType<CustomCompanionEntity>> CUSTOM_COMPANION = register("custom_companion", CustomCompanionEntity::new);
 
-   /** Keyed by the id the spawn command takes, in the order they are offered. */
    private static final Map<String, DeferredHolder<EntityType<?>, ? extends EntityType<? extends SceneGirlEntity>>> BY_ID = byId();
 
    private ModEntities() {
@@ -132,19 +130,16 @@ public final class ModEntities {
    public static void register(IEventBus modEventBus) {
       ENTITY_TYPES.register(modEventBus);
       modEventBus.addListener(ModEntities::registerAttributes);
-      SexmodMod.LOGGER.info("Registered {} girl entity types", BY_ID.size());
+      SexmodMod.LOGGER.info("Registered {} girl entity types (+ custom_companion)", BY_ID.size());
    }
 
    private static void registerAttributes(EntityAttributeCreationEvent event) {
       for (Map.Entry<String, DeferredHolder<EntityType<?>, ? extends EntityType<? extends SceneGirlEntity>>> entry : BY_ID.entrySet()) {
          event.put(entry.getValue().get(), attributesFor(entry.getKey()).build());
       }
+      event.put(CUSTOM_COMPANION.get(), GirlEntity.createGirlAttributes().build());
    }
 
-   /**
-    * Everyone shares Jenny's stat line unless the original gave them their own. The bee's builder is the
-    * only one so far that does.
-    */
    private static AttributeSupplier.Builder attributesFor(String name) {
       return "bee".equals(name) ? GirlEntity.createBeeAttributes() : GirlEntity.createGirlAttributes();
    }

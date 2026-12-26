@@ -2,6 +2,7 @@ package com.nxrtweetg.sexmod.client;
 
 import com.mojang.blaze3d.platform.InputConstants.Type;
 import com.nxrtweetg.sexmod.config.SexmodConfig;
+import com.nxrtweetg.sexmod.girls.GirlEntity;
 import com.nxrtweetg.sexmod.girls.SceneGirlEntity;
 import com.nxrtweetg.sexmod.girls.scene.GirlSceneAction;
 import com.nxrtweetg.sexmod.girls.scene.GirlScenePhase;
@@ -73,9 +74,13 @@ public final class GirlSceneInputController {
             }
          }
 
-         GirlCompanionStatsHud.tick();
          while (STATS_HUD_KEY.consumeClick()) {
-            GirlCompanionStatsHud.trigger(client);
+            if (client.screen instanceof com.nxrtweetg.sexmod.client.ui.screen.GirlStatusScreen status) {
+               status.onClose();
+            } else if (client.player != null && client.level != null) {
+               GirlEntity target = findNearestCompanion(client);
+               client.setScreen(new com.nxrtweetg.sexmod.client.ui.screen.GirlStatusScreen(target, null));
+            }
          }
 
          // Fade editor — KP4/6 fadeOut, KP2/8 blackHold, KP1/3 fadeIn, KP5 preview
@@ -91,7 +96,8 @@ public final class GirlSceneInputController {
             && client.level != null
             && !(client.screen instanceof GirlInteractionScreen)
             && !(client.screen instanceof GirlSceneControlScreen)
-            && !(client.screen instanceof GirlSettingsScreen)) {
+            && !(client.screen instanceof GirlSettingsScreen)
+            && !(client.screen instanceof com.nxrtweetg.sexmod.client.ui.screen.GirlStatusScreen)) {
             Optional<SceneGirlEntity> optional = findOwnedGirl(client.player);
             if (optional.isEmpty()) {
                thrustHeld = false;
@@ -186,7 +192,35 @@ public final class GirlSceneInputController {
    }
 
    public static boolean shouldHideFirstPersonHands() {
-      return GirlSceneCameraController.shouldHidePlayer();
+      return GirlSceneCameraController.shouldHidePlayer() || GirlPreviewCameraController.isWorldOrbitAvailable();
+   }
+
+   private static GirlEntity findNearestCompanion(Minecraft client) {
+      if (client.crosshairPickEntity instanceof GirlEntity picked && picked.isAlive()) {
+         return picked;
+      }
+      Player player = client.player;
+      if (player == null || client.level == null) {
+         return null;
+      }
+      // Search ALL streamed entities (no 24-block limit!) preferring the player's permanently bound companion
+      GirlEntity bound = null;
+      GirlEntity nearest = null;
+      double bestDist = Double.MAX_VALUE;
+      for (net.minecraft.world.entity.Entity e : client.level.entitiesForRendering()) {
+         if (e instanceof GirlEntity g && g.isAlive()) {
+            if (g.isOwner(player)) {
+               bound = g;
+               break;
+            }
+            double d = player.distanceToSqr(g);
+            if (d < bestDist) {
+               bestDist = d;
+               nearest = g;
+            }
+         }
+      }
+      return bound != null ? bound : nearest;
    }
 
    static Optional<SceneGirlEntity> findOwnedGirl(Player player) {

@@ -9,7 +9,6 @@ import com.nxrtweetg.sexmod.girls.inventory.GirlMenuTypes;
 import com.nxrtweetg.sexmod.item.ModItems;
 import com.nxrtweetg.sexmod.item.ModPotions;
 import com.nxrtweetg.sexmod.network.SexmodNetworking;
-import com.nxrtweetg.sexmod.worldgen.SexmodWorldGen;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.phys.AABB;
@@ -35,7 +34,7 @@ public final class SexmodMod {
       ModPotions.register(modEventBus);
       GirlMenuTypes.register(modEventBus);
       SexmodNetworking.register(modEventBus);
-      SexmodWorldGen.register();
+      SexmodNetworking.registerEvents();
       SexmodCommands.register();
       NeoForge.EVENT_BUS.addListener((BlockEvent.BreakEvent event) -> {
          if (!(event.getState().getBlock() instanceof BedBlock) || !(event.getLevel() instanceof Level world)) {
