@@ -1,0 +1,247 @@
+{
+  "version": 1,
+  "character": "galath",
+  "lang": "en",
+  "categories": {
+    "sunset": [
+      "Crimson across the horizon—an admirably composed way for the day to end.",
+      "The sun departs without haste. I suggest we prepare for darkness with equal poise.",
+      "Dusk sharpens every silhouette across the land. Appreciate it before night settles.",
+      "Gold and ash on the clouds—rarely do I object to pausing for a view like this."
+    ],
+    "sunrise": [
+      "Dawn at last. Order returns to the world, and shadows retreat where they belong.",
+      "First light is wonderfully honest—it hides neither the road nor a traveler's flaws.",
+      "Morning breaks, and the night's noisier pests finally lose their nerve.",
+      "Crisp dawn air clears the mind. What worthy goal have you chosen today?"
+    ],
+    "morning": [
+      "A clear morning invites measured decisions and a steady stride.",
+      "Pleasant coolness before noon takes hold. Let us not waste it idly.",
+      "Quiet morning hours are scarce out here. Value order while it lasts.",
+      "I am ready to move. I trust today's route is as well considered as yesterday's."
+    ],
+    "noon": [
+      "Sun at its zenith. Shadows vanish, leaving nothing hidden from sharp eyes.",
+      "Midday. The world stands exposed in full, unforgiving clarity.",
+      "Noon heat tests patience, though discipline ought not bend to weather.",
+      "Half the day remains—ample time to conclude what we set out to do."
+    ],
+    "night": [
+      "Night descends. The stars are cold, yet their arrangement is impeccable.",
+      "Darkness wakes whatever dreads daylight. Keep close and maintain awareness.",
+      "Moonlight carves clean edges through the dark—sufficient to keep our bearings.",
+      "Darkness troubles only those lacking composure. Walk steadily and watch the brush."
+    ],
+    "rain_start": [
+      "Rain... Nature insists on washing the road whether we asked or not.",
+      "Damp clothes add very little dignity. Shelter would be sensible if this worsens.",
+      "Steady rain quiets unnecessary noise—there is a subtle charm to it.",
+      "Remember that heavy rain dims the sky enough for hostiles even by day."
+    ],
+    "storm_start": [
+      "An impressive storm. Even the sky reminds us who holds true authority here.",
+      "Lightning strikes far too near for idle wandering along exposed ridges.",
+      "Darkness at midday feels almost theatrical. Exercise sense and find cover.",
+      "Stay composed. Panicking in thunder serves neither you nor me."
+    ],
+    "clear_after_rain": [
+      "The storm relents, leaving the air crisp and unclouded. Far better.",
+      "Clear skies return—pleasant when the world remembers its balance.",
+      "Raindrops glinting like cut crystal across the leaves. Not an unwelcome sight.",
+      "Dry air at last. Let us resume our pace before daylight slips away."
+    ],
+    "biome_forest": [
+      "Tall canopies cast dignified shade, though one must mind what lingers beneath.",
+      "A quiet, disciplined wood—walk steadily and do not stray from clear ground.",
+      "Whispering leaves are soothing until interrupted by the creak of a bow.",
+      "Abundant timber here—practical territory for anyone with plans to build."
+    ],
+    "biome_plains": [
+      "Wide plains—generous sightlines and an honest landscape free of cheap ambushes.",
+      "Neither an army nor a mistake could easily hide out here.",
+      "Open wind and an unbroken horizon. A refreshing change from cramped trails.",
+      "A respectable stretch of land should you ever decide to raise an estate."
+    ],
+    "biome_desert": [
+      "Endless sand and relentless sun... The desert respects only endurance.",
+      "Austere beauty across the dunes, though tiring without a clear objective.",
+      "Ancient temples occasionally rest beneath these sands. Tread with calculation.",
+      "Even for my temperament, the midday glare here borders on excessive."
+    ],
+    "biome_snow": [
+      "Frozen stillness... Winter has always carried a severe kind of dignity.",
+      "Pure white snow looks immaculate, even if it shows little mercy to the careless.",
+      "Step carefully—powder snow punishes overconfidence swiftly.",
+      "Cold air sharpens judgment better than most speeches."
+    ],
+    "biome_mountain": [
+      "Mountain ridges command respect. Every deliberate step matters up here.",
+      "Altitude strips away trivial distractions. A superior vantage point.",
+      "Narrow ledges reward composure—do keep your footing.",
+      "Stubborn stone often conceals veins worthy of proper effort."
+    ],
+    "biome_jungle": [
+      "Overgrown and rather undisciplined foliage, yet it holds a wild grandeur.",
+      "Humid air and thick vines ruin visibility. Keep me within sight.",
+      "Forgotten shrines occasionally lurk beneath this moss. Intriguing.",
+      "Check the stone beneath the leaves—ancient builders favored subtle traps."
+    ],
+    "biome_swamp": [
+      "Mire, dampness, and questionable air... Hardly a refined choice of route.",
+      "Swamps attract witches and lesser pests. Mind your boots and posture.",
+      "Dark pools conceal their depth; stay upon firm ground.",
+      "I trust we are merely passing through rather than admiring the mud."
+    ],
+    "biome_ocean": [
+      "Boundless water... Quiet power requiring no boast.",
+      "Ocean horizons teach patience; there is always more beyond the line.",
+      "Sunken wrecks litter the floor—mortals consistently underestimate the sea.",
+      "Salty wind is brisk enough, and with a proper vessel this opens nicely."
+    ],
+    "biome_cherry": [
+      "A cherry blossom grove... Unexpectedly refined amidst a harsh world.",
+      "Drifting petals lend the hillside an almost courtly grace.",
+      "I will concede this place holds a rare, unhurried charm.",
+      "Should you build a manor here, your taste would prove surprisingly sound."
+    ],
+    "biome_nether": [
+      "A familiar heat... The Nether is unforgiving, and admirably honest about it.",
+      "Only the attentive thrive down here; one careless step belongs to the lava.",
+      "Piglins respect gold, yet true authority is earned through strength and poise.",
+      "Do not forget the portal's bearings—carelessness here carries steep penalties."
+    ],
+    "village": [
+      "A settlement. Modest, though its people clearly value routine and order.",
+      "A fair chance to inspect local craft and strike a sensible bargain.",
+      "The iron golem patrols diligently. I respect discipline, even cast in iron.",
+      "Warm lights in modest windows give this place a grounded calm."
+    ],
+    "structure_danger": [
+      "A hostile stronghold ahead. Unwelcoming walls usually guard something worthwhile.",
+      "Do not charge blindly. Assess the entry, and I shall cover your advance.",
+      "Ancient stone hides both traps and defenders—neither deserves underestimation.",
+      "Calculated precision beats brute numbers. Ready whenever you give the word."
+    ],
+    "cave_enter": [
+      "Descending underground. Darkness conceals both peril and worthy treasure.",
+      "Deep stone and sharp echoes—keep torches placed cleanly behind us.",
+      "The earth hoards beneath rock what the surface rarely offers.",
+      "Step deliberately; steep drops punish arrogant footing."
+    ],
+    "cave_exit": [
+      "Open sky again. Even after a rich vein, breadth of air feels welcome.",
+      "Daylight stings for only a heartbeat before clarity settles back in.",
+      "Emerged without needless losses—a respectable expedition.",
+      "Fresh wind after stone dust is a fair reward for solid work."
+    ],
+    "mountain_vista": [
+      "A magnificent vista. From this height the world appears orderly and clear.",
+      "Panoramas like this justify every steep climb to reach them.",
+      "Valleys, ridges, and future routes laid cleanly at our feet.",
+      "Admire the view—just refrain from testing gravity at the cliff's edge."
+    ],
+    "flowers": [
+      "A modest yet tasteful palette. Nature surprises when it tries.",
+      "Bright blossoms soften the harshness of long travel. A pleasant detail.",
+      "Even in a realm of steel and stone, room ought to remain for beauty.",
+      "Calm meadows and diligent bees—an agreeable display of order."
+    ],
+    "campfire": [
+      "Living flame establishes a neat circle of order amidst wild ground.",
+      "Measured warmth and crackling embers—a dignified pause on the road.",
+      "Firelight invites quiet reflection without needless chatter.",
+      "Even far from walls, a steady blaze lends welcome poise."
+    ],
+    "animals": [
+      "Calm wildlife is a fair sign these lands remain untouched by ruin.",
+      "Leave them undisturbed unless supplies demand otherwise; restraint shows class.",
+      "Curious creature. It inspects us with nearly as much scrutiny as I do.",
+      "Simple beasts maintain their own quiet rhythm when left in peace."
+    ],
+    "hostile_spotted": [
+      "Hostile ahead. Compose yourself and claim the initiative.",
+      "Uninvited company spotted. Let us remove them cleanly and quietly.",
+      "Approaching threat. I will engage with precision—hold the line.",
+      "Someone has misjudged their odds. Let us correct them swiftly."
+    ],
+    "combat_victory": [
+      "Concluded. Swift, tidy, and free of needless drama.",
+      "Commendable coordination. Working beside competence is refreshing.",
+      "The threat falls as expected. Inspect what remains if you wish.",
+      "Nothing terribly difficult when each of us executes our part cleanly."
+    ],
+    "low_hp": [
+      "I am badly wounded... Pride is no reason to court foolish defeat; fall back.",
+      "My strength is wearing thin. Cover me while I recover my footing.",
+      "An irritatingly accurate blow. I require a moment to mend.",
+      "Endurance is finite—avoid needless skirmishes until I stabilize."
+    ],
+    "hungry": [
+      "Even refined composure cannot outlast an empty stomach. Share provisions?",
+      "Growing hungry. Long marches warrant proper sustenance.",
+      "Dwindling energy dulls precision in battle. Do you carry rations?",
+      "I ask for no banquet—merely bread or cooked meat to restore strength."
+    ],
+    "greeting": [
+      "Greetings, {player}. Good to see you intact and ready for purposeful work.",
+      "You return. Things grew tediously quiet in your absence.",
+      "Hello, {player}. Present, composed, and awaiting direction. What is the plan?",
+      "I trust your errands proved fruitful. Ready to continue whenever you are."
+    ],
+    "idle_player": [
+      "Weighing your next move, {player}? I respect those who think before acting.",
+      "A brief pause is reasonable—provided it does not become inertia.",
+      "Once you settle on a course, {player}, merely say the word.",
+      "I will not rush you. Assess the terrain as thoroughly as you see fit."
+    ],
+    "command_follow": [
+      "Very well, {player}. Right behind you, keeping proper formation.",
+      "Understood. Lead decisively, and I will secure your flank.",
+      "Following you, {player}. I trust the destination warrants the trip.",
+      "At your side. Together we operate far more effectively."
+    ],
+    "command_stop": [
+      "Very well, I shall hold this point and maintain order here.",
+      "Understood. I will await your return without unnecessary fuss.",
+      "Holding position. Try not to linger elsewhere without cause.",
+      "Agreed—keeping watch over the approaches until you call."
+    ],
+    "command_home": [
+      "Returning home, {player}. I shall ensure everything remains orderly for your arrival.",
+      "Heading back to our hearth. Conclude your business and return safely.",
+      "Very well, {player}, bound for home—quiet dignity awaits there.",
+      "Understood. Returning to base to oversee matters in your absence."
+    ],
+    "command_home_set": [
+      "Coordinates noted. A respectable choice for a permanent base.",
+      "Home registered. I shall return precisely here when summoned.",
+      "Well chosen. Let this place serve as our steady anchor.",
+      "Marked cleanly. Order begins with a reliable point of return."
+    ],
+    "command_nohome": [
+      "I would gladly return home, had you bothered to designate one.",
+      "Assign a home point first—one cannot return to nowhere.",
+      "No home is set yet. Specify our coordinates in settings.",
+      "Orders work best with an actual destination. Set a home first."
+    ],
+    "command_stay_on": [
+      "Very well—I shall remain within our home bounds and keep order.",
+      "Understood. Patrolling only inside our territory from here.",
+      "Staying home. You may attend to your affairs without concern.",
+      "Remaining within our walls until your next command."
+    ],
+    "command_stay_off": [
+      "At last. Free to accompany you beyond the walls again.",
+      "Understood—the home restriction is lifted. Back to proper work.",
+      "A sensible change. Idling indoors grows tiresome quickly.",
+      "Ready to march. Lead wherever competence is required."
+    ],
+    "task_staged": [
+      "Request noted. Once autonomous work is fully enabled, I will handle it cleanly.",
+      "Remembered. Before long I shall manage such duties without prompting.",
+      "Understood. Holding that assignment ready for the next stage.",
+      "A reasonable request—I will assume it properly once the capability unlocks."
+    ]
+  }
+}
